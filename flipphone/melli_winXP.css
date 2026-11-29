@@ -233,6 +233,64 @@ body.xp_theme {
 }
 
 /*MSN Messenger*/
+@media (max-width: 1000px) {
+  .xp_theme #messagebuffer {
+    border: 1px solid #545a70;
+    border-radius: 12px;
+    background-color: white;
+    color: black;
+    scrollbar-color: #d9e1f6 #eaecf9 !important;
+  }
+  .xp_theme #chatwrap > form,
+  .xp_theme #chatline {
+    border: 1px solid #545a70;
+    background-color: white !important;
+    color: black;
+    border-radius: 12px;
+    border-bottom-right-radius: 0px;
+  }
+}
+@media (min-width: 1000px) {
+  .xp_theme #messagebuffer {
+    position: absolute;
+    width: calc(100% - 140px);
+    right: 10px;
+    border: 1px solid #545a70;
+    height: calc(100% - 240px) !important;
+    border-radius: 12px;
+    background-color: white;
+    color: black;
+    scrollbar-color: #d9e1f6 #eaecf9 !important;
+  }
+  .xp_theme #chatwrap > form {
+    position: absolute;
+    border: 1px solid #545a70;
+    background-color: white !important;
+    color: black;
+    height: 150px;
+    width: calc(100% - 140px);
+    right: 10px;
+    bottom: 40px;
+    border-radius: 12px;
+    border-bottom-right-radius: 0px;
+  }
+  .xp_theme #chatline {
+    position: absolute;
+    border: 1px solid #545a70;
+    background-color: white !important;
+    color: black;
+    height: 152px;
+    width: 100.2%;
+    bottom: -1px;
+    left: -1px;
+    border-radius: 12px;
+    border-bottom-right-radius: 0px;
+  }
+  .xp_theme #chatline.form-control {
+    padding-top: 0;
+    padding-left: 0;
+  }
+}
 .xp_theme #chatwrap {
   position: relative;
   border-style: solid;
@@ -275,48 +333,9 @@ body.xp_theme {
 .xp_theme .userlist_owner {
   color: black !important;
 }
-.xp_theme #messagebuffer {
-  position: absolute;
-  width: calc(100% - 140px);
-  right: 10px;
-  border: 1px solid #545a70;
-  height: calc(100% - 240px) !important;
-  border-radius: 12px;
-  background-color: white;
-  color: black;
-  scrollbar-color: #d9e1f6 #eaecf9 !important;
-}
 .xp_theme #messagebuffer div:nth-child(2n + 1),
-.xp_theme #messagebuffer div:nth-child(2n) {
+#messagebuffer div:nth-child(2n) {
   background-color: unset;
-}
-.xp_theme #chatwrap > form {
-  position: absolute;
-  border: 1px solid #545a70;
-  background-color: white !important;
-  color: black;
-  height: 150px;
-  width: calc(100% - 140px);
-  right: 10px;
-  bottom: 40px;
-  border-radius: 12px;
-  border-bottom-right-radius: 0px;
-}
-.xp_theme #chatline {
-  position: absolute;
-  border: 1px solid #545a70;
-  background-color: white !important;
-  color: black;
-  height: 152px;
-  width: 100.2%;
-  bottom: -1px;
-  left: -1px;
-  border-radius: 12px;
-  border-bottom-right-radius: 0px;
-}
-.xp_theme #chatline.form-control {
-  padding-top: 0;
-  padding-left: 0;
 }
 .xp_theme #guestlogin {
   display: flex;
