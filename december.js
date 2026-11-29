@@ -5502,11 +5502,13 @@ class XpMode {
         `${SCRIPT_FOLDER_URL}/flipphone/melli_winXP.css` +
         '">'
     );
+    console.log('init');
   }
 
   handleCommand(message_parts = [], other_args = {}) {}
 
   enable() {
+    console.log('yeah');
     FlipPhone.start({
       screenImage: `${SCRIPT_FOLDER_URL}/flipphone/832.jfif`,
       centerImage: `${SCRIPT_FOLDER_URL}/flipphone/6i6ln9.png`,
@@ -5561,7 +5563,6 @@ class CustomTextTriggers {
       HeartbeatEffect,
       XpMode,
     ];
-    console.log(CustomTextTriggers);
     if (CustomTextTriggers.has_init) {
       return;
     }
