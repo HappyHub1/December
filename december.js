@@ -5517,7 +5517,9 @@ class XpMode {
       document.body.classList.add('xp_theme');
     });
   }
-  static disable() {}
+  static disable() {
+    XpMode.stop();
+  }
   static stop() {
     FlipPhone.destroy();
     document.body.classList.remove('xp_theme');
@@ -5571,7 +5573,6 @@ class CustomTextTriggers {
     // Setup the effect lookup
     CustomTextTriggers.effect_lookup = new Map();
     for (let effect_cls of CustomTextTriggers.effects) {
-      console.log(effect_cls);
       effect_cls.init();
       CustomTextTriggers.effect_lookup.set(effect_cls.command, {
         effect: effect_cls,
