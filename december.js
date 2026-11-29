@@ -5491,7 +5491,7 @@ class XpMode {
   static command = '/xpMode';
   constructor() {}
 
-  init() {
+  static init() {
     $('head').append(
       '<script type="text/javascript" src="' +
         `${SCRIPT_FOLDER_URL}/flipphone/flipphone.js` +
@@ -5505,9 +5505,9 @@ class XpMode {
     console.log('init');
   }
 
-  handleCommand(message_parts = [], other_args = {}) {}
+  static handleCommand(message_parts = [], other_args = {}) {}
 
-  enable() {
+  static enable() {
     console.log('yeah');
     FlipPhone.start({
       screenImage: `${SCRIPT_FOLDER_URL}/flipphone/832.jfif`,
@@ -5517,8 +5517,8 @@ class XpMode {
       document.body.classList.add('xp_theme');
     });
   }
-  disable() {}
-  stop() {
+  static disable() {}
+  static stop() {
     FlipPhone.destroy();
     document.body.classList.remove('xp_theme');
   }
