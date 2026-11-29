@@ -5497,6 +5497,11 @@ class XpMode {
         '">'
     );
     $('head').append(
+      '<script type="text/javascript" src="' +
+        `${SCRIPT_FOLDER_URL}/flipphone/xpopen.js` +
+        '">'
+    );
+    $('head').append(
       '<link rel="stylesheet" type="text/css" href="' +
         `${SCRIPT_FOLDER_URL}/flipphone/melli_winXP.css` +
         '">'
