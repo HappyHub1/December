@@ -5524,7 +5524,11 @@ class XpMode {
       ringDelay: 3000,
     }).then(() => {
       document.body.classList.add('xp_theme');
-      $('#main div').xpOpen({ delay: 3000, taskbar: '.navbar' });
+      $('#main div, #motdwrap, #leftpane, #rightpane').xpOpen({
+        delay: 1000,
+        stagger: 1000,
+        taskbar: '.navbar',
+      });
     });
   }
   static stop() {

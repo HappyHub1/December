@@ -10,8 +10,11 @@
  *
  * Options:
  *   delay        ms the element stays hidden before opening (default 3000)
+ *   stagger      extra ms added per element when opening a group (default 0),
+ *                e.g. $('.modals').xpOpen({ stagger: 400 }) opens them 400ms apart
  *   taskbar      selector for your existing taskbar (default '#taskbar')
- *   from         selector/element to zoom out of, e.g. the app's taskbar button.
+ *   from         selector/element to zoom out of, e.g. the app's taskbar button,
+ *                or a function returning one per element: function ($win) { ... }
  *                If omitted, the zoom starts from the left end of the taskbar.
  *   duration     ms for the zoom animation (default 300)
  *   busyCursor   show the "working in background" cursor while waiting (default true)
@@ -55,8 +58,10 @@
   }
 
   // Where the zoom starts: the given button, or a small box at the taskbar's left end.
-  function startRect(o) {
-    var $from = o.from ? $(o.from).first() : $();
+  function startRect(o, $win) {
+    var from =
+      typeof o.from === 'function' ? o.from.call($win[0], $win) : o.from;
+    var $from = from ? $(from).first() : $();
     if ($from.length) return rect($from);
 
     var $bar = $(o.taskbar).first();
@@ -107,6 +112,7 @@
     var o = $.extend(
       {
         delay: 3000,
+        stagger: 0,
         taskbar: '#taskbar',
         from: null,
         duration: 300,
@@ -120,21 +126,26 @@
 
     injectStyles();
 
-    var promises = this.map(function () {
+    var pending = this.length; // keep the busy cursor until the last one opens
+    if (o.busyCursor && pending) $('html').addClass('xp-busy');
+
+    var promises = this.map(function (i) {
       var $win = o.frame ? wrapInWindow($(this), o) : $(this);
       var done = $.Deferred();
 
       // visibility (not display) keeps the layout box, so we know where to zoom to
       $win.css('visibility', 'hidden');
-      if (o.busyCursor) $('html').addClass('xp-busy');
 
-      setTimeout(function () {
-        zoom(startRect(o), rect($win), o.duration).then(function () {
-          $win.css('visibility', '');
-          $('html').removeClass('xp-busy');
-          done.resolve($win);
-        });
-      }, o.delay);
+      setTimeout(
+        function () {
+          zoom(startRect(o, $win), rect($win), o.duration).then(function () {
+            $win.css('visibility', '');
+            if (--pending === 0) $('html').removeClass('xp-busy');
+            done.resolve($win);
+          });
+        },
+        o.delay + i * o.stagger
+      );
 
       return done.promise();
     }).get();
