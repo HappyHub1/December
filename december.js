@@ -5506,7 +5506,7 @@ class XpMode {
 
   static handleCommand(message_parts = [], other_args = {}) {}
   static start() {
-    XpMode.start();
+    XpMode.enable();
   }
   static enable() {
     FlipPhone.start({
