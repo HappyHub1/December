@@ -5511,6 +5511,8 @@ class XpMode {
       screenImage: `${SCRIPT_FOLDER_URL}/flipphone/832.jfif`,
       centerImage: `${SCRIPT_FOLDER_URL}/flipphone/6i6ln9.png`,
       ringDelay: 3000,
+    }).then(() => {
+      document.body.classList.add('xp_theme');
     });
   }
   disable() {}
