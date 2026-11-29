@@ -5497,7 +5497,7 @@ class XpMode {
         '">'
     );
     $('head').append(
-      '<link rel="stylesheet" type="text/css" src="' +
+      '<link rel="stylesheet" type="text/css" href="' +
         `${SCRIPT_FOLDER_URL}/flipphone/melli_winXP.css` +
         '">'
     );
