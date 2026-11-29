@@ -5524,6 +5524,7 @@ class XpMode {
       ringDelay: 3000,
     }).then(() => {
       document.body.classList.add('xp_theme');
+      new Audio(`${SCRIPT_FOLDER_URL}/flipphone/startup.mp3`).play();
       $('#main>div, #motdwrap, #leftpane, #rightpane').xpOpen({
         delay: 1000,
         stagger: 1000,
