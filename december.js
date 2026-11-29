@@ -5561,6 +5561,7 @@ class CustomTextTriggers {
       HeartbeatEffect,
       XpMode,
     ];
+    console.log(CustomTextTriggers);
     if (CustomTextTriggers.has_init) {
       return;
     }
