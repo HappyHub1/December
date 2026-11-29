@@ -5488,7 +5488,7 @@ IdolEffect.command = '/idol';
  */
 
 class XpMode {
-  static command = '/xp_mode';
+  static command = '/xpMode';
   constructor() {}
 
   init() {
@@ -5571,6 +5571,7 @@ class CustomTextTriggers {
     // Setup the effect lookup
     CustomTextTriggers.effect_lookup = new Map();
     for (let effect_cls of CustomTextTriggers.effects) {
+      console.log(effect_cls);
       effect_cls.init();
       CustomTextTriggers.effect_lookup.set(effect_cls.command, {
         effect: effect_cls,
