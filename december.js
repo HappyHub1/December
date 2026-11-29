@@ -5504,13 +5504,15 @@ class XpMode {
     );
   }
 
-  static handleCommand(message_parts = [], other_args = {}) {}
-  static start() {
-    console.log('start');
-    XpMode.enable();
+  static handleCommand(message_parts = [], other_args = {}) {
+    if (message_parts[0] === 'off') {
+      XpMode.stop();
+      return;
+    }
+
+    XpMode.start();
   }
-  static enable() {
-    console.log('enable');
+  static start() {
     FlipPhone.start({
       screenImage: `${SCRIPT_FOLDER_URL}/flipphone/832.jfif`,
       centerImage: `${SCRIPT_FOLDER_URL}/flipphone/6i6ln9.png`,
@@ -5518,9 +5520,6 @@ class XpMode {
     }).then(() => {
       document.body.classList.add('xp_theme');
     });
-  }
-  static disable() {
-    XpMode.stop();
   }
   static stop() {
     FlipPhone.destroy();
