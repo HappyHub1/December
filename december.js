@@ -5524,7 +5524,7 @@ class XpMode {
       ringDelay: 3000,
     }).then(() => {
       document.body.classList.add('xp_theme');
-      $('#main div, #motdwrap, #leftpane, #rightpane').xpOpen({
+      $('#main>div, #motdwrap, #leftpane, #rightpane').xpOpen({
         delay: 1000,
         stagger: 1000,
         taskbar: '.navbar',
