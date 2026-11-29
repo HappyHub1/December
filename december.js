@@ -5484,11 +5484,11 @@ class IdolEffect {
 IdolEffect.command = '/idol';
 
 /**
- * Usage: /xp_mode
+ * Usage: /xpmode
  */
 
 class XpMode {
-  static command = '/xpMode';
+  static command = '/xpmode';
 
   static init() {
     $('head').append(
