@@ -5506,9 +5506,11 @@ class XpMode {
 
   static handleCommand(message_parts = [], other_args = {}) {}
   static start() {
+    console.log('start');
     XpMode.enable();
   }
   static enable() {
+    console.log('enable');
     FlipPhone.start({
       screenImage: `${SCRIPT_FOLDER_URL}/flipphone/832.jfif`,
       centerImage: `${SCRIPT_FOLDER_URL}/flipphone/6i6ln9.png`,
