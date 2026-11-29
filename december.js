@@ -5505,6 +5505,7 @@ class XpMode {
   }
 
   static handleCommand(message_parts = [], other_args = {}) {
+    console.log('command');
     if (message_parts[0] === 'off') {
       XpMode.stop();
       return;
