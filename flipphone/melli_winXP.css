@@ -221,8 +221,8 @@ body.xp_theme {
   right: -1px;
 }
 .xp_theme #motdTableContainer table,
-#motdTableContainer th,
-#motdTableContainer td {
+.xp_theme #motdTableContainer th,
+.xp_theme #motdTableContainer td {
   background-color: white;
   text-shadow: none !important;
 }
@@ -334,7 +334,7 @@ body.xp_theme {
   color: black !important;
 }
 .xp_theme #messagebuffer div:nth-child(2n + 1),
-#messagebuffer div:nth-child(2n) {
+.xp_theme #messagebuffer div:nth-child(2n) {
   background-color: unset;
 }
 .xp_theme #guestlogin {
@@ -362,7 +362,7 @@ body.xp_theme {
 }
 .xp_theme #teamcolor,
 .xp_theme #spambtn,
-#effectsbtn {
+.xp_theme #effectsbtn {
   background-color: white;
   background-image: unset;
   color: black;
