@@ -289,7 +289,7 @@ background:url('./Images/wafu_icon.png');
 background:url('./Images/miku-padoru.png');
 }
 .chat-msg-Haly .username:not([class*="team"])::before {
-background:url('./Images/hina.ico');
+background:url('./Images/hina_icon.png');
 }
 .username::before{
     content:"AA";
