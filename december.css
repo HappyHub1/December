@@ -288,6 +288,9 @@ background:url('./Images/wafu_icon.png');
 .chat-msg-Happy .username:not([class*="team"])::before {
 background:url('./Images/miku-padoru.png');
 }
+.chat-msg-Haly .username:not([class*="team"])::before {
+background:url('./Images/hina.ico');
+}
 .username::before{
     content:"AA";
     background-size:20px 20px !important;
