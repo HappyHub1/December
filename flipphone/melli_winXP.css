@@ -221,8 +221,8 @@ body.xp_theme {
   right: -1px;
 }
 .xp_theme #motdTableContainer table,
-.xp_theme #motdTableContainer th,
-.xp_theme #motdTableContainer td {
+#motdTableContainer th,
+#motdTableContainer td {
   background-color: white;
   text-shadow: none !important;
 }
@@ -334,7 +334,7 @@ body.xp_theme {
   color: black !important;
 }
 .xp_theme #messagebuffer div:nth-child(2n + 1),
-.xp_theme #messagebuffer div:nth-child(2n) {
+#messagebuffer div:nth-child(2n) {
   background-color: unset;
 }
 .xp_theme #guestlogin {
@@ -362,7 +362,7 @@ body.xp_theme {
 }
 .xp_theme #teamcolor,
 .xp_theme #spambtn,
-.xp_theme #effectsbtn {
+#effectsbtn {
   background-color: white;
   background-image: unset;
   color: black;
@@ -379,22 +379,6 @@ body.xp_theme {
 #spambtn.btn-danger {
   border-top: 1px solid white;
   background-image: linear-gradient(#f17a77, #ee5f5b 60%, #ec4d49);
-}
-.xp_theme #teamcolor {
-  position: absolute;
-  bottom: 8px;
-  right: 10px;
-  padding: 7.5px 10px !important;
-}
-.xp_theme #spambtn {
-  position: absolute;
-  bottom: 8px;
-  right: 111px;
-}
-.xp_theme #effectsbtn {
-  position: absolute;
-  bottom: 8px;
-  right: 226px;
 }
 
 .xp_theme #chatflair {
@@ -450,17 +434,42 @@ body.xp_theme {
     rgba(71, 118, 208, 1) 100%
   );
 }
-.xp_theme #findtime {
-  position: absolute;
-  bottom: 8px;
-  right: 314px;
-  padding-top: 3px;
-  padding-bottom: 4px;
-  align-content: center;
-  background-image: unset;
-  background-color: white;
-  color: black;
-  z-index: 50;
+@media (min-width: 1000px) {
+  .xp_theme #findtime {
+    position: absolute;
+    bottom: 8px;
+    right: 314px;
+    padding-top: 3px;
+    padding-bottom: 4px;
+    align-content: center;
+    background-image: unset;
+    background-color: white;
+    color: black;
+  }
+  .xp_theme #effectsbtn {
+    position: absolute;
+    bottom: 8px;
+    right: 226px;
+  }
+  .xp_theme #spambtn {
+    position: absolute;
+    bottom: 8px;
+    right: 111px;
+  }
+  .xp_theme #teamcolor {
+    position: absolute;
+    bottom: 8px;
+    right: 10px;
+    padding: 7.5px 10px !important;
+  }
+}
+@media (max-width: 1000px) {
+  .xp_theme #findtime {
+    align-content: center;
+    background-image: unset;
+    background-color: white;
+    color: black;
+  }
 }
 .xp_theme #chatheader {
   border-radius: 0px;

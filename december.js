@@ -5517,20 +5517,20 @@ class XpMode {
 
     XpMode.start();
   }
-  static start() {
-    FlipPhone.start({
+  static async start() {
+    await FlipPhone.start({
       screenImage: `${SCRIPT_FOLDER_URL}/flipphone/832.jfif`,
       centerImage: `${SCRIPT_FOLDER_URL}/flipphone/6i6ln9.png`,
       ringDelay: 3000,
-    }).then(() => {
-      document.body.classList.add('xp_theme');
-      new Audio(`${SCRIPT_FOLDER_URL}/flipphone/startup.mp3`).play();
-      $('#main>div, #motdwrap, #leftpane, #rightpane').xpOpen({
-        delay: 1000,
-        stagger: 1000,
-        taskbar: '.navbar',
-      });
     });
+    document.body.classList.add('xp_theme');
+    new Audio(`${SCRIPT_FOLDER_URL}/flipphone/startup.mp3`).play();
+    $('#main>div, #motdwrap, #leftpane, #rightpane').xpOpen({
+      delay: 1000,
+      stagger: 1000,
+      taskbar: '.navbar',
+    });
+    FlipPhone.destroy();
   }
   static stop() {
     FlipPhone.destroy();
