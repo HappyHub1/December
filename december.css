@@ -277,6 +277,7 @@ footer {padding-bottom:5px}
 .teammommy::before{background:url('./Images/mommy.png');}
 .teamonoeesan::before{background:url('./Images/onoeesan.png');}
 .teampengin::before{background:url('./Images/pengin.png');}
+.teamrandy::before{background:url('./Images/randy_icon2.png');}
 .chat-msg-_North .username:not([class*="team"])::before {
 background:url('./Images/kagami.ico');
 }
