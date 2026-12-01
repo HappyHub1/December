@@ -12,12 +12,7 @@ var teamList_4cc = [
   'mom',
   'ryuuji',
   'pengin',
-  'asuka',
-  'rei',
-  'misato',
-  'gendou',
-  'shinji',
-  'penpen',
+  'randy'
 ];
 
 function setTeamList(listOfTeams) {
