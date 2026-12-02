@@ -7195,3 +7195,52 @@ class FakeVotes {
 }
 
 FakeVotes.init();
+
+
+/* Theme Dropdown */
+//make this less hackey later maybe?
+$('#us-general > form:nth-child(2) > div:nth-child(2)').after([
+	$('<div>', { "class": "form-group" }).append([
+		$('<label>').addClass("control-label").addClass("col-sm-4").text('Themes'),
+		$('<div>', { "class": "col-sm-8" }).append([
+			$('<select>').addClass("form-control").attr('id',"melli-themes")
+		])
+	])
+])
+
+//themes
+$("#melli-themes").append(new Option('Default', 'Default'))
+$("#melli-themes").append(new Option('Windows XP', 'xp_theme'))
+
+//load theme
+if (localStorage.getItem('melliTheme') == null) {
+	localStorage.setItem('melliTheme', "Default")
+}
+else {
+	loadTheme()
+}
+
+function loadTheme() {
+	if (localStorage.getItem('melliTheme') != "Default") {
+		$('body').addClass(localStorage.getItem('melliTheme'))
+		if (localStorage.pamTheme == 'xp_theme') {
+			$('#videowrap').append($('#videocontrols'))
+			$('#videowrap').append($('#leftcontrols').children(0))
+		}
+	}	
+	else {
+		var bodyClass = $('body').attr("class")
+		if (/\b\w*_theme\b/.test(bodyClass) == true)
+			$('body').removeClass(/\b\w*_theme\b/.exec(bodyClass)[0])
+		$('#rightcontrols').append($('#videocontrols'));
+		$('#leftcontrols').append($('#newpollbtn'), $('#emotelistbtn'))
+	}
+	$("#melli-themes").val(localStorage.melliTheme)
+}
+
+//change theme
+
+$('#melli-themes').change(function () {
+	localStorage.setItem('melliTheme' , $('#melli-themes').children('option:selected').val())
+	loadTheme()
+})
