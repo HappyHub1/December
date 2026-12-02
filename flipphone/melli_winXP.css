@@ -233,7 +233,7 @@ body.xp_theme {
 }
 
 /*MSN Messenger*/
-@media (max-width: 1000px) {
+@media (max-width: 1629px) {
   .xp_theme #messagebuffer {
     border: 1px solid #545a70;
     border-radius: 12px;
@@ -250,7 +250,7 @@ body.xp_theme {
     border-bottom-right-radius: 0px;
   }
 }
-@media (min-width: 1000px) {
+@media (min-width: 1630px) {
   .xp_theme #messagebuffer {
     position: absolute;
     width: calc(100% - 140px);
@@ -276,13 +276,13 @@ body.xp_theme {
   }
   .xp_theme #chatline {
     position: absolute;
-    border: 1px solid #545a70;
+    border: none !important;
     background-color: white !important;
     color: black;
-    height: 152px;
-    width: 100.2%;
-    bottom: -1px;
-    left: -1px;
+    height: 95% !important;
+    width: 95% !important;
+    bottom: 3px !important;
+    left: 10px !important;
     border-radius: 12px;
     border-bottom-right-radius: 0px;
   }
@@ -323,6 +323,13 @@ body.xp_theme {
 .xp_theme #chatheader {
   background-color: #ece9d8 !important;
   color: black;
+  border-radius: 0px;
+}
+.xp_theme #newmessages-indicator-bghack {
+    background-color:white;
+}
+.xp_theme .nick-highlight {
+    color:red !important;
 }
 .xp_theme #userlist {
   background-color: #ffffff;
@@ -434,7 +441,7 @@ body.xp_theme {
     rgba(71, 118, 208, 1) 100%
   );
 }
-@media (min-width: 1000px) {
+@media (min-width: 1630px) {
   .xp_theme #findtime {
     position: absolute;
     bottom: 8px;
@@ -463,7 +470,7 @@ body.xp_theme {
     padding: 7.5px 10px !important;
   }
 }
-@media (max-width: 1000px) {
+@media (max-width: 1629px) {
   .xp_theme #findtime {
     align-content: center;
     background-image: unset;
@@ -551,8 +558,10 @@ body.xp_theme {
 .xp_theme .queue_entry,
 .xp_theme .queue_active {
   background-color: white !important;
-  background-image: unset;
   color: black;
+}
+.xp_theme .queue_entry:not(.queue_temp){
+    background-image:unset;
 }
 .xp_theme .queue_active {
   border: 5px solid black !important;
@@ -686,7 +695,12 @@ body.xp_theme {
 .xp_theme #playercontrols .btn,
 .xp_theme #videocontrols .btn,
 .xp_theme #plcontrol .btn,
-.xp_theme #emotelistbtn {
+.xp_theme #emotelistbtn,
+.xp_theme #queue_next,
+.xp_theme #queue_end,
+.xp_theme #pollwrap .btn,
+.xp_theme #newpollbtn,
+.xp_theme .queue_entry .btn{
   color: black;
   background-color: white;
   background-image: unset;
@@ -697,7 +711,12 @@ body.xp_theme {
 .xp_theme #playercontrols .btn:hover,
 .xp_theme #videocontrols .btn:hover,
 .xp_theme #plcontrol .btn:hover,
-.xp_theme #emotelistbtn:hover {
+.xp_theme #emotelistbtn:hover 
+.xp_theme #queue_next:hover,
+.xp_theme #queue_end:hover,
+.xp_theme #pollwrap .btn:hover,
+.xp_theme #newpollbtn:hover,
+.xp_theme .queue_entry .btn:hover {
   border: 1px solid #e0c17e;
 }
 .xp_theme #layout-btn.btn-success,
@@ -726,4 +745,16 @@ body.xp_theme {
 .xp_theme #password {
   background-color: white !important;
   color: black !important;
+}
+xp_theme #mediaurl {
+    background-color:white !important;
+    color:black !important;
+}
+/* Polls */
+.xp_theme #pollwrap .form-control {
+    background-color:white !important;
+    color: black !important;
+}
+.xp_theme p.text-muted{
+    color:grey !important;
 }
