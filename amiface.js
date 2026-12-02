@@ -34,9 +34,15 @@ function AmiFacePopup(startdelay, delaytimer) {
 }
 
 function StartAmiFace() {
+	clearInterval(AmiFace);
 	loadImg(`${SCRIPT_FOLDER_URL}/Images/ami-face-hq-popup.png`, removeImg, "amiface");
 	
     AmiFace = setInterval(function () {
+        if (!PLAYER || !PLAYER.player || typeof PLAYER.player.currentTime !== 'function'
+            || document.getElementById("currenttitle").textContent.indexOf("Toradora! - 0") === -1) {
+            clearInterval(AmiFace);
+            return;
+        }		
         if (PLAYER.player !== null && iAmi !== -1) {
             PlayerTime = PLAYER.player.currentTime();
 			for (var i = 0; i < AmiFacePositions[iAmi][1].length; i++) {
