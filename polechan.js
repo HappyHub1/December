@@ -26,7 +26,13 @@ function PoleChanKick(kicked, startdelay, delaytimer) {
 }
 
 function StartKicking() {
+    clearInterval(PoleChan);
     PoleChan = setInterval(function () {
+        if (!PLAYER || !PLAYER.player || typeof PLAYER.player.currentTime !== 'function'
+            || document.getElementById("currenttitle").textContent.indexOf("Toradora! - 02") === -1) {
+            clearInterval(PoleChan);
+            return;
+        }
         if (PLAYER.player !== null) {
             PlayerTime = PLAYER.player.currentTime();
             for (var iPole = 0; iPole < PoleSmallKickPositions.length; iPole++) {
