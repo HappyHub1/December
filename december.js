@@ -5577,10 +5577,6 @@ class CustomTextTriggers {
       HeartbeatEffect,
       XpMode,
     ];
-    if (CustomTextTriggers.has_init) {
-      return;
-    }
-    CustomTextTriggers.has_init = false;
 
     // Setup the effect lookup
     CustomTextTriggers.effect_lookup = new Map();
