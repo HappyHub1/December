@@ -34,6 +34,7 @@ function AmiFacePopup(startdelay, delaytimer) {
 }
 
 function StartAmiFace() {
+	clearInterval(AmiFace);
 	loadImg(`${SCRIPT_FOLDER_URL}/Images/ami-face-hq-popup.png`, removeImg, "amiface");
 	
     AmiFace = setInterval(function () {
