@@ -10,7 +10,124 @@ SCRIPT_FOLDER_URL = SCRIPT_FOLDER_URL.join('/');
 /**
  * seedrandom.js
  */
-!function(f,a,c){var s,l=256,p="random",d=c.pow(l,6),g=c.pow(2,52),y=2*g,h=l-1;function n(n,t,r){function e(){for(var n=u.g(6),t=d,r=0;n<g;)n=(n+r)*l,t*=l,r=u.g(1);for(;y<=n;)n/=2,t/=2,r>>>=1;return(n+r)/t}var o=[],i=j(function n(t,r){var e,o=[],i=typeof t;if(r&&"object"==i)for(e in t)try{o.push(n(t[e],r-1))}catch(n){}return o.length?o:"string"==i?t:t+"\0"}((t=1==t?{entropy:!0}:t||{}).entropy?[n,S(a)]:null==n?function(){try{var n;return s&&(n=s.randomBytes)?n=n(l):(n=new Uint8Array(l),(f.crypto||f.msCrypto).getRandomValues(n)),S(n)}catch(n){var t=f.navigator,r=t&&t.plugins;return[+new Date,f,r,f.screen,S(a)]}}():n,3),o),u=new m(o);return e.int32=function(){return 0|u.g(4)},e.quick=function(){return u.g(4)/4294967296},e.double=e,j(S(u.S),a),(t.pass||r||function(n,t,r,e){return e&&(e.S&&v(e,u),n.state=function(){return v(u,{})}),r?(c[p]=n,t):n})(e,i,"global"in t?t.global:this==c,t.state)}function m(n){var t,r=n.length,u=this,e=0,o=u.i=u.j=0,i=u.S=[];for(r||(n=[r++]);e<l;)i[e]=e++;for(e=0;e<l;e++)i[e]=i[o=h&o+n[e%r]+(t=i[e])],i[o]=t;(u.g=function(n){for(var t,r=0,e=u.i,o=u.j,i=u.S;n--;)t=i[e=h&e+1],r=r*l+i[h&(i[e]=i[o=h&o+t])+(i[o]=t)];return u.i=e,u.j=o,r})(l)}function v(n,t){return t.i=n.i,t.j=n.j,t.S=n.S.slice(),t}function j(n,t){for(var r,e=n+"",o=0;o<e.length;)t[h&o]=h&(r^=19*t[h&o])+e.charCodeAt(o++);return S(t)}function S(n){return String.fromCharCode.apply(0,n)}if(j(c.random(),a),"object"==typeof module&&module.exports){module.exports=n;try{s=require("crypto")}catch(n){}}else"function"==typeof define&&define.amd?define(function(){return n}):c["seed"+p]=n}("undefined"!=typeof self?self:this,[],Math);
+!(function (f, a, c) {
+  var s,
+    l = 256,
+    p = 'random',
+    d = c.pow(l, 6),
+    g = c.pow(2, 52),
+    y = 2 * g,
+    h = l - 1;
+  function n(n, t, r) {
+    function e() {
+      for (var n = u.g(6), t = d, r = 0; n < g; )
+        ((n = (n + r) * l), (t *= l), (r = u.g(1)));
+      for (; y <= n; ) ((n /= 2), (t /= 2), (r >>>= 1));
+      return (n + r) / t;
+    }
+    var o = [],
+      i = j(
+        (function n(t, r) {
+          var e,
+            o = [],
+            i = typeof t;
+          if (r && 'object' == i)
+            for (e in t)
+              try {
+                o.push(n(t[e], r - 1));
+              } catch (n) {}
+          return o.length ? o : 'string' == i ? t : t + '\0';
+        })(
+          (t = 1 == t ? { entropy: !0 } : t || {}).entropy
+            ? [n, S(a)]
+            : null == n
+              ? (function () {
+                  try {
+                    var n;
+                    return (
+                      s && (n = s.randomBytes)
+                        ? (n = n(l))
+                        : ((n = new Uint8Array(l)),
+                          (f.crypto || f.msCrypto).getRandomValues(n)),
+                      S(n)
+                    );
+                  } catch (n) {
+                    var t = f.navigator,
+                      r = t && t.plugins;
+                    return [+new Date(), f, r, f.screen, S(a)];
+                  }
+                })()
+              : n,
+          3
+        ),
+        o
+      ),
+      u = new m(o);
+    return (
+      (e.int32 = function () {
+        return 0 | u.g(4);
+      }),
+      (e.quick = function () {
+        return u.g(4) / 4294967296;
+      }),
+      (e.double = e),
+      j(S(u.S), a),
+      (
+        t.pass ||
+        r ||
+        function (n, t, r, e) {
+          return (
+            e &&
+              (e.S && v(e, u),
+              (n.state = function () {
+                return v(u, {});
+              })),
+            r ? ((c[p] = n), t) : n
+          );
+        }
+      )(e, i, 'global' in t ? t.global : this == c, t.state)
+    );
+  }
+  function m(n) {
+    var t,
+      r = n.length,
+      u = this,
+      e = 0,
+      o = (u.i = u.j = 0),
+      i = (u.S = []);
+    for (r || (n = [r++]); e < l; ) i[e] = e++;
+    for (e = 0; e < l; e++)
+      ((i[e] = i[(o = h & (o + n[e % r] + (t = i[e])))]), (i[o] = t));
+    (u.g = function (n) {
+      for (var t, r = 0, e = u.i, o = u.j, i = u.S; n--; )
+        ((t = i[(e = h & (e + 1))]),
+          (r = r * l + i[h & ((i[e] = i[(o = h & (o + t))]) + (i[o] = t))]));
+      return ((u.i = e), (u.j = o), r);
+    })(l);
+  }
+  function v(n, t) {
+    return ((t.i = n.i), (t.j = n.j), (t.S = n.S.slice()), t);
+  }
+  function j(n, t) {
+    for (var r, e = n + '', o = 0; o < e.length; )
+      t[h & o] = h & ((r ^= 19 * t[h & o]) + e.charCodeAt(o++));
+    return S(t);
+  }
+  function S(n) {
+    return String.fromCharCode.apply(0, n);
+  }
+  if ((j(c.random(), a), 'object' == typeof module && module.exports)) {
+    module.exports = n;
+    try {
+      s = require('crypto');
+    } catch (n) {}
+  } else
+    'function' == typeof define && define.amd
+      ? define(function () {
+          return n;
+        })
+      : (c['seed' + p] = n);
+})('undefined' != typeof self ? self : this, [], Math);
 
 var adPercent = 0.1;
 
@@ -20,23 +137,32 @@ var ChannelName_Caption = '25 Days of Autism';
 
 var TitleBarDescription_Caption = '>Streaming:';
 
-var ThemesCSS = [
-];
+var ThemesCSS = [];
 
-var TopUserLogo = [
-];
+var TopUserLogo = [];
 
-var ADVERTISEMENTS = [
-];
+var ADVERTISEMENTS = [];
 
-$('head').append('<script type="text/javascript" src="https://yue.toradora-xmas-stream.com/Lottery%20Numbers.js">');
-$('head').append('<script type="text/javascript" src="' + `${SCRIPT_FOLDER_URL}/polechan.js` + '">');
-$('head').append('<script type="text/javascript" src="' + `${SCRIPT_FOLDER_URL}/amiface.js` + '">'); // comment out for next year
+$('head').append(
+  '<script type="text/javascript" src="https://yue.toradora-xmas-stream.com/Lottery%20Numbers.js">'
+);
+$('head').append(
+  '<script type="text/javascript" src="' +
+    `${SCRIPT_FOLDER_URL}/polechan.js` +
+    '">'
+);
+$('head').append(
+  '<script type="text/javascript" src="' +
+    `${SCRIPT_FOLDER_URL}/amiface.js` +
+    '">'
+); // comment out for next year
 
-let ANTISPAMREGEX = /(?![^<Ð]*[>Ð&])\b(\w+)\b\s*(?=.*\b\1\b)|(?![Ð])[^\x00-\x80]+/gi;
-let TEAMCOLORREGEX = /( |)<span style="display:none" class="teamColorSpan">.+/gi;
+let ANTISPAMREGEX =
+  /(?![^<Ð]*[>Ð&])\b(\w+)\b\s*(?=.*\b\1\b)|(?![Ð])[^\x00-\x80]+/gi;
+let TEAMCOLORREGEX =
+  /( |)<span style="display:none" class="teamColorSpan">.+/gi;
 
-const CURRENTBOT = "Happy";
+const CURRENTBOT = 'Happy';
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -52,16 +178,18 @@ const CURRENTBOT = "Happy";
   var vendors = ['ms', 'moz', 'webkit', 'o'];
   for (var x = 0; x < vendors.length && !window.requestAnimationFrame; ++x) {
     window.requestAnimationFrame = window[vendors[x] + 'RequestAnimationFrame'];
-    window.cancelAnimationFrame = window[vendors[x] + 'CancelAnimationFrame']
-      || window[vendors[x] + 'CancelRequestAnimationFrame'];
+    window.cancelAnimationFrame =
+      window[vendors[x] + 'CancelAnimationFrame'] ||
+      window[vendors[x] + 'CancelRequestAnimationFrame'];
   }
 
   if (!window.requestAnimationFrame)
     window.requestAnimationFrame = function (callback, element) {
       var currTime = new Date().getTime();
       var timeToCall = Math.max(0, 16 - (currTime - lastTime));
-      var id = window.setTimeout(function () { callback(currTime + timeToCall); },
-        timeToCall);
+      var id = window.setTimeout(function () {
+        callback(currTime + timeToCall);
+      }, timeToCall);
       lastTime = currTime + timeToCall;
       return id;
     };
@@ -70,64 +198,69 @@ const CURRENTBOT = "Happy";
     window.cancelAnimationFrame = function (id) {
       clearTimeout(id);
     };
-}());
+})();
 
 /* ----- getting channel options ----- */
 
-var defplayer = "right";
-var defuserlist = "left";
-var defqueue = "right";
+var defplayer = 'right';
+var defuserlist = 'left';
+var defqueue = 'right';
 
 var UCONF = {
-  "player": getOrDefault(CHANNEL.name + "_player", defplayer),
-  "userlist": getOrDefault(CHANNEL.name + "_userlist", defuserlist),
-  "queue": getOrDefault(CHANNEL.name + "_queue", defqueue),
-  "qsize": getOrDefault(CHANNEL.name + "_qsize", "wide"),
-  "main": getOrDefault(CHANNEL.name + "_main", "top"),
-  "motd": getOrDefault(CHANNEL.name + "_motd", "top"),
-  "logo": getOrDefault(CHANNEL.name + "_logo", "no"),
-  "logourl": getOrDefault(CHANNEL.name + "_logourl", ""),
-  "logoht": getOrDefault(CHANNEL.name + "_logoht", "200"),
-  "header": getOrDefault(CHANNEL.name + "_header", "detached"),
-  "css": getOrDefault(CHANNEL.name + "_css", "no"),
-  "csscode": getOrDefault(CHANNEL.name + "_csscode", ""),
-  "showname": getOrDefault(CHANNEL.name + "_showname", "no")
+  player: getOrDefault(CHANNEL.name + '_player', defplayer),
+  userlist: getOrDefault(CHANNEL.name + '_userlist', defuserlist),
+  queue: getOrDefault(CHANNEL.name + '_queue', defqueue),
+  qsize: getOrDefault(CHANNEL.name + '_qsize', 'wide'),
+  main: getOrDefault(CHANNEL.name + '_main', 'top'),
+  motd: getOrDefault(CHANNEL.name + '_motd', 'top'),
+  logo: getOrDefault(CHANNEL.name + '_logo', 'no'),
+  logourl: getOrDefault(CHANNEL.name + '_logourl', ''),
+  logoht: getOrDefault(CHANNEL.name + '_logoht', '200'),
+  header: getOrDefault(CHANNEL.name + '_header', 'detached'),
+  css: getOrDefault(CHANNEL.name + '_css', 'no'),
+  csscode: getOrDefault(CHANNEL.name + '_csscode', ''),
+  showname: getOrDefault(CHANNEL.name + '_showname', 'no'),
 };
-var USERTHEME = getOrDefault(CHANNEL.name + "_theme", "/css/themes/slate.css");
-var USERVISITS = getOrDefault(CHANNEL.name + "_visits", 0);
+var USERTHEME = getOrDefault(CHANNEL.name + '_theme', '/css/themes/slate.css');
+var USERVISITS = getOrDefault(CHANNEL.name + '_visits', 0);
 var USERONLINE = 0;
 var NOPLAYER = false;
 var FULLPL = false;
-var FLUID = getOrDefault(CHANNEL.name + "_FLUID", true);
-var LAYOUTBOX = getOrDefault(CHANNEL.name + "_LAYOUTBOX", true);
+var FLUID = getOrDefault(CHANNEL.name + '_FLUID', true);
+var LAYOUTBOX = getOrDefault(CHANNEL.name + '_LAYOUTBOX', true);
 var MINIMIZED = false;
-var WEBKIT = "webkitRequestAnimationFrame" in window;
-var MAXH = getOrDefault(CHANNEL.name + "_MAXH", "300");
-var MAXW = getOrDefault(CHANNEL.name + "_MAXW", "300");
-var HIDEHF = getOrDefault(CHANNEL.name + "_HIDEHF", false);
-var HIDEPL = getOrDefault(CHANNEL.name + "_HIDEPL", false);
-var HIDEANN = getOrDefault(CHANNEL.name + "_HIDEANN", false);
-var HIDEMOTD = getOrDefault(CHANNEL.name + "_HIDEMOTD", false);
+var WEBKIT = 'webkitRequestAnimationFrame' in window;
+var MAXH = getOrDefault(CHANNEL.name + '_MAXH', '300');
+var MAXW = getOrDefault(CHANNEL.name + '_MAXW', '300');
+var HIDEHF = getOrDefault(CHANNEL.name + '_HIDEHF', false);
+var HIDEPL = getOrDefault(CHANNEL.name + '_HIDEPL', false);
+var HIDEANN = getOrDefault(CHANNEL.name + '_HIDEANN', false);
+var HIDEMOTD = getOrDefault(CHANNEL.name + '_HIDEMOTD', false);
 var CHATFUNC = false;
 var CLEARING = false;
 var ANTIAFK = false;
 var ADDONESECOND = '';
 var PLAYERHTML = '';
-var PINGLINK = getOrDefault(CHANNEL.name + "_PINGLINK", "");
-var PINGVOL = getOrDefault(CHANNEL.name + "_PINGVOL", 1);
-var SHOWPROF = getOrDefault(CHANNEL.name + "_SHOWPROF", false);
-var MAXUSERS = getOrDefault(CHANNEL.name + "_MAXUSERS" + (new Date().getFullYear()), CHANNEL.usercount);
+var PINGLINK = getOrDefault(CHANNEL.name + '_PINGLINK', '');
+var PINGVOL = getOrDefault(CHANNEL.name + '_PINGVOL', 1);
+var SHOWPROF = getOrDefault(CHANNEL.name + '_SHOWPROF', false);
+var MAXUSERS = getOrDefault(
+  CHANNEL.name + '_MAXUSERS' + new Date().getFullYear(),
+  CHANNEL.usercount
+);
 var SHOWING = false;
-var CHATMAXSIZE = getOrDefault(CHANNEL.name + "_CHATMAXSIZE", 150);	// Override Cytube's default limit
+var CHATMAXSIZE = getOrDefault(CHANNEL.name + '_CHATMAXSIZE', 150); // Override Cytube's default limit
 // The interval of time (in ms) to flush messages to the screen
-var NICO_NICO_MESSAGE_QUEUE_TIME = getOrDefault(CHANNEL.name + "_NICO_NICO_MESSAGE_QUEUE_TIME", 100);
-var EFFECTSOFF = getOrDefault(CHANNEL.name + "_EFFECTSOFF", false);
-var AUTOREFRESH = getOrDefault(CHANNEL.name + "_AUTOREFRESH", false);
-var EMBEDVID = getOrDefault(CHANNEL.name + "_EMBEDVID", true);
-var AUTOVID = getOrDefault(CHANNEL.name + "_AUTOVID", true);
-var LOOPWEBM = getOrDefault(CHANNEL.name + "_LOOPWEBM", true);
-var ANTISPAM = getOrDefault(CHANNEL.name + "_ANTISPAM", false);
-
+var NICO_NICO_MESSAGE_QUEUE_TIME = getOrDefault(
+  CHANNEL.name + '_NICO_NICO_MESSAGE_QUEUE_TIME',
+  100
+);
+var EFFECTSOFF = getOrDefault(CHANNEL.name + '_EFFECTSOFF', false);
+var AUTOREFRESH = getOrDefault(CHANNEL.name + '_AUTOREFRESH', false);
+var EMBEDVID = getOrDefault(CHANNEL.name + '_EMBEDVID', true);
+var AUTOVID = getOrDefault(CHANNEL.name + '_AUTOVID', true);
+var LOOPWEBM = getOrDefault(CHANNEL.name + '_LOOPWEBM', true);
+var ANTISPAM = getOrDefault(CHANNEL.name + '_ANTISPAM', false);
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -137,10 +270,10 @@ var ANTISPAM = getOrDefault(CHANNEL.name + "_ANTISPAM", false);
 
 (function trimChatBuffer() {
   var maxSize = window.CHATMAXSIZE;
-  if (!maxSize || typeof maxSize !== "number")
+  if (!maxSize || typeof maxSize !== 'number')
     maxSize = parseInt(maxSize || 100, 10) || 100;
-  var buffer = document.getElementById("messagebuffer");
-  var count = ($("#messagebuffer.linewrap div:visible").length - 1) - maxSize;
+  var buffer = document.getElementById('messagebuffer');
+  var count = $('#messagebuffer.linewrap div:visible').length - 1 - maxSize;
 
   for (var i = 0; i < count; i++) {
     buffer.firstChild.remove();
@@ -149,148 +282,181 @@ var ANTISPAM = getOrDefault(CHANNEL.name + "_ANTISPAM", false);
 
 // toggle elements visibility
 function toggleDiv(a) {
-  $(a).css('display') == "none" ? $(a).show() : $(a).hide();
+  $(a).css('display') == 'none' ? $(a).show() : $(a).hide();
 }
 
 // create modal window
 function createModal(title) {
-  outer = $('<div />').addClass('modal fade').appendTo($("body"));
+  outer = $('<div />').addClass('modal fade').appendTo($('body'));
   modal = $('<div />').addClass('modal-dialog').appendTo(outer);
   modal = $('<div />').addClass('modal-content').appendTo(modal);
   head = $('<div />').addClass('modal-header').appendTo(modal);
-  $('<button />').addClass('close').attr('data-dismiss', 'modal').attr('aria-hidden', 'true').html('&times;')
+  $('<button />')
+    .addClass('close')
+    .attr('data-dismiss', 'modal')
+    .attr('aria-hidden', 'true')
+    .html('&times;')
     .appendTo(head);
   $('<h3 />').text(title).appendTo(head);
   body = $('<div />').addClass('modal-body').appendTo(modal);
   footer = $('<div />').addClass('modal-footer').appendTo(modal);
-  outer.on("hidden.bs.modal", function () {
+  outer.on('hidden.bs.modal', function () {
     outer.remove();
   });
   outer.modal();
 }
 // fit player height
 function fitPlayer() {
-  VWIDTH = $("#videowrap-header").width();
-  VHEIGHT = Math.floor(VWIDTH * 9 / 16 + 1);
-  $("#ytapiplayer").width(VWIDTH).height(VHEIGHT);
+  VWIDTH = $('#videowrap-header').width();
+  VHEIGHT = Math.floor((VWIDTH * 9) / 16 + 1);
+  $('#ytapiplayer').width(VWIDTH).height(VHEIGHT);
 }
 
 // fit chat height
 function fitChat(a) {
-  if (a === "auto") {
-    VW = $("#messagebuffer").width();
-    VH = (window.innerHeight * .75) - $("#chatheader").height() - $("#chatline").height();
+  if (a === 'auto') {
+    VW = $('#messagebuffer').width();
+    VH =
+      window.innerHeight * 0.75 -
+      $('#chatheader').height() -
+      $('#chatline').height();
   } else {
     VH = a;
   }
-  $("#messagebuffer").height(VH);
-  $("#userlist").height(VH);
+  $('#messagebuffer').height(VH);
+  $('#userlist').height(VH);
 }
 
 // toggle "/clear" button depends on rank
 function toggleClearBtn() {
-  !hasPermission("chatclear") ? $("#clear-btn, #spamclear").hide() : $("#clear-btn, #spamclear").show();
+  !hasPermission('chatclear')
+    ? $('#clear-btn, #spamclear').hide()
+    : $('#clear-btn, #spamclear').show();
 }
 
 // layout elements settings
 function playerLocation(a) {
-  if (a === "left") {
-    $("#videowrap").after($("#chatwrap").detach());
+  if (a === 'left') {
+    $('#videowrap').after($('#chatwrap').detach());
     normalPlayer();
     normalChat();
-  } else if (a === "right") {
-    $("#videowrap").before($("#chatwrap").detach());
+  } else if (a === 'right') {
+    $('#videowrap').before($('#chatwrap').detach());
     normalPlayer();
     normalChat();
   }
 }
 
 function userlistLocation(a) {
-  a === "left" ? $("#userlist").css('float', 'left') : $("#userlist").css('float', 'right');
+  a === 'left'
+    ? $('#userlist').css('float', 'left')
+    : $('#userlist').css('float', 'right');
 }
 
 function queueLocation(a) {
-  if (a === "right") {
-    $("#rightpane").before($("#leftpane").detach());
-  } else if (a === "left") {
-    $("#rightpane").after($("#leftpane").detach());
+  if (a === 'right') {
+    $('#rightpane').before($('#leftpane').detach());
+  } else if (a === 'left') {
+    $('#rightpane').after($('#leftpane').detach());
   }
-  b = (a === "right") ? "left" : "right";
-  $("#playlistrow").css('background-position', b + ' bottom');
+  b = a === 'right' ? 'left' : 'right';
+  $('#playlistrow').css('background-position', b + ' bottom');
 }
 
 function queueSize(a) {
-  if (a === "wide") {
-    $("#leftpane").removeClass().addClass('col-lg-5 col-md-5');
-    $("#rightpane").removeClass().addClass('col-lg-7 col-md-7');
-  } else if (a === "narrow") {
-    $("#leftpane").removeClass().addClass('col-lg-7 col-md-7');
-    $("#rightpane").removeClass().addClass('col-lg-5 col-md-5');
+  if (a === 'wide') {
+    $('#leftpane').removeClass().addClass('col-lg-5 col-md-5');
+    $('#rightpane').removeClass().addClass('col-lg-7 col-md-7');
+  } else if (a === 'narrow') {
+    $('#leftpane').removeClass().addClass('col-lg-7 col-md-7');
+    $('#rightpane').removeClass().addClass('col-lg-5 col-md-5');
   }
 }
 
 function mainLocation(a) {
-  if (a === "top") {
-    $("#main").before($("#titlerow").detach()).after($("#playlistrow").detach());
-  } else if (a === "bottom") {
-    $("#main").before($("#playlistrow").detach()).before($("#titlerow").detach());
+  if (a === 'top') {
+    $('#main')
+      .before($('#titlerow').detach())
+      .after($('#playlistrow').detach());
+  } else if (a === 'bottom') {
+    $('#main')
+      .before($('#playlistrow').detach())
+      .before($('#titlerow').detach());
   }
-  $("#main").after($("#chatpanel").detach());
+  $('#main').after($('#chatpanel').detach());
 }
 
 function motdLocation(a) {
-  if (a === "top") {
-    $("#zerorow").after($("#announcements").detach()).after($("#motdrow").detach());
-  } else if (a === "bottom") {
-    $("#resizewrap").before($("#motdrow").detach()).before($("#announcements").detach());
+  if (a === 'top') {
+    $('#zerorow')
+      .after($('#announcements').detach())
+      .after($('#motdrow').detach());
+  } else if (a === 'bottom') {
+    $('#resizewrap')
+      .before($('#motdrow').detach())
+      .before($('#announcements').detach());
   }
 }
 
 function logoInsert(a) {
-  if (a === "no") {
+  if (a === 'no') {
     azukirow.css('min-height', '5px').css('background-image', '');
     return;
   }
 
-  if (a === "user") {
-    azukirow.css('min-height', UCONF.logoht + 'px').css('background-image', 'url(' + UCONF.logourl + ')');
+  if (a === 'user') {
+    azukirow
+      .css('min-height', UCONF.logoht + 'px')
+      .css('background-image', 'url(' + UCONF.logourl + ')');
     return;
   }
 
   // Check if TopUserLogo exists and has the requested index
-  if (!TopUserLogo || !TopUserLogo[a] || !TopUserLogo[a][1] || !TopUserLogo[a][2]) {
+  if (
+    !TopUserLogo ||
+    !TopUserLogo[a] ||
+    !TopUserLogo[a][1] ||
+    !TopUserLogo[a][2]
+  ) {
     console.warn('Invalid logo configuration - falling back to no logo');
     azukirow.css('min-height', '5px').css('background-image', '');
     return;
   }
 
-  azukirow.css('min-height', TopUserLogo[a][2] + 'px').css('background-image', 'url(' + TopUserLogo[a][1] + ')');
+  azukirow
+    .css('min-height', TopUserLogo[a][2] + 'px')
+    .css('background-image', 'url(' + TopUserLogo[a][1] + ')');
 }
 
 function headerMode(a) {
-  $(".navbar-fixed-top").unbind();
-  if (a === "fixed") {
-    $(".navbar-fixed-top").css('position', 'fixed').css('top', '0px');
-    $("#mainpage").css('margin-top', '0px');
-  } else if (a === "detached") {
-    $(".navbar-fixed-top").css('position', 'inherit');
-    $("#mainpage").css('margin-top', '-72px');
-  } else if (a === "mouseover") {
-    $(".navbar-fixed-top").css('position', 'fixed').css('top', '-40px')
-      .on("mouseover", function () {
-        $(".navbar-fixed-top").css('top', '0px');
+  $('.navbar-fixed-top').unbind();
+  if (a === 'fixed') {
+    $('.navbar-fixed-top').css('position', 'fixed').css('top', '0px');
+    $('#mainpage').css('margin-top', '0px');
+  } else if (a === 'detached') {
+    $('.navbar-fixed-top').css('position', 'inherit');
+    $('#mainpage').css('margin-top', '-72px');
+  } else if (a === 'mouseover') {
+    $('.navbar-fixed-top')
+      .css('position', 'fixed')
+      .css('top', '-40px')
+      .on('mouseover', function () {
+        $('.navbar-fixed-top').css('top', '0px');
       })
-      .on("mouseout", function () {
-        $(".navbar-fixed-top").css('top', '-40px');
+      .on('mouseout', function () {
+        $('.navbar-fixed-top').css('top', '-40px');
       });
-    $("#mainpage").css('margin-top', '-40px');
-
+    $('#mainpage').css('margin-top', '-40px');
   }
 }
 
 function customCSS(a) {
-  $("#usercss").remove();
-  a === "yes" ? $("head").append('<style id="usercss" type="text/css">' + UCONF.csscode + '</style>') : '';
+  $('#usercss').remove();
+  a === 'yes'
+    ? $('head').append(
+        '<style id="usercss" type="text/css">' + UCONF.csscode + '</style>'
+      )
+    : '';
 }
 
 // set global layout according to user preferences
@@ -304,90 +470,92 @@ function setLayout() {
   logoInsert(UCONF.logo);
   headerMode(UCONF.header);
   customCSS(UCONF.css);
-  $("#queue").css("width", "100%");
+  $('#queue').css('width', '100%');
 }
 
 // display mode helper functions
 function bigPlayer() {
-  $("#videowrap").removeClass().addClass("col-lg-12 col-md-12");
+  $('#videowrap').removeClass().addClass('col-lg-12 col-md-12');
   fitPlayer();
 }
 
 function bigChat() {
-  $("#chatwrap").removeClass().addClass('col-lg-12 col-md-12');
-  fitChat("auto");
+  $('#chatwrap').removeClass().addClass('col-lg-12 col-md-12');
+  fitChat('auto');
 }
 
 function normalPlayer() {
-  $("#videowrap").removeClass().addClass("col-lg-7 col-md-7");
+  $('#videowrap').removeClass().addClass('col-lg-7 col-md-7');
   fitPlayer();
 }
 
 function normalChat() {
   c = 'col-lg-5 col-md-5';
-  $("#chatwrap").removeClass().addClass(c);
-  VWIDTH = $("#videowrap").width();
-  VHEIGHT = Math.floor(VWIDTH * 9 / 16 + 1);
-  fitChat(VHEIGHT - $("#chatline").outerHeight() - 1);
+  $('#chatwrap').removeClass().addClass(c);
+  VWIDTH = $('#videowrap').width();
+  VHEIGHT = Math.floor((VWIDTH * 9) / 16 + 1);
+  fitChat(VHEIGHT - $('#chatline').outerHeight() - 1);
 }
 
 // set display mode
 function setMode(a) {
   if (NOPLAYER) {
-    $("#videowrap").show();
-    ytapiplayer = $('<div id="ytapiplayer" />').insertBefore("#playercontrols");
-    $("#mediarefresh").click();
+    $('#videowrap').show();
+    ytapiplayer = $('<div id="ytapiplayer" />').insertBefore('#playercontrols');
+    $('#mediarefresh').click();
     NOPLAYER = false;
   }
 
-  $("#main").show();
+  $('#main').show();
   expandbtn.hide();
   modesel.find("option[value='chMode'], option[value='rMode']").show();
 
   switch (a) {
-    case "syMode":
-      $("#videowrap, #videowrap p, #videowrap div, #chatwrap, #rightpane").show();
-      $("#config-btn, #configbtnwrap br").show();
-      $("#min-layout").parent().show();
+    case 'syMode':
+      $(
+        '#videowrap, #videowrap p, #videowrap div, #chatwrap, #rightpane'
+      ).show();
+      $('#config-btn, #configbtnwrap br').show();
+      $('#min-layout').parent().show();
       normalPlayer();
       normalChat();
       playerLocation(UCONF.player);
       handleWindowResize();
       break;
 
-    case "kMode":
-      $("#videowrap").show();
+    case 'kMode':
+      $('#videowrap').show();
       bigPlayer();
-      $("#fontspanel, #emotespanel").hide();
+      $('#fontspanel, #emotespanel').hide();
       break;
 
-    case "chMode":
-      $("#chatwrap").show();
+    case 'chMode':
+      $('#chatwrap').show();
       if (WEBKIT) {
-        $("#videowrap").hide();
+        $('#videowrap').hide();
       } else {
-        $("#videowrap div, #videowrap p").hide();
-        $("#ytapiplayer").width(1).height(1);
+        $('#videowrap div, #videowrap p').hide();
+        $('#ytapiplayer').width(1).height(1);
       }
       bigChat();
       break;
 
-    case "sMode":
-      $("#chatwrap").show();
-      $("#videowrap").hide();
-      $("#ytapiplayer").remove();
+    case 'sMode':
+      $('#chatwrap').show();
+      $('#videowrap').hide();
+      $('#ytapiplayer').remove();
       bigChat();
       modesel.find("option[value='chMode'], option[value='rMode']").hide();
-      $("#fontspanel, #emotespanel").hide();
+      $('#fontspanel, #emotespanel').hide();
       NOPLAYER = true;
       break;
 
-    case "rMode":
+    case 'rMode':
       if (WEBKIT) {
-        $("#main").hide();
+        $('#main').hide();
       } else {
-        $("#videowrap div, #videowrap p").hide();
-        $("#ytapiplayer").width(1).height(1);
+        $('#videowrap div, #videowrap p').hide();
+        $('#ytapiplayer').width(1).height(1);
       }
       break;
   }
@@ -396,13 +564,13 @@ function setMode(a) {
 // fix setting mode after video change for chatroom/radio modes
 function setModeAfterVideoChange() {
   a = modesel.val();
-  (a === "chMode" || a === "rMode") ? setMode(a) : '';
+  a === 'chMode' || a === 'rMode' ? setMode(a) : '';
 }
 
 // patch layout for guest logins
 function patchWrap() {
   setTimeout(function () {
-    $("#playlistmanagerwrap").show();
+    $('#playlistmanagerwrap').show();
   }, 1500);
 }
 
@@ -411,33 +579,39 @@ function onlineTime() {
   USERONLINE++;
   hours = Math.floor(USERONLINE / 60);
   minutes = USERONLINE - hours * 60;
-  minutes < 10 ? minutes = '0' + minutes : '';
-  $("#onlinetime").html(hours + ":" + minutes);
+  minutes < 10 ? (minutes = '0' + minutes) : '';
+  $('#onlinetime').html(hours + ':' + minutes);
 }
 
 // set user CSS
 function setUserCSS() {
-  $("#usertheme").attr('href', '/css/themes/slate.css');
-  $("#usertheme-fix").remove();
-  if (USERTHEME.indexOf("/css/themes/") > -1) {
-    $("#usertheme").attr('href', USERTHEME);
+  $('#usertheme').attr('href', '/css/themes/slate.css');
+  $('#usertheme-fix').remove();
+  if (USERTHEME.indexOf('/css/themes/') > -1) {
+    $('#usertheme').attr('href', USERTHEME);
   } else {
-    $('<link id="usertheme-fix" rel="stylesheet" type="text/css" href="' + USERTHEME + '"></link>')
-      .appendTo("head");
+    $(
+      '<link id="usertheme-fix" rel="stylesheet" type="text/css" href="' +
+        USERTHEME +
+        '"></link>'
+    ).appendTo('head');
   }
-  $("#usercss").remove();
-  if (UCONF.css != "no") {
-    $("head").append('<style id="usercss" type="text/css">' + UCONF.csscode + '</style>');
+  $('#usercss').remove();
+  if (UCONF.css != 'no') {
+    $('head').append(
+      '<style id="usercss" type="text/css">' + UCONF.csscode + '</style>'
+    );
   }
 }
 
 function fixUserlistHover() {
-  $(".userlist_item").mousemove(function (ev) {
+  $('.userlist_item').mousemove(function (ev) {
     var top = ev.clientY + 5;
     var horiz = ev.clientX;
-    if (UCONF.userlist === "right") horiz -= $(".profile-box").outerWidth();
-    $(".profile-box").css("left", horiz + "px")
-      .css("top", top + "px");
+    if (UCONF.userlist === 'right') horiz -= $('.profile-box').outerWidth();
+    $('.profile-box')
+      .css('left', horiz + 'px')
+      .css('top', top + 'px');
   });
 }
 
@@ -451,17 +625,19 @@ fixUserlistHover();
 
 // change title bar description
 function changeTitle() {
-  title = $("#currenttitle").text();
-  $("#currenttitle").text(title.replace(/^Currently Playing:/, TitleBarDescription_Caption));
+  title = $('#currenttitle').text();
+  $('#currenttitle').text(
+    title.replace(/^Currently Playing:/, TitleBarDescription_Caption)
+  );
 }
 
 // expand/collapse queue
 function expandQueue() {
   if (!FULLPL) {
-    $("#queue").css('max-height', '100000px');
+    $('#queue').css('max-height', '100000px');
     expandbtn.addClass('btn-success');
   } else {
-    $("#queue").css('max-height', '500px');
+    $('#queue').css('max-height', '500px');
     expandbtn.removeClass('btn-success');
     scrollQueue();
   }
@@ -471,32 +647,34 @@ function expandQueue() {
 // toggle configuration panel
 function toggleConfigPanel() {
   if (MINIMIZED) {
-    $("#rightpane-inner").show();
-    $("#azukirow, #leftpane-inner").show();
-    !$("#hidemotd-btn").hasClass('btn-danger') ? $("#motdrow").show() : '';
-    !$("#hideann-btn").hasClass('btn-danger') ? $("#announcements").show() : '';
-    !$("#hidehf-btn").hasClass('btn-danger') ? $("footer").show() : '';
+    $('#rightpane-inner').show();
+    $('#azukirow, #leftpane-inner').show();
+    !$('#hidemotd-btn').hasClass('btn-danger') ? $('#motdrow').show() : '';
+    !$('#hideann-btn').hasClass('btn-danger') ? $('#announcements').show() : '';
+    !$('#hidehf-btn').hasClass('btn-danger') ? $('footer').show() : '';
     expandbtn.show();
-    layoutbtn.removeClass('btn-danger').addClass('btn-success')
+    layoutbtn
+      .removeClass('btn-danger')
+      .addClass('btn-success')
       .html('<span class="glyphicon glyphicon-cog"></span> Layout');
-    $("#min-layout").prop('checked', false);
-    $("#plcontrol button, #db-btn, #newpollbtn").removeAttr('disabled');
+    $('#min-layout').prop('checked', false);
+    $('#plcontrol button, #db-btn, #newpollbtn').removeAttr('disabled');
     MINIMIZED = false;
   } else {
     toggleDiv(configwrap);
-    if (configwrap.css('display') == "none") {
+    if (configwrap.css('display') == 'none') {
       layoutbtn.removeClass('btn-success');
     } else {
       layoutbtn.addClass('btn-success');
     }
     LAYOUTBOX = !LAYOUTBOX;
-    setOpt(CHANNEL.name + "_LAYOUTBOX", LAYOUTBOX);
+    setOpt(CHANNEL.name + '_LAYOUTBOX', LAYOUTBOX);
   }
 }
 
 // show layout configuration modal window
 function showConfig() {
-  createModal("Layout Configuration");
+  createModal('Layout Configuration');
 
   form = $('<form />').addClass('form-horizontal').appendTo(body);
 
@@ -515,7 +693,10 @@ function showConfig() {
 
   userlistlocation = $('<select />').addClass('form-control');
   $('<option />').attr('value', 'left').text('left').appendTo(userlistlocation);
-  $('<option />').attr('value', 'right').text('right').appendTo(userlistlocation);
+  $('<option />')
+    .attr('value', 'right')
+    .text('right')
+    .appendTo(userlistlocation);
   userlistlocation.val(UCONF.userlist);
   addOption('Userlist location', userlistlocation);
 
@@ -532,14 +713,26 @@ function showConfig() {
   addOption('Playlist column size', queuesize);
 
   mainlocation = $('<select />').addClass('form-control');
-  $('<option />').attr('value', 'top').text('above playlist').appendTo(mainlocation);
-  $('<option />').attr('value', 'bottom').text('below playlist').appendTo(mainlocation);
+  $('<option />')
+    .attr('value', 'top')
+    .text('above playlist')
+    .appendTo(mainlocation);
+  $('<option />')
+    .attr('value', 'bottom')
+    .text('below playlist')
+    .appendTo(mainlocation);
   mainlocation.val(UCONF.main);
   addOption('Player & chat', mainlocation);
 
   motdlocation = $('<select />').addClass('form-control');
-  $('<option />').attr('value', 'top').text('channel top').appendTo(motdlocation);
-  $('<option />').attr('value', 'bottom').text('channel bottom').appendTo(motdlocation);
+  $('<option />')
+    .attr('value', 'top')
+    .text('channel top')
+    .appendTo(motdlocation);
+  $('<option />')
+    .attr('value', 'bottom')
+    .text('channel bottom')
+    .appendTo(motdlocation);
   motdlocation.val(UCONF.motd);
   addOption('MOTD & announcements', motdlocation);
 
@@ -547,22 +740,29 @@ function showConfig() {
   $('<option />').attr('value', 'no').text('no image').appendTo(logoinsert);
   $('<option />').attr('value', 'user').text('user image').appendTo(logoinsert);
   for (i in TopUserLogo) {
-    $("<option />").attr('value', i).text(TopUserLogo[i][0]).appendTo(logoinsert);
+    $('<option />')
+      .attr('value', i)
+      .text(TopUserLogo[i][0])
+      .appendTo(logoinsert);
   }
   logoinsert.val(UCONF.logo);
   addOption('Top logo', logoinsert);
 
-  userlogo = $('<input />').addClass('form-control').attr('type', 'text')
+  userlogo = $('<input />')
+    .addClass('form-control')
+    .attr('type', 'text')
     .attr('placeholder', 'Image URL');
   userlogo.val('');
   addOption('User logo URL', userlogo);
 
-  userlogoht = $('<input />').addClass('form-control').attr('type', 'text')
+  userlogoht = $('<input />')
+    .addClass('form-control')
+    .attr('type', 'text')
     .attr('placeholder', 'Image Height (in px)');
   userlogoht.val('');
   addOption('User logo height', userlogoht);
 
-  if (UCONF.logo != "user") {
+  if (UCONF.logo != 'user') {
     userlogo.parent().parent().hide();
     userlogoht.parent().parent().hide();
   } else {
@@ -570,10 +770,16 @@ function showConfig() {
     userlogoht.val(UCONF.logoht);
   }
 
-  headermode = $('<select />').addClass('form-control')
+  headermode = $('<select />').addClass('form-control');
   $('<option />').attr('value', 'fixed').text('fixed').appendTo(headermode);
-  $('<option />').attr('value', 'detached').text('detached').appendTo(headermode);
-  $('<option />').attr('value', 'mouseover').text('mouseover').appendTo(headermode);
+  $('<option />')
+    .attr('value', 'detached')
+    .text('detached')
+    .appendTo(headermode);
+  $('<option />')
+    .attr('value', 'mouseover')
+    .text('mouseover')
+    .appendTo(headermode);
   headermode.val(UCONF.header);
   addOption('Header menu', headermode);
 
@@ -583,12 +789,13 @@ function showConfig() {
   customcss.val(UCONF.css);
   addOption('Custom CSS', customcss);
 
-  usercss = $('<textarea rows="8" />').addClass('form-control')
+  usercss = $('<textarea rows="8" />')
+    .addClass('form-control')
     .attr('placeholder', 'Insert CSS code');
   usercss.val(UCONF.csscode);
   addOption('CSS code', usercss);
 
-  if (UCONF.css == "no") {
+  if (UCONF.css == 'no') {
     usercss.parent().parent().hide();
   }
 
@@ -598,19 +805,29 @@ function showConfig() {
   showname.val(UCONF.showname);
   addOption('Always show username in chat', showname);
 
-  chatlines = $('<input type="text" placeholder="Default chat lines is 150." />').addClass('form-control');
+  chatlines = $(
+    '<input type="text" placeholder="Default chat lines is 150." />'
+  ).addClass('form-control');
   chatlines.val(CHATMAXSIZE);
   addOption('Show x lines of chat before deleting', chatlines);
 
-  nicoDelay = $('<input type="text" placeholder="Default nico delay is 250 ms." />').addClass('form-control');
+  nicoDelay = $(
+    '<input type="text" placeholder="Default nico delay is 250 ms." />'
+  ).addClass('form-control');
   nicoDelay.val(NICO_NICO_MESSAGE_QUEUE_TIME);
   addOption('Delay for nico chat', nicoDelay);
 
-  submit = $('<button />').addClass('btn btn-default btn-success').text("Save changes").appendTo(footer);
-  reset = $('<button />').addClass('btn btn-default pull-left').text('Default').appendTo(footer);
+  submit = $('<button />')
+    .addClass('btn btn-default btn-success')
+    .text('Save changes')
+    .appendTo(footer);
+  reset = $('<button />')
+    .addClass('btn btn-default pull-left')
+    .text('Default')
+    .appendTo(footer);
 
-  logoinsert.on("change", function () {
-    if (logoinsert.val() == "user") {
+  logoinsert.on('change', function () {
+    if (logoinsert.val() == 'user') {
       userlogo.parent().parent().show();
       userlogoht.parent().parent().show();
       userlogo.val(UCONF.logourl);
@@ -621,39 +838,39 @@ function showConfig() {
     }
   });
 
-  customcss.on("change", function () {
-    if (customcss.val() == "yes") {
+  customcss.on('change', function () {
+    if (customcss.val() == 'yes') {
       usercss.parent().parent().show();
     } else {
       usercss.parent().parent().hide();
     }
   });
 
-  submit.on("click", function () {
+  submit.on('click', function () {
     outer.modal('hide');
 
     UCONF.player = playerlocation.val();
-    setOpt(CHANNEL.name + "_player", UCONF.player);
+    setOpt(CHANNEL.name + '_player', UCONF.player);
 
     UCONF.userlist = userlistlocation.val();
-    setOpt(CHANNEL.name + "_userlist", UCONF.userlist);
+    setOpt(CHANNEL.name + '_userlist', UCONF.userlist);
 
     UCONF.queue = queuelocation.val();
-    setOpt(CHANNEL.name + "_queue", UCONF.queue);
+    setOpt(CHANNEL.name + '_queue', UCONF.queue);
 
     UCONF.qsize = queuesize.val();
-    setOpt(CHANNEL.name + "_qsize", UCONF.qsize);
+    setOpt(CHANNEL.name + '_qsize', UCONF.qsize);
 
     UCONF.main = mainlocation.val();
-    setOpt(CHANNEL.name + "_main", UCONF.main);
+    setOpt(CHANNEL.name + '_main', UCONF.main);
 
     UCONF.motd = motdlocation.val();
-    setOpt(CHANNEL.name + "_motd", UCONF.motd);
+    setOpt(CHANNEL.name + '_motd', UCONF.motd);
 
-    if (logoinsert.val() == "user") {
-      if (userlogo.val() == "") {
-        logoinsert.val("no");
-      } else if (userlogoht.val() == "") {
+    if (logoinsert.val() == 'user') {
+      if (userlogo.val() == '') {
+        logoinsert.val('no');
+      } else if (userlogoht.val() == '') {
         userlogoht.val('200');
       } else {
         a = userlogoht.val() * 1;
@@ -663,33 +880,35 @@ function showConfig() {
       }
       UCONF.logourl = userlogo.val();
       UCONF.logoht = userlogoht.val();
-      setOpt(CHANNEL.name + "_logourl", UCONF.logourl);
-      setOpt(CHANNEL.name + "_logoht", UCONF.logoht);
+      setOpt(CHANNEL.name + '_logourl', UCONF.logourl);
+      setOpt(CHANNEL.name + '_logoht', UCONF.logoht);
     }
 
     UCONF.logo = logoinsert.val();
-    setOpt(CHANNEL.name + "_logo", UCONF.logo);
+    setOpt(CHANNEL.name + '_logo', UCONF.logo);
 
     UCONF.header = headermode.val();
-    setOpt(CHANNEL.name + "_header", UCONF.header);
+    setOpt(CHANNEL.name + '_header', UCONF.header);
 
-    if (customcss.val() == "yes") {
+    if (customcss.val() == 'yes') {
       UCONF.csscode = usercss.val();
-      setOpt(CHANNEL.name + "_csscode", UCONF.csscode);
+      setOpt(CHANNEL.name + '_csscode', UCONF.csscode);
     }
 
     UCONF.css = customcss.val();
-    setOpt(CHANNEL.name + "_css", customcss.val());
+    setOpt(CHANNEL.name + '_css', customcss.val());
 
     UCONF.showname = showname.val();
-    setOpt(CHANNEL.name + "_showname", UCONF.showname);
-
+    setOpt(CHANNEL.name + '_showname', UCONF.showname);
 
     CHATMAXSIZE = parseInt(chatlines.val()) || 150;
-    setOpt(CHANNEL.name + "_CHATMAXSIZE", CHATMAXSIZE);
+    setOpt(CHANNEL.name + '_CHATMAXSIZE', CHATMAXSIZE);
 
     NICO_NICO_MESSAGE_QUEUE_TIME = parseInt(nicoDelay.val()) || 250;
-    setOpt(CHANNEL.name + "_NICO_NICO_MESSAGE_QUEUE_TIME", NICO_NICO_MESSAGE_QUEUE_TIME);
+    setOpt(
+      CHANNEL.name + '_NICO_NICO_MESSAGE_QUEUE_TIME',
+      NICO_NICO_MESSAGE_QUEUE_TIME
+    );
 
     setLayout();
     scrollChat();
@@ -697,61 +916,66 @@ function showConfig() {
     showProfiles();
   });
 
-  reset.on("click", function () {
-    outer.modal("hide");
+  reset.on('click', function () {
+    outer.modal('hide');
 
     UCONF.player = defplayer;
-    setOpt(CHANNEL.name + "_player", defplayer);
+    setOpt(CHANNEL.name + '_player', defplayer);
 
     UCONF.userlist = defuserlist;
-    setOpt(CHANNEL.name + "_userlist", defuserlist);
+    setOpt(CHANNEL.name + '_userlist', defuserlist);
 
     UCONF.queue = defqueue;
-    setOpt(CHANNEL.name + "_queue", defqueue);
+    setOpt(CHANNEL.name + '_queue', defqueue);
 
-    UCONF.qsize = "wide";
-    setOpt(CHANNEL.name + "_qsize", UCONF.qsize);
+    UCONF.qsize = 'wide';
+    setOpt(CHANNEL.name + '_qsize', UCONF.qsize);
 
-    UCONF.main = "top";
-    setOpt(CHANNEL.name + "_main", UCONF.main);
+    UCONF.main = 'top';
+    setOpt(CHANNEL.name + '_main', UCONF.main);
 
-    UCONF.motd = "top";
-    setOpt(CHANNEL.name + "_motd", UCONF.motd);
+    UCONF.motd = 'top';
+    setOpt(CHANNEL.name + '_motd', UCONF.motd);
 
-    UCONF.logo = "no";
-    setOpt(CHANNEL.name + "_logo", UCONF.logo);
+    UCONF.logo = 'no';
+    setOpt(CHANNEL.name + '_logo', UCONF.logo);
 
-    UCONF.header = "detached";
-    setOpt(CHANNEL.name + "_header", UCONF.header);
+    UCONF.header = 'detached';
+    setOpt(CHANNEL.name + '_header', UCONF.header);
 
-    UCONF.css = "no";
-    setOpt(CHANNEL.name + "_css", UCONF.css);
+    UCONF.css = 'no';
+    setOpt(CHANNEL.name + '_css', UCONF.css);
 
-    UCONF.showname = "no";
-    setOpt(CHANNEL.name + "_showname", UCONF.showname);
+    UCONF.showname = 'no';
+    setOpt(CHANNEL.name + '_showname', UCONF.showname);
 
     CHATMAXSIZE = 150;
-    setOpt(CHANNEL.name + "_CHATMAXSIZE", CHATMAXSIZE);
+    setOpt(CHANNEL.name + '_CHATMAXSIZE', CHATMAXSIZE);
 
     NICO_NICO_MESSAGE_QUEUE_TIME = 250;
-    setOpt(CHANNEL.name + "_NICO_NICO_MESSAGE_QUEUE_TIME", NICO_NICO_MESSAGE_QUEUE_TIME);
+    setOpt(
+      CHANNEL.name + '_NICO_NICO_MESSAGE_QUEUE_TIME',
+      NICO_NICO_MESSAGE_QUEUE_TIME
+    );
 
     setLayout();
     scrollChat();
     scrollQueue();
-    showProfiles()
+    showProfiles();
   });
 }
 
 // toggle fluid layout
 function toggleFluidLayout() {
-  if (!$("body").hasClass('fullscreen')) {
-    $("body").addClass('fullscreen');
-    $(".container").removeClass('container').addClass('container-fluid');
-    $("footer .container-fluid").removeClass('container-fluid').addClass('container');
+  if (!$('body').hasClass('fullscreen')) {
+    $('body').addClass('fullscreen');
+    $('.container').removeClass('container').addClass('container-fluid');
+    $('footer .container-fluid')
+      .removeClass('container-fluid')
+      .addClass('container');
   } else {
-    $("body").removeClass('fullscreen');
-    $(".container-fluid").removeClass('container-fluid').addClass('container');
+    $('body').removeClass('fullscreen');
+    $('.container-fluid').removeClass('container-fluid').addClass('container');
   }
   handleWindowResize();
   scrollChat();
@@ -760,11 +984,14 @@ function toggleFluidLayout() {
 // toggle minimized layout
 function toggleMinLayout() {
   if (!MINIMIZED) {
-    $("#rightpane-inner").hide();
-    $("#azukirow, #motdrow, #announcements, #leftpane-inner, footer").hide();
+    $('#rightpane-inner').hide();
+    $('#azukirow, #motdrow, #announcements, #leftpane-inner, footer').hide();
     expandbtn.hide();
-    layoutbtn.removeClass('btn-success').addClass('btn-danger').html('Maximize');
-    $("#plcontrol button, #db-btn, #newpollbtn").attr('disabled', 'disabled');
+    layoutbtn
+      .removeClass('btn-success')
+      .addClass('btn-danger')
+      .html('Maximize');
+    $('#plcontrol button, #db-btn, #newpollbtn').attr('disabled', 'disabled');
     MINIMIZED = true;
   }
 }
@@ -776,104 +1003,124 @@ function toggleMinLayout() {
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // adding important hidden reference row
-zerorow = $('<div id="zerorow" class="row" />').insertBefore("#motdrow");
+zerorow = $('<div id="zerorow" class="row" />').insertBefore('#motdrow');
 
 // adding top logo row
 azukirow = $('<div id="azukirow" class="row" />').insertBefore(zerorow);
 
 // adding video wrap if user has enabled "Hide Player" option
 if (USEROPTS.hidevid) {
-  $("#chatwrap, #chatline").removeClass('col-lg-12 col-md-12').addClass('col-lg-5 col-md-5');
-  videowrap = $('<div id="videowrap" class="col-lg-7 col-md-7" />')
-    .insertBefore("#chatwrap");
+  $('#chatwrap, #chatline')
+    .removeClass('col-lg-12 col-md-12')
+    .addClass('col-lg-5 col-md-5');
+  videowrap = $(
+    '<div id="videowrap" class="col-lg-7 col-md-7" />'
+  ).insertBefore('#chatwrap');
   currenttitle = $('<p id="currenttitle" />')
-    .html('Currently Playing: ' + $(".queue_active a").html())
+    .html('Currently Playing: ' + $('.queue_active a').html())
     .appendTo(videowrap);
-  ytapiplayer = $('<div id="ytapiplayer" />')
-    .appendTo(videowrap);
+  ytapiplayer = $('<div id="ytapiplayer" />').appendTo(videowrap);
 
-  html = 'According to your User Preferences, video player is hidden. '
-    + 'Click a button below to continue hiding player. '
-    + 'Click default "Reload" icon to show player in this session. '
-    + 'If you\'ll stay in hiding player mode, functionality of this channel will be limited.<br /><br />';
-  makeAlert("No Player", html).appendTo(ytapiplayer);
-  $("#ytapiplayer .alert").css({ 'text-align': 'left', 'margin': '0px -15px' });
+  html =
+    'According to your User Preferences, video player is hidden. ' +
+    'Click a button below to continue hiding player. ' +
+    'Click default "Reload" icon to show player in this session. ' +
+    "If you'll stay in hiding player mode, functionality of this channel will be limited.<br /><br />";
+  makeAlert('No Player', html).appendTo(ytapiplayer);
+  $('#ytapiplayer .alert').css({ 'text-align': 'left', margin: '0px -15px' });
 
-  staybtn = $('<button id="stay-btn" class="btn btn-default btn-sm">Stay In "Chat Only" Mode</button>')
-    .appendTo("#ytapiplayer .alert")
-    .on("click", function () {
+  staybtn = $(
+    '<button id="stay-btn" class="btn btn-default btn-sm">Stay In "Chat Only" Mode</button>'
+  )
+    .appendTo('#ytapiplayer .alert')
+    .on('click', function () {
       videowrap.remove();
-      $("#chatwrap").removeClass().addClass('col-lg-12 col-md-12');
-      $("#configform, #modeform").hide();
-      fitChat("auto");
+      $('#chatwrap').removeClass().addClass('col-lg-12 col-md-12');
+      $('#configform, #modeform').hide();
+      fitChat('auto');
     });
 }
 
 //Team Colour
-$('head').append('<script type="text/javascript" src="' + `${SCRIPT_FOLDER_URL}/teamcolor.js` + '">');
+$('head').append(
+  '<script type="text/javascript" src="' +
+    `${SCRIPT_FOLDER_URL}/teamcolor.js` +
+    '">'
+);
 
 // changing initial layout to compact
-$("body").addClass('fluid');
+$('body').addClass('fluid');
 compactLayout();
 toggleFluidLayout();
 
 // adding "id" attributes
-$(".navbar-collapse .navbar-nav").children().first().attr('id', 'home-link');
-$("#home-link").next().attr('id', 'account-link');
-$("#account-link").next().attr('id', 'options-link');
-$("#options-link").next().attr('id', 'channelset-link');
-$("#channelset-link").next().attr('id', 'layout-link');
+$('.navbar-collapse .navbar-nav').children().first().attr('id', 'home-link');
+$('#home-link').next().attr('id', 'account-link');
+$('#account-link').next().attr('id', 'options-link');
+$('#options-link').next().attr('id', 'channelset-link');
+$('#channelset-link').next().attr('id', 'layout-link');
 
 // changing location of some layout elements
-$("#main").prepend($("#drinkbar").detach());
-$("#videowrap").append('<div id="playercontrols" class="btn-group" />');
-$("#playercontrols").append($("#mediarefresh").detach());
-$("#rightpane").prepend($("#videocontrols").detach());
-$("#rightpane").prepend($("#plcontrol").detach());
-$("#leftpane").prepend($("#newpollbtn,#emotelistbtn").detach());
-$("#plcontrol").prepend($("#showmediaurl").detach());
+$('#main').prepend($('#drinkbar').detach());
+$('#videowrap').append('<div id="playercontrols" class="btn-group" />');
+$('#playercontrols').append($('#mediarefresh').detach());
+$('#rightpane').prepend($('#videocontrols').detach());
+$('#rightpane').prepend($('#plcontrol').detach());
+$('#leftpane').prepend($('#newpollbtn,#emotelistbtn').detach());
+$('#plcontrol').prepend($('#showmediaurl').detach());
 
 // header and footer links open in a new tab
-$("#home-link a, #account-link ul a, .credit a").attr('target', '_blank');
+$('#home-link a, #account-link ul a, .credit a').attr('target', '_blank');
 
 // adding favicon
-if (Favicon_URL !== "") {
+if (Favicon_URL !== '') {
   $(document).ready(function () {
-    chanfavicon = $('<link id="chanfavicon" href="' + Favicon_URL + '" type="image/x-icon" />')
+    chanfavicon = $(
+      '<link id="chanfavicon" href="' + Favicon_URL + '" type="image/x-icon" />'
+    )
       .attr('rel', 'shortcut icon')
-      .appendTo("head");
+      .appendTo('head');
   });
 }
 
 // adding important messages to "Options"
-text1 = 'Please use "Personal theme" selector in the room configuration box to select a theme for this channel. ';
-text2 = 'Please use "Click to configure" button in the room configuration box to configure this channel. ';
+text1 =
+  'Please use "Personal theme" selector in the room configuration box to select a theme for this channel. ';
+text2 =
+  'Please use "Click to configure" button in the room configuration box to configure this channel. ';
 text3 = 'If you want to make global changes, please go to another channel.';
-$("#us-theme").hide();
-$("#us-theme").parent().append('<p class="text-danger">' + text1 + '' + text3 + '</p>');
-$("#us-layout").hide();
-$("#us-layout").parent().append('<p class="text-danger">' + text2 + '' + text3 + '</p>');
+$('#us-theme').hide();
+$('#us-theme')
+  .parent()
+  .append('<p class="text-danger">' + text1 + '' + text3 + '</p>');
+$('#us-layout').hide();
+$('#us-layout')
+  .parent()
+  .append('<p class="text-danger">' + text2 + '' + text3 + '</p>');
 
 // fix layout after saving user options
-$("#useroptions .modal-footer button:nth-child(1)").on("click", function () {
+$('#useroptions .modal-footer button:nth-child(1)').on('click', function () {
   USEROPTS.hidevid ? location.reload() : '';
-  text = 'All changes are applying globally, but this channel uses its own layout. '
-    + 'Please use "Click to configure" button and/or "Personal theme" selector to configure the channel.<br />'
-    + 'Reload player if the wrong title is displaying. '
-    + 'In HD layout or if player is removed, you may not see some elements due to CyTube API. '
-    + 'If so, reload channel.';
-  makeAlert("User Preferences change", text, "alert-info").appendTo("#announcements");
+  text =
+    'All changes are applying globally, but this channel uses its own layout. ' +
+    'Please use "Click to configure" button and/or "Personal theme" selector to configure the channel.<br />' +
+    'Reload player if the wrong title is displaying. ' +
+    'In HD layout or if player is removed, you may not see some elements due to CyTube API. ' +
+    'If so, reload channel.';
+  makeAlert('User Preferences change', text, 'alert-info').appendTo(
+    '#announcements'
+  );
   compactLayout();
   setLayout();
   scrollChat();
   scrollQueue();
-  $("body").hasClass('fullscreen') ? fluidLayout() : '';
+  $('body').hasClass('fullscreen') ? fluidLayout() : '';
 });
 
 // changing channel name
-ChannelName_Caption !== "" ? $(".navbar-brand").html(ChannelName_Caption) : '';
+ChannelName_Caption !== '' ? $('.navbar-brand').html(ChannelName_Caption) : '';
 
-LINKS = setOpt(CHANNEL.name + "_LINKS", {});
+LINKS = setOpt(CHANNEL.name + '_LINKS', {});
 
 var rdmLinkInterval = false;
 var iRefreshes = 0;
@@ -885,40 +1132,49 @@ function clearAutoRefresh() {
   iRefreshes = 0;
 }
 
-autorefreshbtn = $('<button id="autorefreshbtn" class="btn btn-sm ' + (!AUTOREFRESH ? 'btn-danger' : 'btn-default') + '" title="Toggle to auto refresh the player. Please note this is still experimental.">Auto Refresh ' + (!AUTOREFRESH ? 'OFF' : 'ON') + '</button>')
-  .appendTo("#playercontrols")
-  .on("click", function () {
+autorefreshbtn = $(
+  '<button id="autorefreshbtn" class="btn btn-sm ' +
+    (!AUTOREFRESH ? 'btn-danger' : 'btn-default') +
+    '" title="Toggle to auto refresh the player. Please note this is still experimental.">Auto Refresh ' +
+    (!AUTOREFRESH ? 'OFF' : 'ON') +
+    '</button>'
+)
+  .appendTo('#playercontrols')
+  .on('click', function () {
     AUTOREFRESH = !AUTOREFRESH;
-    setOpt(CHANNEL.name + "_AUTOREFRESH", AUTOREFRESH);
+    setOpt(CHANNEL.name + '_AUTOREFRESH', AUTOREFRESH);
     if (AUTOREFRESH) {
-      this.className = "btn btn-sm btn-default";
-      this.textContent = "Auto Refresh ON";
+      this.className = 'btn btn-sm btn-default';
+      this.textContent = 'Auto Refresh ON';
     } else {
-      this.className = "btn btn-sm btn-danger";
-      this.textContent = "Auto Refresh OFF";
+      this.className = 'btn btn-sm btn-danger';
+      this.textContent = 'Auto Refresh OFF';
       clearAutoRefresh();
     }
   });
 
-
 function autoRefreshPlayer(data) {
-  if (typeof data.type !== "undefined") {
-    if (AUTOREFRESH && data.type === "fi" && !vidRemoved) {
-      videoElement = document.getElementById("ytapiplayer_html5_api") || false;
+  if (typeof data.type !== 'undefined') {
+    if (AUTOREFRESH && data.type === 'fi' && !vidRemoved) {
+      videoElement = document.getElementById('ytapiplayer_html5_api') || false;
       clearAutoRefresh();
 
       if (!rdmLinkInterval) {
-        rdmLinkInterval = setInterval(function () {
-          iRefreshes++;
-          videoElement = document.getElementById("ytapiplayer_html5_api") || false;
-          vidError = videoElement.error || false;
+        rdmLinkInterval = setInterval(
+          function () {
+            iRefreshes++;
+            videoElement =
+              document.getElementById('ytapiplayer_html5_api') || false;
+            vidError = videoElement.error || false;
 
-          if (vidError) {
-            document.getElementById("mediarefresh").click();
-          } else if (iRefreshes > 15 || videoElement.readyState !== 0) {
-            clearAutoRefresh();
-          }
-        }, 2050 + Math.floor(700 * Math.random()));
+            if (vidError) {
+              document.getElementById('mediarefresh').click();
+            } else if (iRefreshes > 15 || videoElement.readyState !== 0) {
+              clearAutoRefresh();
+            }
+          },
+          2050 + Math.floor(700 * Math.random())
+        );
       }
     }
   }
@@ -929,20 +1185,20 @@ loadMediaPlayer = function (data) {
   selectRandomLink(data);
   _loadMediaPlayer(data);
   autoRefreshPlayer(data);
-}
+};
 
 _handleMediaUpdate = handleMediaUpdate;
 handleMediaUpdate = function (data) {
   selectRandomLink(data);
   _handleMediaUpdate(data);
   autoRefreshPlayer(data);
-}
+};
 
-const PlaylistDelimiter = "???streamurl???";
+const PlaylistDelimiter = '???streamurl???';
 
 function selectRandomLink(data) {
-  if (typeof data.id !== "undefined") {
-    if (data.type === "fi") {
+  if (typeof data.id !== 'undefined') {
+    if (data.type === 'fi') {
       if (data.id.indexOf(PlaylistDelimiter) > -1) {
         LeaderLink = data.id;
         var rdmLinks = data.id.split(PlaylistDelimiter);
@@ -955,19 +1211,26 @@ function selectRandomLink(data) {
   }
 }
 
-setTimeout(document.getElementById("mediarefresh").click(), 500);
+setTimeout(document.getElementById('mediarefresh').click(), 500);
 
 function setPanelProperties(div) {
-  height = $("#userlist").height();
-  width = $("#userlist").width();
-  $(div).css({ 'background-color': 'black', 'height': height + 2 + 'px', 'width': width + 'px' });
+  height = $('#userlist').height();
+  width = $('#userlist').width();
+  $(div).css({
+    'background-color': 'black',
+    height: height + 2 + 'px',
+    width: width + 'px',
+  });
 }
 
 function antiAFKfunction() {
-  $(".userlist_item").each(function () {
+  $('.userlist_item').each(function () {
     var ulthis = $(this);
-    if (ulthis.children().eq(1).text() === CLIENT.name && ulthis.hasClass("userlist_afk")) {
-      socket.emit("chatMsg", { msg: '/afk' });
+    if (
+      ulthis.children().eq(1).text() === CLIENT.name &&
+      ulthis.hasClass('userlist_afk')
+    ) {
+      socket.emit('chatMsg', { msg: '/afk' });
       return;
     }
   });
@@ -975,23 +1238,29 @@ function antiAFKfunction() {
 
 function turnOffBtn() {
   turnoffbtn = true;
-  $("#chatfunc-dropdown").find('button').each(function () {
-    $(this).hasClass("btn-danger") ? turnoffbtn = false : '';
-  });
-  turnoffbtn ? $("#chatflair").removeClass("label-success").addClass("label-default") : $("#chatflair").removeClass("label-default").addClass("label-success");
+  $('#chatfunc-dropdown')
+    .find('button')
+    .each(function () {
+      $(this).hasClass('btn-danger') ? (turnoffbtn = false) : '';
+    });
+  turnoffbtn
+    ? $('#chatflair').removeClass('label-success').addClass('label-default')
+    : $('#chatflair').removeClass('label-default').addClass('label-success');
 }
 
 function makeChatPanel() {
-  $("#userlist").append('<div id="chatfunc-dropdown" />');
-  $("#chatfunc-dropdown").append('<div id="spamclear">Auto clear chat</div>');
-  spamcleardiv = $("<div/>").appendTo("#spamclear");
-  spamclearbtn = $('<button id="spamclear-btn" class="btn btn-xs btn-default" title="Toggle auto clear">Auto Clear</button>')
+  $('#userlist').append('<div id="chatfunc-dropdown" />');
+  $('#chatfunc-dropdown').append('<div id="spamclear">Auto clear chat</div>');
+  spamcleardiv = $('<div/>').appendTo('#spamclear');
+  spamclearbtn = $(
+    '<button id="spamclear-btn" class="btn btn-xs btn-default" title="Toggle auto clear">Auto Clear</button>'
+  )
     .appendTo(spamcleardiv)
-    .on("click", function () {
+    .on('click', function () {
       if (!CLEARING) {
         $(this).text('Stop Clearing').addClass('btn-danger');
         CLEARING = setInterval(function () {
-          socket.emit("chatMsg", { msg: '/clear' });
+          socket.emit('chatMsg', { msg: '/clear' });
         }, 500);
       } else {
         $(this).text('Auto Clear').removeClass('btn-danger');
@@ -1001,97 +1270,126 @@ function makeChatPanel() {
       turnOffBtn();
     });
 
-  $("#chatfunc-dropdown").append('<div id="antiafk">Never go AFK</div>');
-  antiafkdiv = $("<div/>").appendTo("#antiafk");
-  antiafkbtn = $('<button id="antiafk-btn" class="btn btn-xs btn-default" title="Toggle anti AFK">Anti AFK</button>')
+  $('#chatfunc-dropdown').append('<div id="antiafk">Never go AFK</div>');
+  antiafkdiv = $('<div/>').appendTo('#antiafk');
+  antiafkbtn = $(
+    '<button id="antiafk-btn" class="btn btn-xs btn-default" title="Toggle anti AFK">Anti AFK</button>'
+  )
     .appendTo(antiafkdiv)
-    .on("click", function () {
+    .on('click', function () {
       if (!ANTIAFK) {
         antiAFKfunction();
         $(this).addClass('btn-danger');
-        ANTIAFK = socket.on("setAFK", antiAFKfunction);
+        ANTIAFK = socket.on('setAFK', antiAFKfunction);
       } else {
         $(this).removeClass('btn-danger');
-        socket.removeListener("setAFK", antiAFKfunction);
+        socket.removeListener('setAFK', antiAFKfunction);
         ANTIAFK = false;
       }
       turnOffBtn();
     });
 
-  $("#chatfunc-dropdown").append('<div id="imgsize">Adjust image/webm size</div>');
-  imgsizediv = $("<div/>").appendTo("#imgsize");
-  imgsizebtn = $('<button id="imgsizebtn" class="btn btn-xs btn-default" title="Adjust size">' + MAXW + 'x' + MAXH + '</button>')
+  $('#chatfunc-dropdown').append(
+    '<div id="imgsize">Adjust image/webm size</div>'
+  );
+  imgsizediv = $('<div/>').appendTo('#imgsize');
+  imgsizebtn = $(
+    '<button id="imgsizebtn" class="btn btn-xs btn-default" title="Adjust size">' +
+      MAXW +
+      'x' +
+      MAXH +
+      '</button>'
+  )
     .appendTo(imgsizediv)
-    .on("click", function () {
-      var tempvar = $("#chatline").val();
-      var tempvar2 = tempvar.split(" ");
+    .on('click', function () {
+      var tempvar = $('#chatline').val();
+      var tempvar2 = tempvar.split(' ');
       if (tempvar2[0] > 0 && tempvar2[1] > 0) {
         MAXW = tempvar2[0];
-        setOpt(CHANNEL.name + "_MAXW", MAXW);
+        setOpt(CHANNEL.name + '_MAXW', MAXW);
         MAXH = tempvar2[1];
-        setOpt(CHANNEL.name + "_MAXH", MAXH);
-        $(".pm-buffer.linewrap img, .pm-buffer.linewrap video, #messagebuffer.linewrap img, #messagebuffer.linewrap video").css({ "max-width": MAXW + "px", "max-height": MAXH + "px" });
-        $("#chatline").val("");
+        setOpt(CHANNEL.name + '_MAXH', MAXH);
+        $(
+          '.pm-buffer.linewrap img, .pm-buffer.linewrap video, #messagebuffer.linewrap img, #messagebuffer.linewrap video'
+        ).css({ 'max-width': MAXW + 'px', 'max-height': MAXH + 'px' });
+        $('#chatline').val('');
         $(this).text(MAXW + 'x' + MAXH);
       } else {
-        alert("Invalid input. Enter the max width followed by the max height separated by a space in the chatline.\nEx. \"400 200\"");
+        alert(
+          'Invalid input. Enter the max width followed by the max height separated by a space in the chatline.\nEx. "400 200"'
+        );
       }
     });
   _chatBuffer = addChatMessage;
   addChatMessage = function (data) {
     _chatBuffer(data);
-    $("#messagebuffer.linewrap img").css({ "max-height": MAXH + "px", "max-width": MAXW + "px" });
-  }
+    $('#messagebuffer.linewrap img').css({
+      'max-height': MAXH + 'px',
+      'max-width': MAXW + 'px',
+    });
+  };
 }
-$("#messagebuffer.linewrap img").css({ "max-height": MAXH + "px", "max-width": MAXW + "px" });
+$('#messagebuffer.linewrap img').css({
+  'max-height': MAXH + 'px',
+  'max-width': MAXW + 'px',
+});
 
 makeChatPanel();
-chatfunc = $("#chatfunc-dropdown").detach();
+chatfunc = $('#chatfunc-dropdown').detach();
 
-
-chatflair = $('<span id="chatflair" class="label label-default pull-right pointer" title="Press F">F</span>')
-  .insertAfter("#modflair")
-  .on("click", function () {
-    !CHATFUNC ? chatfunc.appendTo($("#userlist")) : chatfunc.detach();
+chatflair = $(
+  '<span id="chatflair" class="label label-default pull-right pointer" title="Press F">F</span>'
+)
+  .insertAfter('#modflair')
+  .on('click', function () {
+    !CHATFUNC ? chatfunc.appendTo($('#userlist')) : chatfunc.detach();
     CHATFUNC = !CHATFUNC;
     toggleClearBtn();
-    setPanelProperties("#chatfunc-dropdown");
+    setPanelProperties('#chatfunc-dropdown');
   });
 
-
-autoscrollbtn = $('<span id="autoscrollbtn" class="label label-default pull-right pointer" title="Toggle to always scroll chat">S</span>')
-  .insertAfter("#modflair")
-  .on("click", function () {
-    if ($(this).hasClass("label-success")) {
-      $(this).removeClass("label-success").addClass("label-default");
-      socket.removeListener("chatMsg", scrollChat);
+autoscrollbtn = $(
+  '<span id="autoscrollbtn" class="label label-default pull-right pointer" title="Toggle to always scroll chat">S</span>'
+)
+  .insertAfter('#modflair')
+  .on('click', function () {
+    if ($(this).hasClass('label-success')) {
+      $(this).removeClass('label-success').addClass('label-default');
+      socket.removeListener('chatMsg', scrollChat);
     } else {
-      $(this).addClass("label-success").removeClass("label-default");
-      socket.on("chatMsg", scrollChat);
+      $(this).addClass('label-success').removeClass('label-default');
+      socket.on('chatMsg', scrollChat);
     }
   });
 
-
 // optional removing of "Home" menu from header
-$("#home-link").remove();
+$('#home-link').remove();
 
-$("#layout-link li:nth-child(2) a").on("click", function () {
-  $("#transformationform, #modeform").hide();
-  fitChat("auto");
+$('#layout-link li:nth-child(2) a').on('click', function () {
+  $('#transformationform, #modeform').hide();
+  fitChat('auto');
 });
 
 var _chatOnly = chatOnly;
 chatOnly = function () {
-  $("#currenttitle").css({ "display": "inline", "border-width": "0px" }).appendTo($("#chatheader"));
-  webmthing = $("<div/>").appendTo($('<div id="webmthing">Toggle webms</div>').appendTo(chatfunc));
-  embedvid.removeClass("btn-sm").addClass("btn-xs").appendTo(webmthing);
-  loopwebm.removeClass("btn-sm").addClass("btn-xs").appendTo(webmthing);
-  autovid.removeClass("btn-sm").addClass("btn-xs").appendTo(webmthing);
+  $('#currenttitle')
+    .css({ display: 'inline', 'border-width': '0px' })
+    .appendTo($('#chatheader'));
+  webmthing = $('<div/>').appendTo(
+    $('<div id="webmthing">Toggle webms</div>').appendTo(chatfunc)
+  );
+  embedvid.removeClass('btn-sm').addClass('btn-xs').appendTo(webmthing);
+  loopwebm.removeClass('btn-sm').addClass('btn-xs').appendTo(webmthing);
+  autovid.removeClass('btn-sm').addClass('btn-xs').appendTo(webmthing);
   _chatOnly();
   scrollChat();
-  if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
-    $("#findtime,#currenttitle").remove();
-    $("span.label.label-default.pull-right.pointer").each(function () {
+  if (
+    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+      navigator.userAgent
+    )
+  ) {
+    $('#findtime,#currenttitle').remove();
+    $('span.label.label-default.pull-right.pointer').each(function () {
       var btext = $(this).text();
       if (btext.length > 1) {
         $(this).text(btext.charAt(0));
@@ -1105,154 +1403,200 @@ var vidRemoved = false;
 function removeVideo() {
   removeNicoText();
   vidRemoved = true;
-  $("#currenttitle").css({ "display": "inline", "border-width": "0px" }).appendTo($("#chatheader"));
+  $('#currenttitle')
+    .css({ display: 'inline', 'border-width': '0px' })
+    .appendTo($('#chatheader'));
   try {
     PLAYER.setVolume(0);
-    if (PLAYER.mediaType === "rv") {
+    if (PLAYER.mediaType === 'rv') {
       killVideoUntilItIsDead($(PLAYER.player));
     }
-  } catch (e) {
-  }
+  } catch (e) {}
 
-  PLAYERHTML = $(".embed-responsive.embed-responsive-16by9").html();
-  $("#videowrap").hide().attr("id", "videowrap_disabled");
-  $(".embed-responsive.embed-responsive-16by9").html("");
+  PLAYERHTML = $('.embed-responsive.embed-responsive-16by9').html();
+  $('#videowrap').hide().attr('id', 'videowrap_disabled');
+  $('.embed-responsive.embed-responsive-16by9').html('');
 
-  $("#chatwrap").removeClass("col-lg-5 col-md-5").addClass("col-md-12");
-  $('a[onclick*="removeVideo"]').attr("onclick", "javascript:restoreVideo()").text("Restore Video");
+  $('#chatwrap').removeClass('col-lg-5 col-md-5').addClass('col-md-12');
+  $('a[onclick*="removeVideo"]')
+    .attr('onclick', 'javascript:restoreVideo()')
+    .text('Restore Video');
 }
-
 
 function restoreVideo() {
   vidRemoved = false;
-  $("#transformationform, #modeform").show();
-  $("#chatwrap").removeClass("pull-right").addClass("col-lg-5 col-md-5").removeClass("col-md-12");
-  $("#videowrap_disabled").attr("id", "videowrap").show();
-  $(".embed-responsive.embed-responsive-16by9").html(PLAYERHTML);
-  $('a[onclick*="restoreVideo"]').attr("onclick", "javascript:removeVideo()").text("Remove Video");
+  $('#transformationform, #modeform').show();
+  $('#chatwrap')
+    .removeClass('pull-right')
+    .addClass('col-lg-5 col-md-5')
+    .removeClass('col-md-12');
+  $('#videowrap_disabled').attr('id', 'videowrap').show();
+  $('.embed-responsive.embed-responsive-16by9').html(PLAYERHTML);
+  $('a[onclick*="restoreVideo"]')
+    .attr('onclick', 'javascript:removeVideo()')
+    .text('Remove Video');
   setTimeout(function () {
-    PLAYER.mediaType = PLAYER.mediaId = "";
-    socket.emit("playerReady");
-    setTimeout(function () { PLAYER.setVolume(.4); }, 500);
+    PLAYER.mediaType = PLAYER.mediaId = '';
+    socket.emit('playerReady');
+    setTimeout(function () {
+      PLAYER.setVolume(0.4);
+    }, 500);
   }, 1);
-  $("#currenttitle").removeAttr("style").appendTo($("#videowrap-header"));
+  $('#currenttitle').removeAttr('style').appendTo($('#videowrap-header'));
 }
 
 // changing title bar description
 changeTitle();
 
-quality = $('<div id="quality" class="btn btn-sm btn-default" title="Change the quality. This will refresh your player." >' + $('option[value="' + USEROPTS.default_quality + '"]').text() + ' <b class="caret"></b></div>')
-  .appendTo("#playercontrols")
-  .on("click", function () {
-    $(document).unbind("click.quality");
-    toggleDiv("#qualitymenu");
+quality = $(
+  '<div id="quality" class="btn btn-sm btn-default" title="Change the quality. This will refresh your player." >' +
+    $('option[value="' + USEROPTS.default_quality + '"]').text() +
+    ' <b class="caret"></b></div>'
+)
+  .appendTo('#playercontrols')
+  .on('click', function () {
+    $(document).unbind('click.quality');
+    toggleDiv('#qualitymenu');
     setTimeout(function () {
-      $(document).on("click.quality", function () {
-        $("#qualitymenu").hide();
-        $(this).unbind("click.quality");
+      $(document).on('click.quality', function () {
+        $('#qualitymenu').hide();
+        $(this).unbind('click.quality');
       });
     }, 50);
   });
-qmenu = $('<ul id="qualitymenu" class="dropdown-menu" />')
-  .appendTo(quality);
-qmitems = [["Auto", "auto"], ["240p", "240"], ["360p", "360"], ["480p", "480"], ["720p", "720"], ["1080p", "1080"], ["Best", "best"]];
+qmenu = $('<ul id="qualitymenu" class="dropdown-menu" />').appendTo(quality);
+qmitems = [
+  ['Auto', 'auto'],
+  ['240p', '240'],
+  ['360p', '360'],
+  ['480p', '480'],
+  ['720p', '720'],
+  ['1080p', '1080'],
+  ['Best', 'best'],
+];
 for (i in qmitems) {
-  $('<li class="header-drop-link" title="' + qmitems[i][1] + '">' + qmitems[i][0] + '</li>')
+  $(
+    '<li class="header-drop-link" title="' +
+      qmitems[i][1] +
+      '">' +
+      qmitems[i][0] +
+      '</li>'
+  )
     .appendTo(qmenu)
-    .on("click", function () {
-      qval = $(this).attr("title");
+    .on('click', function () {
+      qval = $(this).attr('title');
       qmenu.detach();
       quality.html($(this).text() + ' <b class="caret"></b>');
       qmenu.appendTo(quality);
       USEROPTS.default_quality = qval;
-      setOpt("default_quality", USEROPTS.default_quality);
-      $("#us-default-quality").val(qval);
-      PLAYER.mediaType = PLAYER.mediaId = "";
-      socket.emit("playerReady");
+      setOpt('default_quality', USEROPTS.default_quality);
+      $('#us-default-quality').val(qval);
+      PLAYER.mediaType = PLAYER.mediaId = '';
+      socket.emit('playerReady');
     });
 }
 
 // adding playlist expanding button
-expandbtn = $('<button id="expand-btn" class="btn btn-sm btn-default" title="Expand playlist" />')
+expandbtn = $(
+  '<button id="expand-btn" class="btn btn-sm btn-default" title="Expand playlist" />'
+)
   .append('<span class="glyphicon glyphicon-resize-full"></span>')
-  .prependTo("#videocontrols")
-  .on("click", expandQueue);
+  .prependTo('#videocontrols')
+  .on('click', expandQueue);
 
 // adding media database and gallery wrap
-leftpanecontrols = $('<div id="leftpanecontrols" class="btn-group pull-right" />')
-  .prependTo("#leftpane");
+leftpanecontrols = $(
+  '<div id="leftpanecontrols" class="btn-group pull-right" />'
+).prependTo('#leftpane');
 
 // adding layout configuration panel button
-layoutbtn = $('<button id="layout-btn" class="btn btn-sm btn-default btn-success pull-right" />')
+layoutbtn = $(
+  '<button id="layout-btn" class="btn btn-sm btn-default btn-success pull-right" />'
+)
   .html('<span class="glyphicon glyphicon-cog"></span> Layout')
   .prependTo(leftpanecontrols)
-  .on("click", toggleConfigPanel);
-$("#playlistmanagerwrap").show();
+  .on('click', toggleConfigPanel);
+$('#playlistmanagerwrap').show();
 
 // adding layout configuration well
-configwrap = $('<div id="configwrap" class="col-lg-12 col-md-12" />')
-  .appendTo("#leftpane-inner");
-configwell = $('<div id="config-well" class="well form-horizontal" />')
-  .appendTo(configwrap);
+configwrap = $('<div id="configwrap" class="col-lg-12 col-md-12" />').appendTo(
+  '#leftpane-inner'
+);
+configwell = $(
+  '<div id="config-well" class="well form-horizontal" />'
+).appendTo(configwrap);
 
 // adding layout configuration form
-configform = $('<div id="configform" class="form-group" />')
-  .appendTo(configwell);
+configform = $('<div id="configform" class="form-group" />').appendTo(
+  configwell
+);
 
-$('<div class="col-lg-3 col-md-3">Global layout</div>')
-  .appendTo(configform);
-configbtnwrap = $('<div id="configbtnwrap" class="btn-group col-lg-6 col-md-6" />')
-  .appendTo(configform);
-configbtnwrapright = $('<div id="configbtnwrapright" class="btn-group pull-right" />')
-  .appendTo(configform);
+$('<div class="col-lg-3 col-md-3">Global layout</div>').appendTo(configform);
+configbtnwrap = $(
+  '<div id="configbtnwrap" class="btn-group col-lg-6 col-md-6" />'
+).appendTo(configform);
+configbtnwrapright = $(
+  '<div id="configbtnwrapright" class="btn-group pull-right" />'
+).appendTo(configform);
 
-configbtn = $('<button id="config-btn" class="btn btn-sm btn-default" title="Configure layout" />')
+configbtn = $(
+  '<button id="config-btn" class="btn btn-sm btn-default" title="Configure layout" />'
+)
   .html('<i class="glyphicon glyphicon-cog"></i>  Configure Layout</button>')
   .appendTo(configbtnwrap)
-  .on("click", showConfig);
+  .on('click', showConfig);
 
-fluidbtn = $('<button id="fluid-btn" class="btn btn-sm btn-default btn-success pull-right">Fluid</button>')
+fluidbtn = $(
+  '<button id="fluid-btn" class="btn btn-sm btn-default btn-success pull-right">Fluid</button>'
+)
   .appendTo(configbtnwrapright)
-  .on("click", function () {
+  .on('click', function () {
     toggleFluidLayout();
     FLUID = !FLUID;
-    setOpt(CHANNEL.name + "_FLUID", FLUID);
-    !FLUID ? fluidbtn.removeClass('btn-success') : fluidbtn.addClass('btn-success');
+    setOpt(CHANNEL.name + '_FLUID', FLUID);
+    !FLUID
+      ? fluidbtn.removeClass('btn-success')
+      : fluidbtn.addClass('btn-success');
   });
 
-minlayoutbtn = $('<button id="minlayout-btn" class="btn btn-sm btn-default pull-right">Minimize</button>')
+minlayoutbtn = $(
+  '<button id="minlayout-btn" class="btn btn-sm btn-default pull-right">Minimize</button>'
+)
   .appendTo(configbtnwrapright)
-  .on("click", toggleMinLayout);
+  .on('click', toggleMinLayout);
 
 // adding fast commands and volume buttons
-funcbtnform = $('<div id="funcbtnform" class="form-group" />')
-  .appendTo(configwell);
-$('<div class="col-lg-3 col-md-3">Command buttons</div>')
-  .appendTo(funcbtnform);
-funcbtnwrap = $('<div id="funcbtnwrap" class="btn-group col-lg-6 col-md-6" />')
-  .appendTo(funcbtnform);
-afkbtn = $('<button id="afk-btn" class="btn btn-default btn-sm" title="Toggle AFK status">/afk</button>')
+funcbtnform = $('<div id="funcbtnform" class="form-group" />').appendTo(
+  configwell
+);
+$('<div class="col-lg-3 col-md-3">Command buttons</div>').appendTo(funcbtnform);
+funcbtnwrap = $(
+  '<div id="funcbtnwrap" class="btn-group col-lg-6 col-md-6" />'
+).appendTo(funcbtnform);
+afkbtn = $(
+  '<button id="afk-btn" class="btn btn-default btn-sm" title="Toggle AFK status">/afk</button>'
+)
   .appendTo(funcbtnwrap)
-  .on("click", function () {
-    socket.emit("chatMsg", { msg: '/afk' });
+  .on('click', function () {
+    socket.emit('chatMsg', { msg: '/afk' });
   });
-clearbtn = $('<button id="clear-btn" class="btn btn-default btn-sm" title="Clear chat">/clear</button>')
+clearbtn = $(
+  '<button id="clear-btn" class="btn btn-default btn-sm" title="Clear chat">/clear</button>'
+)
   .appendTo(funcbtnwrap)
-  .on("click", function () {
+  .on('click', function () {
     if (confirm('Are you sure to clear the chat window?')) {
-      socket.emit("chatMsg", { msg: '/clear' });
+      socket.emit('chatMsg', { msg: '/clear' });
     }
   });
 toggleClearBtn();
 
-
 // adding selector with player display modes
-modeform = $('<div id="modeform" class="form-group" />')
-  .appendTo(configwell);
-$('<div class="col-lg-3 col-md-3">Display mode</div>')
-  .appendTo(modeform);
-modewrap = $('<div id="modewrap" class="col-lg-7 col-md-7" />')
-  .appendTo(modeform);
+modeform = $('<div id="modeform" class="form-group" />').appendTo(configwell);
+$('<div class="col-lg-3 col-md-3">Display mode</div>').appendTo(modeform);
+modewrap = $('<div id="modewrap" class="col-lg-7 col-md-7" />').appendTo(
+  modeform
+);
 modesel = $('<select id="mode-sel" class="form-control" />')
   .append('<option value="syMode">synchtube mode</option>')
   .append('<option value="kMode">cinema mode</option>')
@@ -1260,110 +1604,144 @@ modesel = $('<select id="mode-sel" class="form-control" />')
   .append('<option value="sMode">silent mode</option>')
   .append('<option value="rMode">radio mode</option>')
   .appendTo(modewrap)
-  .on("change", function () {
-    $("#config-btn, #configbtnwrap br").hide();
-    $("#min-layout").parent().hide();
-    PLAYER.mediaType == "jw" ? $("#mediarefresh").click() : '';
+  .on('change', function () {
+    $('#config-btn, #configbtnwrap br').hide();
+    $('#min-layout').parent().hide();
+    PLAYER.mediaType == 'jw' ? $('#mediarefresh').click() : '';
     setMode(modesel.val());
     scrollQueue();
     scrollChat();
   });
 
-
 // adding selector with channel themes
-themeform = $('<div id="themeform" class="form-group" />')
-  .appendTo(configwell);
-$('<div class="col-lg-3 col-md-3">Personal theme</div>')
-  .appendTo(themeform);
-themewrap = $('<div id="themewrap" class="col-lg-7 col-md-7" />')
-  .appendTo(themeform);
+themeform = $('<div id="themeform" class="form-group" />').appendTo(configwell);
+$('<div class="col-lg-3 col-md-3">Personal theme</div>').appendTo(themeform);
+themewrap = $('<div id="themewrap" class="col-lg-7 col-md-7" />').appendTo(
+  themeform
+);
 
 themesel = $('<select id="theme-sel" class="form-control" />')
   .append('<option value="/css/themes/light.css"># Light</option>')
-  .append('<option value="/css/themes/bootstrap-theme.min.css"># Bootstrap</option>')
+  .append(
+    '<option value="/css/themes/bootstrap-theme.min.css"># Bootstrap</option>'
+  )
   .append('<option value="/css/themes/slate.css"># Slate</option>')
   .append('<option value="/css/themes/cyborg.css"># Cyborg</option>')
   .appendTo(themewrap)
-  .on("change", function () {
+  .on('change', function () {
     chatfunc.detach();
-    $("#playlistmanagerwrap").show();
+    $('#playlistmanagerwrap').show();
     CHATFUNC = false;
     USERTHEME = themesel.val();
     setUserCSS();
-    setOpt(CHANNEL.name + "_theme", USERTHEME);
+    setOpt(CHANNEL.name + '_theme', USERTHEME);
   });
 
-ThemesCSS.length > 0 ? themesel.append('<option value="" class="theme-header" disabled>additional themes</option>') : '';
+ThemesCSS.length > 0
+  ? themesel.append(
+      '<option value="" class="theme-header" disabled>additional themes</option>'
+    )
+  : '';
 for (i in ThemesCSS) {
-  themesel.append('<option value="' + ThemesCSS[i][1] + '">' + ThemesCSS[i][0] + '</option>');
+  themesel.append(
+    '<option value="' + ThemesCSS[i][1] + '">' + ThemesCSS[i][0] + '</option>'
+  );
 }
 
 themesel.val(USERTHEME);
 
 // adding temporary hiding options
-hideform = $('<div id="hideform" class="form-group" />')
-  .appendTo(configwell);
+hideform = $('<div id="hideform" class="form-group" />').appendTo(configwell);
 
-$('<div class="col-lg-3 col-md-3">Temporary hide</div>')
-  .appendTo(hideform);
-hidewrap = $('<div id="hidewrap" class="btn-group col-lg-6 col-md-6" />')
-  .appendTo(hideform);
+$('<div class="col-lg-3 col-md-3">Temporary hide</div>').appendTo(hideform);
+hidewrap = $(
+  '<div id="hidewrap" class="btn-group col-lg-6 col-md-6" />'
+).appendTo(hideform);
 
-hidemotdbtn = $('<button id="hidemotd-btn" class="btn btn-sm btn-default" title="Hide MOTD">MOTD</button>')
+hidemotdbtn = $(
+  '<button id="hidemotd-btn" class="btn btn-sm btn-default" title="Hide MOTD">MOTD</button>'
+)
   .appendTo(hidewrap)
-  .on("click", function () {
+  .on('click', function () {
     HIDEMOTD = !HIDEMOTD;
-    setOpt(CHANNEL.name + "_HIDEMOTD", HIDEMOTD);
-    toggleDiv("#motdrow");
-    HIDEMOTD ? hidemotdbtn.addClass('btn-danger') : hidemotdbtn.removeClass('btn-danger');
-    HIDEMOTD ? hidemotdbtn.attr("title", "Show MOTD") : hidemotdbtn.attr("title", "Hide MOTD");
+    setOpt(CHANNEL.name + '_HIDEMOTD', HIDEMOTD);
+    toggleDiv('#motdrow');
+    HIDEMOTD
+      ? hidemotdbtn.addClass('btn-danger')
+      : hidemotdbtn.removeClass('btn-danger');
+    HIDEMOTD
+      ? hidemotdbtn.attr('title', 'Show MOTD')
+      : hidemotdbtn.attr('title', 'Hide MOTD');
   });
 
-hideannbtn = $('<button id="hideann-btn" class="btn btn-sm btn-default" title="Hide Announcements">Ann</button>')
+hideannbtn = $(
+  '<button id="hideann-btn" class="btn btn-sm btn-default" title="Hide Announcements">Ann</button>'
+)
   .appendTo(hidewrap)
-  .on("click", function () {
+  .on('click', function () {
     HIDEANN = !HIDEANN;
-    setOpt(CHANNEL.name + "_HIDEANN", HIDEANN);
-    toggleDiv("#announcements");
-    HIDEANN ? hideannbtn.addClass('btn-danger') : hideannbtn.removeClass('btn-danger');
-    HIDEANN ? hideannbtn.attr("title", "Show Announcements") : hideannbtn.attr("title", "Hide Announcements");
+    setOpt(CHANNEL.name + '_HIDEANN', HIDEANN);
+    toggleDiv('#announcements');
+    HIDEANN
+      ? hideannbtn.addClass('btn-danger')
+      : hideannbtn.removeClass('btn-danger');
+    HIDEANN
+      ? hideannbtn.attr('title', 'Show Announcements')
+      : hideannbtn.attr('title', 'Hide Announcements');
   });
 
-hideplbtn = $('<button id="hidepl-btn" class="btn btn-sm btn-default" title="Hide Playlist">PL</button>')
+hideplbtn = $(
+  '<button id="hidepl-btn" class="btn btn-sm btn-default" title="Hide Playlist">PL</button>'
+)
   .appendTo(hidewrap)
-  .on("click", function () {
+  .on('click', function () {
     HIDEPL = !HIDEPL;
-    setOpt(CHANNEL.name + "_HIDEPL", HIDEPL);
-    toggleDiv("#queue");
-    toggleDiv("#plmeta");
-    HIDEPL ? hideplbtn.addClass('btn-danger') : hideplbtn.removeClass('btn-danger');
-    HIDEPL ? hideplbtn.attr("title", "Show Playlist") : hideplbtn.attr("title", "Hide Playlist");
+    setOpt(CHANNEL.name + '_HIDEPL', HIDEPL);
+    toggleDiv('#queue');
+    toggleDiv('#plmeta');
+    HIDEPL
+      ? hideplbtn.addClass('btn-danger')
+      : hideplbtn.removeClass('btn-danger');
+    HIDEPL
+      ? hideplbtn.attr('title', 'Show Playlist')
+      : hideplbtn.attr('title', 'Hide Playlist');
   });
 
-hidehfbtn = $('<button id="hidehf-btn" class="btn btn-sm btn-default" title="Hide Header and Footer">H/F</button>')
+hidehfbtn = $(
+  '<button id="hidehf-btn" class="btn btn-sm btn-default" title="Hide Header and Footer">H/F</button>'
+)
   .appendTo(hidewrap)
-  .on("click", function () {
+  .on('click', function () {
     HIDEHF = !HIDEHF;
-    setOpt(CHANNEL.name + "_HIDEHF", HIDEHF);
-    $("nav").css('display') != "none" ? headerMode("fixed") : headerMode(UCONF.header);
-    toggleDiv("nav");
-    toggleDiv("footer");
-    HIDEHF ? hidehfbtn.addClass('btn-danger') : hidehfbtn.removeClass('btn-danger');
-    HIDEPL ? hidehfbtn.attr("title", "Show Header and Footer") : hidehfbtn.attr("title", "Hide Header and Footer");
+    setOpt(CHANNEL.name + '_HIDEHF', HIDEHF);
+    $('nav').css('display') != 'none'
+      ? headerMode('fixed')
+      : headerMode(UCONF.header);
+    toggleDiv('nav');
+    toggleDiv('footer');
+    HIDEHF
+      ? hidehfbtn.addClass('btn-danger')
+      : hidehfbtn.removeClass('btn-danger');
+    HIDEPL
+      ? hidehfbtn.attr('title', 'Show Header and Footer')
+      : hidehfbtn.attr('title', 'Hide Header and Footer');
   });
 // rearranging footer
-leftfooter = $('<span id="leftfooter"></span>').appendTo("footer .container");
+leftfooter = $('<span id="leftfooter"></span>').appendTo('footer .container');
 
 // updating user visits
 USERVISITS++;
-setOpt(CHANNEL.name + "_visits", USERVISITS);
+setOpt(CHANNEL.name + '_visits', USERVISITS);
 
-$('<span>My visits: </span><span class="badge footer-badge">' + USERVISITS + '</span><span> / </span>')
-  .appendTo(leftfooter);
-$('<span>Current online time: </span><span id="onlinetime" class="badge footer-badge">0:00</span>')
-  .appendTo(leftfooter);
+$(
+  '<span>My visits: </span><span class="badge footer-badge">' +
+    USERVISITS +
+    '</span><span> / </span>'
+).appendTo(leftfooter);
+$(
+  '<span>Current online time: </span><span id="onlinetime" class="badge footer-badge">0:00</span>'
+).appendTo(leftfooter);
 setInterval(onlineTime, 60000);
-
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -1371,111 +1749,124 @@ setInterval(onlineTime, 60000);
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-$("#cs-motdtext").on("keydown", function (ev) {
+$('#cs-motdtext').on('keydown', function (ev) {
   if (ev.which == 83 && ev.ctrlKey && !ev.shiftKey && !ev.altKey) {
-    socket.emit("setMotd", {
-      motd: $("#cs-motdtext").val()
+    socket.emit('setMotd', {
+      motd: $('#cs-motdtext').val(),
     });
     return false;
   }
 });
 
-$("#cs-csstext").on("keydown", function (ev) {
+$('#cs-csstext').on('keydown', function (ev) {
   if (ev.which == 83 && ev.ctrlKey && !ev.shiftKey && !ev.altKey) {
-    socket.emit("setChannelCSS", {
-      css: $("#cs-csstext").val()
+    socket.emit('setChannelCSS', {
+      css: $('#cs-csstext').val(),
     });
     return false;
   }
 });
 
-$("#cs-jstext").on("keydown", function (ev) {
+$('#cs-jstext').on('keydown', function (ev) {
   if (ev.which == 83 && ev.ctrlKey && !ev.shiftKey && !ev.altKey) {
-    socket.emit("setChannelJS", {
-      js: $("#cs-jstext").val()
+    socket.emit('setChannelJS', {
+      js: $('#cs-jstext').val(),
     });
     return false;
   }
 });
 
-var pingfield = $('<div class="form-group"><label for="us-ping-link" class="control-label col-sm-4">Notification Sound Link</label><div class="col-sm-8"><input id="us-ping-link" type="text" placeholder="Add a valid link to a .mp3, .ogg, .wav  file." class="form-control cs-textbox"></div></div>')
-  .insertBefore($('label[for="us-sendbtn"]').parent().parent().parent());
-var pinglevel = $('<div class="form-group"><label for="us-ping-level" class="control-label col-sm-4">Notification Sound Volume</label><div class="col-sm-8"><input id="us-ping-level" type="text" placeholder="Enter a valid volume from 0 to 100. Default is 100." class="form-control" onblur=""></div></div>')
-  .insertAfter(pingfield);
+var pingfield = $(
+  '<div class="form-group"><label for="us-ping-link" class="control-label col-sm-4">Notification Sound Link</label><div class="col-sm-8"><input id="us-ping-link" type="text" placeholder="Add a valid link to a .mp3, .ogg, .wav  file." class="form-control cs-textbox"></div></div>'
+).insertBefore($('label[for="us-sendbtn"]').parent().parent().parent());
+var pinglevel = $(
+  '<div class="form-group"><label for="us-ping-level" class="control-label col-sm-4">Notification Sound Volume</label><div class="col-sm-8"><input id="us-ping-level" type="text" placeholder="Enter a valid volume from 0 to 100. Default is 100." class="form-control" onblur=""></div></div>'
+).insertAfter(pingfield);
 
-$("#us-ping-link").val(PINGLINK).on("keyup", function () {
-  PINGLINK = $(this).val();
-  $(CHATSOUND).attr("src", PINGLINK !== "" ? PINGLINK : "/boop.wav");
-  setOpt(CHANNEL.name + "_PINGLINK", PINGLINK);
-});
-PINGLINK !== "" ? $(CHATSOUND).attr("src", PINGLINK) : '';
+$('#us-ping-link')
+  .val(PINGLINK)
+  .on('keyup', function () {
+    PINGLINK = $(this).val();
+    $(CHATSOUND).attr('src', PINGLINK !== '' ? PINGLINK : '/boop.wav');
+    setOpt(CHANNEL.name + '_PINGLINK', PINGLINK);
+  });
+PINGLINK !== '' ? $(CHATSOUND).attr('src', PINGLINK) : '';
 
-$("#us-ping-level").val(PINGVOL * 100).on("keyup", function () {
-  var pvol = $(this).val();
-  if (isNaN(pvol)) {
-    $(this).val("");
-  } else {
-    PINGVOL = parseFloat(pvol !== "" ? pvol : 100) / 100;
-    if (PINGVOL > 1) {
-      PINGVOL = 1;
-      $(this).val(100);
-    } else if (PINGVOL < 0) {
-      PINGVOL = 0;
-      $(this).val(0);
+$('#us-ping-level')
+  .val(PINGVOL * 100)
+  .on('keyup', function () {
+    var pvol = $(this).val();
+    if (isNaN(pvol)) {
+      $(this).val('');
+    } else {
+      PINGVOL = parseFloat(pvol !== '' ? pvol : 100) / 100;
+      if (PINGVOL > 1) {
+        PINGVOL = 1;
+        $(this).val(100);
+      } else if (PINGVOL < 0) {
+        PINGVOL = 0;
+        $(this).val(0);
+      }
+      CHATSOUND.volume = PINGVOL;
+      setOpt(CHANNEL.name + '_PINGVOL', PINGVOL);
+      CHATSOUND.play();
     }
-    CHATSOUND.volume = PINGVOL;
-    setOpt(CHANNEL.name + "_PINGVOL", PINGVOL);
-    CHATSOUND.play();
-  }
-}).focusout(function () {
-  CHATSOUND.pause();
-});
+  })
+  .focusout(function () {
+    CHATSOUND.pause();
+  });
 CHATSOUND.volume = PINGVOL;
 
 // fix window resizing in cinema and radio mode and if player is centered
 $(window).resize(function () {
-  (modesel.val() == "chMode" || modesel.val() == "sMode" || modesel.val() == "rMode") ? setMode(modesel.val()) : '';
+  modesel.val() == 'chMode' ||
+  modesel.val() == 'sMode' ||
+  modesel.val() == 'rMode'
+    ? setMode(modesel.val())
+    : '';
   showProfiles();
 });
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // setting global sockets
-socket.on("channelOpts", setUserCSS);
-socket.on("channelCSSJS", setUserCSS);
+socket.on('channelOpts', setUserCSS);
+socket.on('channelCSSJS', setUserCSS);
 var q240480 = $('li[title="240"],li[title="480"]');
-socket.on("mediaUpdate", function (data) {
+socket.on('mediaUpdate', function (data) {
   if (Math.abs(data.currentTime - CurrentVideoTime) > 5.1) {
     updateEndTimes(Math.floor(data.currentTime));
   }
   CurrentVideoTime = data.currentTime;
-  if (PLAYER.mediaType == "gd") {
+  if (PLAYER.mediaType == 'gd') {
     q240480.hide();
-  } else if (q240480.css("display") == "none") {
+  } else if (q240480.css('display') == 'none') {
     q240480.show();
   }
 });
-socket.on("usercount", function () {
+socket.on('usercount', function () {
   showProfiles();
   fixUserlistHover();
 });
-socket.on("addUser", showProfiles);
-socket.on("setAFK", showProfiles);
-socket.on("changeMedia", function (data) {
+socket.on('addUser', showProfiles);
+socket.on('setAFK', showProfiles);
+socket.on('changeMedia', function (data) {
   updateEndTimes(Math.floor(data.currentTime));
   videoLength = data.seconds;
   changeTitle();
   setModeAfterVideoChange();
-  $("#findtime").text() !== 'Video Time' ? $("#findtime").click() : '';
-  if (!$("#videowrap").length) {
-    TitleBarDescription_Caption.length < 1 ? TitleBarDescription_Caption = 'Currently Playing:' : '';
-    $("#currenttitle").text(TitleBarDescription_Caption + " " + data.title);
+  $('#findtime').text() !== 'Video Time' ? $('#findtime').click() : '';
+  if (!$('#videowrap').length) {
+    TitleBarDescription_Caption.length < 1
+      ? (TitleBarDescription_Caption = 'Currently Playing:')
+      : '';
+    $('#currenttitle').text(TitleBarDescription_Caption + ' ' + data.title);
   }
 });
-socket.on("setUserRank", function () {
+socket.on('setUserRank', function () {
   toggleClearBtn();
   showProfiles();
 });
-socket.on("login", patchWrap);
+socket.on('login', patchWrap);
 // setting final layout after loading
 setLayout();
 scrollChat();
@@ -1493,39 +1884,39 @@ if (!LAYOUTBOX) {
   layoutbtn.removeClass('btn-success');
 }
 if (HIDEMOTD) {
-  toggleDiv("#motdrow");
+  toggleDiv('#motdrow');
   hidemotdbtn.addClass('btn-danger');
-  hidemotdbtn.attr("title", "Show MOTD");
+  hidemotdbtn.attr('title', 'Show MOTD');
 }
 if (HIDEANN) {
-  toggleDiv("#announcements");
+  toggleDiv('#announcements');
   hideannbtn.addClass('btn-danger');
-  hideannbtn.attr("title", "Show Announcements");
+  hideannbtn.attr('title', 'Show Announcements');
 }
 if (HIDEPL) {
-  toggleDiv("#queue");
-  toggleDiv("#plmeta");
+  toggleDiv('#queue');
+  toggleDiv('#plmeta');
   hideplbtn.addClass('btn-danger');
-  hideplbtn.attr("title", "Show Playlist");
+  hideplbtn.attr('title', 'Show Playlist');
 }
 if (HIDEHF) {
-  toggleDiv("nav");
-  toggleDiv("footer");
+  toggleDiv('nav');
+  toggleDiv('footer');
   hidehfbtn.addClass('btn-danger');
-  hidehfbtn.attr("title", "Show Header and Footer");
+  hidehfbtn.attr('title', 'Show Header and Footer');
 }
 
 function getVideoTime(data) {
   clearInterval(ADDONESECOND);
   hour = Math.floor(data.currentTime / 3600);
-  minute = Math.floor(data.currentTime / 60 % 60);
+  minute = Math.floor((data.currentTime / 60) % 60);
   second = Math.floor(data.currentTime % 60);
-  second < 10 ? second = '0' + second : '';
+  second < 10 ? (second = '0' + second) : '';
   if (hour === 0) {
-    $("#findtime").text(minute + ':' + second);
+    $('#findtime').text(minute + ':' + second);
   } else {
-    minute < 10 ? minute = '0' + minute : '';
-    $("#findtime").text(hour + ':' + minute + ':' + second);
+    minute < 10 ? (minute = '0' + minute) : '';
+    $('#findtime').text(hour + ':' + minute + ':' + second);
   }
   ADDONESECOND = setInterval(function () {
     if (!PLAYER.paused) {
@@ -1539,64 +1930,69 @@ function getVideoTime(data) {
           hour = parseInt(hour, 10) + 1;
         }
       }
-      second < 10 ? second = '0' + second : '';
+      second < 10 ? (second = '0' + second) : '';
       if (hour === 0) {
-        $("#findtime").text(minute + ':' + second);
+        $('#findtime').text(minute + ':' + second);
       } else {
-        minute < 10 ? minute = '0' + minute : '';
-        $("#findtime").text(hour + ':' + minute + ':' + second);
+        minute < 10 ? (minute = '0' + minute) : '';
+        $('#findtime').text(hour + ':' + minute + ':' + second);
       }
     }
   }, 1000);
 }
 
-currenttimebtn = $('<button id="findtime" class="btn btn-xs btn-default" title="Find current video time">Video Time</button>')
-  .appendTo("#chatheader")
-  .on("click", function () {
+currenttimebtn = $(
+  '<button id="findtime" class="btn btn-xs btn-default" title="Find current video time">Video Time</button>'
+)
+  .appendTo('#chatheader')
+  .on('click', function () {
     if ($(this).text() !== 'Video Time') {
       $(this).text('Video Time');
       clearInterval(ADDONESECOND);
-      socket.removeListener("mediaUpdate", getVideoTime);
+      socket.removeListener('mediaUpdate', getVideoTime);
     } else {
       getVideoTime({ currentTime: getCurrentPlayerTime() });
-      socket.on("mediaUpdate", getVideoTime);
+      socket.on('mediaUpdate', getVideoTime);
     }
   });
 
-$('<span id="maxusers" title="Maximum Autists">' + MAXUSERS + ' max autists</span>')
-  .appendTo("#chatheader")
+$(
+  '<span id="maxusers" title="Maximum Autists">' +
+    MAXUSERS +
+    ' max autists</span>'
+).appendTo('#chatheader');
 
 Callbacks.usercount = function (count) {
   CHANNEL.usercount = count;
-  var text = count + " autist";
+  var text = count + ' autist';
   if (count != 1) {
-    text += "s";
+    text += 's';
   }
-  $("#usercount").text(text);
+  $('#usercount').text(text);
 
   if (MAXUSERS < count) {
     MAXUSERS = count;
-    $("#maxusers").text(MAXUSERS + " max autists");
-    setOpt(CHANNEL.name + "_MAXUSERS" + (new Date().getFullYear()), MAXUSERS);
+    $('#maxusers').text(MAXUSERS + ' max autists');
+    setOpt(CHANNEL.name + '_MAXUSERS' + new Date().getFullYear(), MAXUSERS);
   }
 };
 Callbacks.usercount(CHANNEL.usercount);
 
 function getScrollbarWidth() {
-  var outer = document.createElement("div");
-  outer.style.visibility = "hidden";
-  outer.style.width = "100px";
-  outer.style.msOverflowStyle = "scrollbar"; // needed for WinJS apps
+  var outer = document.createElement('div');
+  outer.style.visibility = 'hidden';
+  outer.style.width = '100px';
+  outer.style.msOverflowStyle = 'scrollbar'; // needed for WinJS apps
 
   document.body.appendChild(outer);
 
   var widthNoScroll = outer.offsetWidth;
   // force scrollbars
-  outer.style.overflow = "scroll";
+  outer.style.overflow = 'scroll';
 
   // add innerdiv
-  var inner = document.createElement("div");
-  inner.style.width = "100%";
+  var inner = document.createElement('div');
+  inner.style.width = '100%';
   outer.appendChild(inner);
 
   var widthWithScroll = inner.offsetWidth;
@@ -1610,30 +2006,48 @@ function showProfiles() {
   if (SHOWPROF && !SHOWING) {
     SHOWING = true;
     var oddeven = 0;
-    var ulwidth = $("#userlist").width();
+    var ulwidth = $('#userlist').width();
     var picrow = ulwidth > 75 ? 2 : 1;
     var length = (ulwidth - (getScrollbarWidth() + 1)) / picrow;
-    var spacing = length + "px";
-    var ulbgcolor = $("#userlist").css("background-color");
-    var ulpiccss = { "height": spacing, "width": spacing, "display": "block", "word-wrap": "break-word" };
-    var pulpiccss = { "background-size": "cover", "height": spacing, "width": spacing, "border-style": "solid", "background-color": ulbgcolor, "opacity": "1" };
-    $(".userlist_item").each(function () {
+    var spacing = length + 'px';
+    var ulbgcolor = $('#userlist').css('background-color');
+    var ulpiccss = {
+      height: spacing,
+      width: spacing,
+      display: 'block',
+      'word-wrap': 'break-word',
+    };
+    var pulpiccss = {
+      'background-size': 'cover',
+      height: spacing,
+      width: spacing,
+      'border-style': 'solid',
+      'background-color': ulbgcolor,
+      opacity: '1',
+    };
+    $('.userlist_item').each(function () {
       var pspan = $(this);
       var uspan = pspan.children().eq(1);
-      var pimg = pspan.data("profile").image || "";
-      var pafk = pspan.hasClass("userlist_afk");
+      var pimg = pspan.data('profile').image || '';
+      var pafk = pspan.hasClass('userlist_afk');
       removeProfile(pspan);
       oddeven === 1 && picrow > 1 ? oddeven-- : oddeven++;
-      pimg !== "" ? pulpiccss["background-image"] = "url(" + pimg + ")" : delete pulpiccss["background-image"];
-      pulpiccss["float"] = oddeven === 0 ? "right" : "";
-      pulpiccss["margin-top"] = oddeven === 0 ? "-" + spacing : "1px";
-      pulpiccss["border-color"] = pafk ? "red" : "";
-      pulpiccss["border-width"] = "1px";
-      pulpiccss["opacity"] = pafk ? "0.45" : "1";
-      ulpiccss["font-size"] = pimg === "" ? "" : "0pt";
+      pimg !== ''
+        ? (pulpiccss['background-image'] = 'url(' + pimg + ')')
+        : delete pulpiccss['background-image'];
+      pulpiccss['float'] = oddeven === 0 ? 'right' : '';
+      pulpiccss['margin-top'] = oddeven === 0 ? '-' + spacing : '1px';
+      pulpiccss['border-color'] = pafk ? 'red' : '';
+      pulpiccss['border-width'] = '1px';
+      pulpiccss['opacity'] = pafk ? '0.45' : '1';
+      ulpiccss['font-size'] = pimg === '' ? '' : '0pt';
       if (pafk) {
-        pspan.mouseenter(function () { pspan.css("opacity", "1"); });
-        pspan.mouseleave(function () { pspan.css("opacity", "0.45"); });
+        pspan.mouseenter(function () {
+          pspan.css('opacity', '1');
+        });
+        pspan.mouseleave(function () {
+          pspan.css('opacity', '0.45');
+        });
       }
       pspan.children().eq(0).hide();
       pspan.css(pulpiccss);
@@ -1643,25 +2057,27 @@ function showProfiles() {
   }
 }
 function removeProfile(rdiv) {
-  rdiv.unbind("mouseenter").unbind("mouseleave").removeAttr("style");
-  rdiv.children().eq(0).removeAttr("style");
-  rdiv.children().eq(1).removeAttr("style");
+  rdiv.unbind('mouseenter').unbind('mouseleave').removeAttr('style');
+  rdiv.children().eq(0).removeAttr('style');
+  rdiv.children().eq(1).removeAttr('style');
 }
-showprofbtn = $('<span id="showprof-btn" class="label label-default pull-right pointer" title="Show Profile Pictures">P</span>')
-  .insertAfter("#modflair")
-  .on("click", function () {
+showprofbtn = $(
+  '<span id="showprof-btn" class="label label-default pull-right pointer" title="Show Profile Pictures">P</span>'
+)
+  .insertAfter('#modflair')
+  .on('click', function () {
     SHOWPROF = !SHOWPROF;
-    setOpt(CHANNEL.name + "_SHOWPROF", SHOWPROF);
+    setOpt(CHANNEL.name + '_SHOWPROF', SHOWPROF);
     if (SHOWPROF) {
       showProfiles();
       showprofbtn.addClass('btn-success');
-      showprofbtn.attr("title", "Show Profile Pictures");
+      showprofbtn.attr('title', 'Show Profile Pictures');
     } else {
-      $(".userlist_item").each(function () {
-        removeProfile($(this))
+      $('.userlist_item').each(function () {
+        removeProfile($(this));
       });
       showprofbtn.removeClass('btn-success');
-      showprofbtn.attr("title", "Hide Profile Pictures");
+      showprofbtn.attr('title', 'Hide Profile Pictures');
     }
   });
 if (SHOWPROF) {
@@ -1670,20 +2086,25 @@ if (SHOWPROF) {
 }
 
 $(document).keydown(function (event) {
-  if (!event.ctrlKey || event.shiftKey)
-    return true;
-  if (typeof event.target.selectionStart == "undefined" || event.target.selectionStart == null)
+  if (!event.ctrlKey || event.shiftKey) return true;
+  if (
+    typeof event.target.selectionStart == 'undefined' ||
+    event.target.selectionStart == null
+  )
     return true;
 
   // -- Shortcuts and their properties
-  var tag = {}; tag.wrap = false; tag.braced = false;
+  var tag = {};
+  tag.wrap = false;
+  tag.braced = false;
   switch (event.which) {
     case 83:
       tag.code = 'spoiler';
       tag.wrap = true;
       tag.braced = true;
       break;
-    default: return true;
+    default:
+      return true;
   }
 
   // -- Grab targets complete contents and selection start and end
@@ -1691,21 +2112,45 @@ $(document).keydown(function (event) {
   var start = event.target.selectionStart;
   var end = event.target.selectionEnd;
   var caret = text.length;
-  var zero = (start == end);
+  var zero = start == end;
 
   // -- Propagate the changes
   if (tag.wrap && tag.braced) {
-    text = text.slice(0, start) + '[' + tag.code + ']' + text.slice(start, end) + '[/' + tag.code + ']' + text.slice(end);
+    text =
+      text.slice(0, start) +
+      '[' +
+      tag.code +
+      ']' +
+      text.slice(start, end) +
+      '[/' +
+      tag.code +
+      ']' +
+      text.slice(end);
   } else if (tag.wrap) {
-    text = text.slice(0, start) + tag.code + text.slice(start, end) + tag.code + text.slice(end);
+    text =
+      text.slice(0, start) +
+      tag.code +
+      text.slice(start, end) +
+      tag.code +
+      text.slice(end);
   } else {
-    text = text.slice(0, start) + text.slice(start, end) + tag.code + text.slice(end);
+    text =
+      text.slice(0, start) +
+      text.slice(start, end) +
+      tag.code +
+      text.slice(end);
   }
   $(event.target).val(text);
 
   // -- Place the caret where it should be
   if (zero) {
-    caret = end + tag.code.length + function () { if (tag.braced) return 2; return 0 }()
+    caret =
+      end +
+      tag.code.length +
+      (function () {
+        if (tag.braced) return 2;
+        return 0;
+      })();
   } else {
     caret = end + ($(event.target).val().length - caret);
   }
@@ -1717,50 +2162,66 @@ $(document).keydown(function (event) {
 
 //HD "filter
 var HDFILTER = false;
-HDfilter = $('<button id="HDFilter-btn" class="btn btn-sm btn-default" title="This low resolution GARBAGE is killing my eyes">HD~</button>')
-  .appendTo("#playercontrols")
- .on("click", function () {
-  HDFILTER = !HDFILTER;
-  setOpt(CHANNEL.name + "_HDFILTER", HDFILTER);
-  HDFILTER ? (document.styleSheets[0].insertRule('.embed-responsive::after{content:"Sex2";background:url("https://raw.githubusercontent.com/Dreadzone345/4k-image/refs/heads/main/pngtree-4k-ultra-hd-icon-badges-png-image_6345247.png");z-index:2;position:absolute;font-size:0px;width:100%;height:100%;pointer-events:none;opacity:.5;blur:1.5rem;', 1)) : (document.styleSheets[0].deleteRule(1));
-  HDFILTER ? HDfilter.addClass('btn-success') : HDfilter.removeClass('btn-success');
-  HDFILTER ? HDfilter.attr("title", "Anime was meant to be 60fps 4K upscaled") : HDfilter.attr("title", "This low resolution GARBAGE is killing my eyes") ;
-});
+HDfilter = $(
+  '<button id="HDFilter-btn" class="btn btn-sm btn-default" title="This low resolution GARBAGE is killing my eyes">HD~</button>'
+)
+  .appendTo('#playercontrols')
+  .on('click', function () {
+    HDFILTER = !HDFILTER;
+    setOpt(CHANNEL.name + '_HDFILTER', HDFILTER);
+    HDFILTER
+      ? document.styleSheets[0].insertRule(
+          '.embed-responsive::after{content:"Sex2";background:url("https://raw.githubusercontent.com/Dreadzone345/4k-image/refs/heads/main/pngtree-4k-ultra-hd-icon-badges-png-image_6345247.png");z-index:2;position:absolute;font-size:0px;width:100%;height:100%;pointer-events:none;opacity:.5;blur:1.5rem;',
+          1
+        )
+      : document.styleSheets[0].deleteRule(1);
+    HDFILTER
+      ? HDfilter.addClass('btn-success')
+      : HDfilter.removeClass('btn-success');
+    HDFILTER
+      ? HDfilter.attr('title', 'Anime was meant to be 60fps 4K upscaled')
+      : HDfilter.attr(
+          'title',
+          'This low resolution GARBAGE is killing my eyes'
+        );
+  });
 
-
-
-var NICORIPOFF = getOrDefault(CHANNEL.name + "_NICORIPOFF", false);
+var NICORIPOFF = getOrDefault(CHANNEL.name + '_NICORIPOFF', false);
 var SHADOWED = false;
 var marqueeOffset = 0;
 var marqueeheight = 28;
-var playerparent = document.getElementsByClassName("embed-responsive-16by9")[0];
-var playerwrap = document.getElementById("videowrap");
+var playerparent = document.getElementsByClassName('embed-responsive-16by9')[0];
+var playerwrap = document.getElementById('videowrap');
 
 function getNicoPlayerDimensions() {
   var NICOW = playerparent.offsetWidth;
   return {
-    NICOH: playerwrap.offsetHeight * 3 / 4,
+    NICOH: (playerwrap.offsetHeight * 3) / 4,
     NICOW: NICOW,
-    NICOS: NICOW * .2
+    NICOS: NICOW * 0.2,
   };
 }
 
-nicobtn = $('<button id="nicobtn" class="btn btn-sm ' + (!NICORIPOFF ? 'btn-danger' : 'btn-success') + '" title="Lel penis xd">Nico Nico Nii~</button>')
-  .appendTo("#playercontrols")
-  .on("click", function () {
+nicobtn = $(
+  '<button id="nicobtn" class="btn btn-sm ' +
+    (!NICORIPOFF ? 'btn-danger' : 'btn-success') +
+    '" title="Lel penis xd">Nico Nico Nii~</button>'
+)
+  .appendTo('#playercontrols')
+  .on('click', function () {
     NICORIPOFF = !NICORIPOFF;
-    setOpt(CHANNEL.name + "_NICORIPOFF", NICORIPOFF);
+    setOpt(CHANNEL.name + '_NICORIPOFF', NICORIPOFF);
     if (!NICORIPOFF) {
-      this.className = "btn btn-sm btn-danger";
+      this.className = 'btn btn-sm btn-danger';
       removeNicoText();
-      socket.removeListener("clearchat", removeNicoText);
+      socket.removeListener('clearchat', removeNicoText);
     } else {
-      this.className = "btn btn-sm btn-success";
-      socket.on("clearchat", removeNicoText);
+      this.className = 'btn btn-sm btn-success';
+      socket.on('clearchat', removeNicoText);
     }
   });
 if (NICORIPOFF) {
-  socket.on("clearchat", removeNicoText);
+  socket.on('clearchat', removeNicoText);
 }
 
 // Flush messages to the screen every 100ms
@@ -1779,13 +2240,32 @@ function handleNicoNicoMessageDataQueue() {
 }
 handleNicoNicoMessageDataQueue();
 
-var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+var _createClass = (function () {
+  function defineProperties(target, props) {
+    for (var i = 0; i < props.length; i++) {
+      var descriptor = props[i];
+      descriptor.enumerable = descriptor.enumerable || false;
+      descriptor.configurable = true;
+      if ('value' in descriptor) descriptor.writable = true;
+      Object.defineProperty(target, descriptor.key, descriptor);
+    }
+  }
+  return function (Constructor, protoProps, staticProps) {
+    if (protoProps) defineProperties(Constructor.prototype, protoProps);
+    if (staticProps) defineProperties(Constructor, staticProps);
+    return Constructor;
+  };
+})();
 
-function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+function _classCallCheck(instance, Constructor) {
+  if (!(instance instanceof Constructor)) {
+    throw new TypeError('Cannot call a class as a function');
+  }
+}
 
 // BEGIN OBTO EDIT
 
-var NicoNicoComment = function () {
+var NicoNicoComment = (function () {
   function NicoNicoComment(commentContainerElement) {
     _classCallCheck(this, NicoNicoComment);
 
@@ -1799,127 +2279,148 @@ var NicoNicoComment = function () {
     this._initDomElement();
   }
 
-  _createClass(NicoNicoComment, [{
-    key: 'activate',
-    value: function activate(message, className, cssText) {
-      var _this = this;
-      var contains_image = message.indexOf("<img ") > -1;
+  _createClass(NicoNicoComment, [
+    {
+      key: 'activate',
+      value: function activate(message, className, cssText) {
+        var _this = this;
+        var contains_image = message.indexOf('<img ') > -1;
 
-      if (!this.domElement) {
-        this._initDomElement();
-      }
-
-      if (this._activateTimeout) {
-        clearTimeout(this._activateTimeout);
-        this._activateTimeout = undefined;
-      }
-
-      // Trigger next frame to ensure the animation plays again
-      this.reset();
-      this._activateTimeout = setTimeout(function () {
-        _this.domElement.innerHTML = '<span>' + message + '</span>';
-        _this.domElement.className = className;
-        _this.domElement.style.cssText = cssText;
-        _this._isActive = true;
-
-        var nicoDimensions = getNicoPlayerDimensions();
-        var imgpx = 0;
-        if (contains_image) {
-          imgpx = nicoDimensions.NICOW * .55;
+        if (!this.domElement) {
+          this._initDomElement();
         }
 
-        // Manually calculate animation time
-        var timeout = (nicoDimensions.NICOW + _this.domElement.firstChild.offsetWidth + imgpx) / nicoDimensions.NICOS * 1000;
-        _this._animationTimeout = setTimeout(function () {
-          _this.reset();
-        }, timeout);
-      }, 0);
-    }
-  }, {
-    key: 'reset',
-    value: function reset() {
-      if (!this._isActive || !this.domElement) {
-        return;
-      }
+        if (this._activateTimeout) {
+          clearTimeout(this._activateTimeout);
+          this._activateTimeout = undefined;
+        }
 
-      this.domElement.innerHTML = '';
-      this.domElement.className = '';
-      this.domElement.style.cssText = '';
-      this._isActive = false;
-      this._lastActive = Date.now();
-    }
-  }, {
-    key: 'cleanup',
-    value: function cleanup() {
-      this._removeListeners();
-      this._commentContainerElement.removeChild(this.domElement);
-    }
-  }, {
-    key: 'isActive',
-    value: function isActive() {
-      return this._isActive;
-    }
-  }, {
-    key: 'getLastActiveTime',
-    value: function getLastActiveTime() {
-      if (this._isActive) {
-        return Date.now();
-      }
+        // Trigger next frame to ensure the animation plays again
+        this.reset();
+        this._activateTimeout = setTimeout(function () {
+          _this.domElement.innerHTML = '<span>' + message + '</span>';
+          _this.domElement.className = className;
+          _this.domElement.style.cssText = cssText;
+          _this._isActive = true;
 
-      return this._lastActive;
-    }
-  }, {
-    key: '_handleAnimationEnd',
-    value: function _handleAnimationEnd() {
-      this.reset();
-    }
-  }, {
-    key: '_initDomElement',
-    value: function _initDomElement() {
-      if (this.domElement) {
-        return;
-      }
+          var nicoDimensions = getNicoPlayerDimensions();
+          var imgpx = 0;
+          if (contains_image) {
+            imgpx = nicoDimensions.NICOW * 0.55;
+          }
 
-      this._removeListeners();
-      this.domElement = document.createElement('div');
-      this._commentContainerElement.appendChild(this.domElement);
-      this._addListeners();
-    }
-  }, {
-    key: '_addListeners',
-    value: function _addListeners() {
-      if (!this.domElement) {
-        return;
-      }
+          // Manually calculate animation time
+          var timeout =
+            ((nicoDimensions.NICOW +
+              _this.domElement.firstChild.offsetWidth +
+              imgpx) /
+              nicoDimensions.NICOS) *
+            1000;
+          _this._animationTimeout = setTimeout(function () {
+            _this.reset();
+          }, timeout);
+        }, 0);
+      },
+    },
+    {
+      key: 'reset',
+      value: function reset() {
+        if (!this._isActive || !this.domElement) {
+          return;
+        }
 
-      this.domElement.addEventListener(NicoNicoComment.ANIMATION_END_EVENT, this._boundAnimationEndHandler);
-    }
-  }, {
-    key: '_removeListeners',
-    value: function _removeListeners() {
-      if (this._animationTimeout) {
-        clearTimeout(this._animationTimeout);
-        this._animationTimeout = undefined;
-      }
+        this.domElement.innerHTML = '';
+        this.domElement.className = '';
+        this.domElement.style.cssText = '';
+        this._isActive = false;
+        this._lastActive = Date.now();
+      },
+    },
+    {
+      key: 'cleanup',
+      value: function cleanup() {
+        this._removeListeners();
+        this._commentContainerElement.removeChild(this.domElement);
+      },
+    },
+    {
+      key: 'isActive',
+      value: function isActive() {
+        return this._isActive;
+      },
+    },
+    {
+      key: 'getLastActiveTime',
+      value: function getLastActiveTime() {
+        if (this._isActive) {
+          return Date.now();
+        }
 
-      if (!this.domElement) {
-        return;
-      }
+        return this._lastActive;
+      },
+    },
+    {
+      key: '_handleAnimationEnd',
+      value: function _handleAnimationEnd() {
+        this.reset();
+      },
+    },
+    {
+      key: '_initDomElement',
+      value: function _initDomElement() {
+        if (this.domElement) {
+          return;
+        }
 
-      this.domElement.removeEventListener(NicoNicoComment.ANIMATION_END_EVENT, this._boundAnimationEndHandler);
-    }
-  }]);
+        this._removeListeners();
+        this.domElement = document.createElement('div');
+        this._commentContainerElement.appendChild(this.domElement);
+        this._addListeners();
+      },
+    },
+    {
+      key: '_addListeners',
+      value: function _addListeners() {
+        if (!this.domElement) {
+          return;
+        }
+
+        this.domElement.addEventListener(
+          NicoNicoComment.ANIMATION_END_EVENT,
+          this._boundAnimationEndHandler
+        );
+      },
+    },
+    {
+      key: '_removeListeners',
+      value: function _removeListeners() {
+        if (this._animationTimeout) {
+          clearTimeout(this._animationTimeout);
+          this._animationTimeout = undefined;
+        }
+
+        if (!this.domElement) {
+          return;
+        }
+
+        this.domElement.removeEventListener(
+          NicoNicoComment.ANIMATION_END_EVENT,
+          this._boundAnimationEndHandler
+        );
+      },
+    },
+  ]);
 
   return NicoNicoComment;
-}();
+})();
 
-NicoNicoComment.ANIMATION_END_EVENT = function () {
+NicoNicoComment.ANIMATION_END_EVENT = (function () {
   var element = document.createElement('fakeelement');
   var transitions = {
-    "animation": "animationend",
-    "OAnimation": "oAnimationEnd",
-    "MozAnimation": "animationend",
-    "WebkitAnimation": "webkitAnimationEnd"
+    animation: 'animationend',
+    OAnimation: 'oAnimationEnd',
+    MozAnimation: 'animationend',
+    WebkitAnimation: 'webkitAnimationEnd',
   };
 
   for (var t in transitions) {
@@ -1927,89 +2428,109 @@ NicoNicoComment.ANIMATION_END_EVENT = function () {
       return transitions[t];
     }
   }
-}();
+})();
 
-var NicoNicoCommentManager = function () {
+var NicoNicoCommentManager = (function () {
   function NicoNicoCommentManager(commentContainerElement) {
     _classCallCheck(this, NicoNicoCommentManager);
 
     this._commentContainerElement = commentContainerElement;
     this._comments = [];
-    for (var i = 0; i < NicoNicoCommentManager.MINIMUM_COMMENTS_ALLOCATED; i++) {
+    for (
+      var i = 0;
+      i < NicoNicoCommentManager.MINIMUM_COMMENTS_ALLOCATED;
+      i++
+    ) {
       this._comments.push(new NicoNicoComment(this._commentContainerElement));
     }
 
     this._cleanupUnusedCommentsTimeout();
   }
 
-  _createClass(NicoNicoCommentManager, [{
-    key: 'cleanup',
-    value: function cleanup() {
-      for (var i = 0; i < this._comments.length; i++) {
-        var comment = this._comments[i];
-        comment.cleanup();
-      }
-      this._comments = [];
-
-      if (this._cleanupTimeout) {
-        clearTimeout(this._cleanupTimeout);
-        this._cleanupTimeout = undefined;
-      }
-    }
-  }, {
-    key: 'addComments',
-    value: function addComments(messageConfigArr) {
-      var messageIndex = 0;
-      for (var i = 0; i < this._comments.length && messageIndex < messageConfigArr.length; i++) {
-        var comment = this._comments[i];
-        if (comment.isActive()) {
-          continue;
-        }
-
-        var config = messageConfigArr[messageIndex];
-        comment.activate(config.message, config.className, config.cssText);
-        messageIndex++;
-      }
-
-      // Add any remaining messages by creating more comments
-      for (; messageIndex < messageConfigArr.length; messageIndex++) {
-        var config = messageConfigArr[messageIndex];
-        var comment = new NicoNicoComment(this._commentContainerElement);
-        comment.activate(config.message, config.className, config.cssText);
-        this._comments.push(comment);
-      }
-    }
-  }, {
-    key: '_cleanupUnusedCommentsTimeout',
-    value: function _cleanupUnusedCommentsTimeout() {
-      var _this2 = this;
-
-      this._cleanupUnusedComments();
-      this._cleanupTimeout = setTimeout(function () {
-        _this2._cleanupUnusedCommentsTimeout();
-      }, NicoNicoCommentManager.TARGET_EVICTION_TIME_MS);
-    }
-  }, {
-    key: '_cleanupUnusedComments',
-    value: function _cleanupUnusedComments() {
-      var currentTime = Date.now();
-      for (var i = NicoNicoCommentManager.MINIMUM_COMMENTS_ALLOCATED; i < this._comments.length; i++) {
-        var comment = this._comments[i];
-        if (currentTime - comment.getLastActiveTime() >= NicoNicoCommentManager.TARGET_EVICTION_TIME_MS) {
-          // Mark for deletion
+  _createClass(NicoNicoCommentManager, [
+    {
+      key: 'cleanup',
+      value: function cleanup() {
+        for (var i = 0; i < this._comments.length; i++) {
+          var comment = this._comments[i];
           comment.cleanup();
-          this._comments[i] = null;
         }
-      }
+        this._comments = [];
 
-      this._comments = this._comments.filter(function (a) {
-        return !!a;
-      });
-    }
-  }]);
+        if (this._cleanupTimeout) {
+          clearTimeout(this._cleanupTimeout);
+          this._cleanupTimeout = undefined;
+        }
+      },
+    },
+    {
+      key: 'addComments',
+      value: function addComments(messageConfigArr) {
+        var messageIndex = 0;
+        for (
+          var i = 0;
+          i < this._comments.length && messageIndex < messageConfigArr.length;
+          i++
+        ) {
+          var comment = this._comments[i];
+          if (comment.isActive()) {
+            continue;
+          }
+
+          var config = messageConfigArr[messageIndex];
+          comment.activate(config.message, config.className, config.cssText);
+          messageIndex++;
+        }
+
+        // Add any remaining messages by creating more comments
+        for (; messageIndex < messageConfigArr.length; messageIndex++) {
+          var config = messageConfigArr[messageIndex];
+          var comment = new NicoNicoComment(this._commentContainerElement);
+          comment.activate(config.message, config.className, config.cssText);
+          this._comments.push(comment);
+        }
+      },
+    },
+    {
+      key: '_cleanupUnusedCommentsTimeout',
+      value: function _cleanupUnusedCommentsTimeout() {
+        var _this2 = this;
+
+        this._cleanupUnusedComments();
+        this._cleanupTimeout = setTimeout(function () {
+          _this2._cleanupUnusedCommentsTimeout();
+        }, NicoNicoCommentManager.TARGET_EVICTION_TIME_MS);
+      },
+    },
+    {
+      key: '_cleanupUnusedComments',
+      value: function _cleanupUnusedComments() {
+        var currentTime = Date.now();
+        for (
+          var i = NicoNicoCommentManager.MINIMUM_COMMENTS_ALLOCATED;
+          i < this._comments.length;
+          i++
+        ) {
+          var comment = this._comments[i];
+          if (
+            currentTime - comment.getLastActiveTime() >=
+            NicoNicoCommentManager.TARGET_EVICTION_TIME_MS
+          ) {
+            // Mark for deletion
+            comment.cleanup();
+            this._comments[i] = null;
+          }
+        }
+
+        this._comments = this._comments.filter(function (a) {
+          return !!a;
+        });
+      },
+    },
+  ]);
 
   return NicoNicoCommentManager;
-}();
+})();
 NicoNicoCommentManager.MINIMUM_COMMENTS_ALLOCATED = 50;
 NicoNicoCommentManager.TARGET_EVICTION_TIME_MS = 2 * 1000;
 
@@ -2022,7 +2543,7 @@ function nicoChineseRipOff(dataArray) {
   // Filter out bad messages
   dataArray = dataArray.filter(function (data) {
     SHADOWED = data.username === CLIENT.name && data.meta.shadow ? true : false;
-    if (data.username === "[server]" || data.meta.shadow && !SHADOWED) {
+    if (data.username === '[server]' || (data.meta.shadow && !SHADOWED)) {
       return false;
     }
 
@@ -2045,7 +2566,7 @@ function nicoChineseRipOff(dataArray) {
     builtComments.push({
       message: bundledCommentHtmlArray.join(''),
       className: 'text-marquee',
-      cssText: 'top: ' + bundledCommentMarginTop + 'px;'
+      cssText: 'top: ' + bundledCommentMarginTop + 'px;',
     });
     bundledCommentHtmlArray = [];
   }
@@ -2053,12 +2574,12 @@ function nicoChineseRipOff(dataArray) {
   for (var i = 0; i < dataArray.length; i++) {
     var data = dataArray[i];
 
-    var className = "";
-    if (data.meta.addClass === "shout") {
-      className += " shout";
+    var className = '';
+    if (data.meta.addClass === 'shout') {
+      className += ' shout';
     }
 
-    var is_image = data.msg.indexOf("<img ") > -1;
+    var is_image = data.msg.indexOf('<img ') > -1;
     if (!is_image && bundledCommentHtmlArray.length === 0) {
       // Margin is only needed for the first div
       bundledCommentMarginTop = marqueeOffset;
@@ -2069,14 +2590,12 @@ function nicoChineseRipOff(dataArray) {
       builtComments.push({
         message: data.msg,
         className: 'text-marquee ' + className,
-        cssText: 'top: ' + (nicoDimensions.NICOH / 5) + 'px;'
+        cssText: 'top: ' + nicoDimensions.NICOH / 5 + 'px;',
       });
     } else {
       bundledCommentHtmlArray.push(
-        '<span class="' + className + '">' +
-        data.msg +
-        '<br>' +
-        '</span>');
+        '<span class="' + className + '">' + data.msg + '<br>' + '</span>'
+      );
     }
 
     marqueeOffset += marqueeheight;
@@ -2105,9 +2624,9 @@ function removeNicoText() {
 // END OBTO EDIT
 
 function updateMOTDCountdown() {
-  $("#countdown").remove();
-  $("#countdowntitle").remove();
-  $("#motdwrap").show();
+  $('#countdown').remove();
+  $('#countdowntitle').remove();
+  $('#motdwrap').show();
   countdown($('#motd'));
 }
 
@@ -2116,26 +2635,23 @@ function srvTime() {
   try {
     //FF, Opera, Safari, Chrome
     xmlHttp = new XMLHttpRequest();
-  }
-  catch (err1) {
+  } catch (err1) {
     //IE
     try {
       xmlHttp = new ActiveXObject('Msxml2.XMLHTTP');
-    }
-    catch (err2) {
+    } catch (err2) {
       try {
         xmlHttp = new ActiveXObject('Microsoft.XMLHTTP');
-      }
-      catch (eerr3) {
+      } catch (eerr3) {
         //AJAX not supported, use CPU time.
-        alert("AJAX not supported");
+        alert('AJAX not supported');
       }
     }
   }
   xmlHttp.open('HEAD', window.location.href.toString(), false);
-  xmlHttp.setRequestHeader("Content-Type", "text/html");
+  xmlHttp.setRequestHeader('Content-Type', 'text/html');
   xmlHttp.send('');
-  return xmlHttp.getResponseHeader("Date");
+  return xmlHttp.getResponseHeader('Date');
 }
 
 var st = srvTime();
@@ -2148,11 +2664,31 @@ if (Math.abs(timeDiff) < 1000) {
 
 function countdown(element) {
   //set up
-  var Month = 0, Day = 0, Hour = 0, Minute = 0, Seconds = 0, isToradora = false;
-  element.append('<h3 id="countdowntitle" align="center">Time until Stream</h3>');
-  element.append('<h1 id="countdown" align="center">' + Month + ' : ' + Day + ' : ' + Hour + ' : ' + Minute + ' : ' + Seconds + '</h1>');
+  var Month = 0,
+    Day = 0,
+    Hour = 0,
+    Minute = 0,
+    Seconds = 0,
+    isToradora = false;
+  element.append(
+    '<h3 id="countdowntitle" align="center">Time until Stream</h3>'
+  );
+  element.append(
+    '<h1 id="countdown" align="center">' +
+      Month +
+      ' : ' +
+      Day +
+      ' : ' +
+      Hour +
+      ' : ' +
+      Minute +
+      ' : ' +
+      Seconds +
+      '</h1>'
+  );
 
-  setInterval(function () { //updates every second
+  setInterval(function () {
+    //updates every second
     time();
     AutismParty();
     make();
@@ -2162,7 +2698,8 @@ function countdown(element) {
     return new Date(year, month, 0).getDate();
   }
 
-  function time() { //does the time work
+  function time() {
+    //does the time work
     var D = new Date(new Date().getTime() - timeDiff);
     var year, month, day, hour, minute, second;
     var offset = -300; //desired offset from UTC in minutes. EST: -300, EDT: -240
@@ -2191,43 +2728,53 @@ function countdown(element) {
     }
   }
 
-  function make() { //checks the numbers then applies
+  function make() {
+    //checks the numbers then applies
     if (Month < 10) Month = '0' + Month;
     if (Day < 10) Day = '0' + Day;
     if (Hour < 10) Hour = '0' + Hour;
     if (Minute < 10) Minute = '0' + Minute;
-    if (Seconds < 10) Seconds = '0' + Seconds;//these lines add a 0 if it's less than 10
+    if (Seconds < 10) Seconds = '0' + Seconds; //these lines add a 0 if it's less than 10
 
     //check if time is reasonable. if not gtfo
     if (Hour > 23 || Minute > 59) {
-      console.error('Countdown error: time is incorrect ' + Hour + ' : ' + Minute + ' : ' + Seconds);
+      console.error(
+        'Countdown error: time is incorrect ' +
+          Hour +
+          ' : ' +
+          Minute +
+          ' : ' +
+          Seconds
+      );
     } else if (isToradora) {
       $('#countdown').html("It's Time!!!");
     } else if (Month == 0) {
       if (Day > 6) {
         cdtext = Hour + ' : ' + Minute + ' : ' + Seconds;
       } else if (Day == 6) {
-        cdtext = "MERRY CHRISTMAS!";
+        cdtext = 'MERRY CHRISTMAS!';
       } else {
-        cdtext = 11 + ' : ' + Day + ' : ' + Hour + ' : ' + Minute + ' : ' + Seconds;
+        cdtext =
+          11 + ' : ' + Day + ' : ' + Hour + ' : ' + Minute + ' : ' + Seconds;
       }
-      document.getElementById("countdown").textContent = cdtext;
+      document.getElementById('countdown').textContent = cdtext;
     } else {
       if (Month == 1) {
         cdtext = Day + ' : ' + Hour + ' : ' + Minute + ' : ' + Seconds;
       } else {
-        cdtext = Month + ' : ' + Day + ' : ' + Hour + ' : ' + Minute + ' : ' + Seconds;
+        cdtext =
+          Month + ' : ' + Day + ' : ' + Hour + ' : ' + Minute + ' : ' + Seconds;
       }
-      document.getElementById("countdown").textContent = cdtext;
+      document.getElementById('countdown').textContent = cdtext;
     }
   }
 }
 updateMOTDCountdown();
 
 var prevLength = 0;
-var MOTD = "";
-var effectClasses = "";
-var classElementTester = new RegExp('<ul.+id="effects".+<\/ul>', "g");
+var MOTD = '';
+var effectClasses = '';
+var classElementTester = new RegExp('<ul.+id="effects".+<\/ul>', 'g');
 var defaultEffectsHTMLFront = '<ul id="effects" class="';
 var defaultEffectsHTMLBack = '" style="display:hidden"></ul>';
 
@@ -2236,42 +2783,65 @@ socket.on('setMotd', function (data) {
   if (CLIENT.rank > 2) {
     MOTD = data;
     try {
-      effectClasses = document.getElementById("effects").className;
+      effectClasses = document.getElementById('effects').className;
     } catch {
-      effectClasses = "off";
+      effectClasses = 'off';
     }
   }
 });
 
 function formatChatMessage(data, last) {
   if (data.msg.indexOf('/reload') === 0) {
-    document.querySelectorAll("#userlist .userlist_owner,#userlist .userlist_siteadmin,#userlist .userlist_op").forEach(function (currentAdmins) {
-      if (currentAdmins.textContent === data.username) {
-        if (CURRENTBOT === CLIENT.name) {
-          location.reload();
-        }
-        setTimeout(function () {
-          setTimeout(function () {
+    document
+      .querySelectorAll(
+        '#userlist .userlist_owner,#userlist .userlist_siteadmin,#userlist .userlist_op'
+      )
+      .forEach(function (currentAdmins) {
+        if (currentAdmins.textContent === data.username) {
+          if (CURRENTBOT === CLIENT.name) {
             location.reload();
-          }, Math.floor(CHANNEL.usercount * 50 * Math.random()));
-        }, 250);
-        RELOADED = true;
-      }
-    });
-    (CLIENT.rank > 2 && !RELOADED) ? socket.emit("chatMsg", { msg: '/kick ' + data.username + ' Quit trying to reload.' }) : RELOADED = false;
+          }
+          setTimeout(function () {
+            setTimeout(
+              function () {
+                location.reload();
+              },
+              Math.floor(CHANNEL.usercount * 50 * Math.random())
+            );
+          }, 250);
+          RELOADED = true;
+        }
+      });
+    CLIENT.rank > 2 && !RELOADED
+      ? socket.emit('chatMsg', {
+          msg: '/kick ' + data.username + ' Quit trying to reload.',
+        })
+      : (RELOADED = false);
   }
 
-  if (CLIENT.rank > 2 && (data.msg.indexOf('/snow') === 0 || data.msg.indexOf('/padoru') === 0 || data.msg.indexOf('/erabe') === 0 || data.msg.indexOf('/effect') === 0 || data.msg.indexOf('/presents') === 0 || data.msg.indexOf("আৡঊসঠচঈ") > -1)) {
+  if (
+    CLIENT.rank > 2 &&
+    (data.msg.indexOf('/snow') === 0 ||
+      data.msg.indexOf('/padoru') === 0 ||
+      data.msg.indexOf('/erabe') === 0 ||
+      data.msg.indexOf('/effect') === 0 ||
+      data.msg.indexOf('/presents') === 0 ||
+      data.msg.indexOf('আৡঊসঠচঈ') > -1)
+  ) {
     var FOUNDMOD = false;
-    document.querySelectorAll("#userlist .userlist_owner,#userlist .userlist_siteadmin").forEach(function (currentAdmins) {
-      if (currentAdmins.textContent === data.username) {
-        FOUNDMOD = true;
-      }
-    });
+    document
+      .querySelectorAll(
+        '#userlist .userlist_owner,#userlist .userlist_siteadmin'
+      )
+      .forEach(function (currentAdmins) {
+        if (currentAdmins.textContent === data.username) {
+          FOUNDMOD = true;
+        }
+      });
 
     if (!FOUNDMOD) {
-      socket.emit("chatMsg", { msg: '/kick ' + data.username + ' :)' });
-    }/* else {       //Commented this out since the checkEffects function is no longer in use.
+      socket.emit('chatMsg', { msg: '/kick ' + data.username + ' :)' });
+    } /* else {       //Commented this out since the checkEffects function is no longer in use.
             if (effectClasses === "off") {
                 effectClasses = "";
             }
@@ -2309,8 +2879,12 @@ function formatChatMessage(data, last) {
         }*/
   }
 
-  if (data.msg.length <= prevLength + 1 && data.msg.length >= prevLength - 1 && data.username !== CLIENT.name) {
-    stop = stop - .1;
+  if (
+    data.msg.length <= prevLength + 1 &&
+    data.msg.length >= prevLength - 1 &&
+    data.username !== CLIENT.name
+  ) {
+    stop = stop - 0.1;
     if (stop < 0) {
       stop = 0;
     }
@@ -2322,7 +2896,7 @@ function formatChatMessage(data, last) {
     data.meta = {
       addClass: data.msgclass,
       // And the award for "variable name most like Java source code" goes to...
-      addClassToNameAndTimestamp: data.msgclass
+      addClassToNameAndTimestamp: data.msgclass,
     };
   }
   //4CC Team Colors
@@ -2338,13 +2912,10 @@ function formatChatMessage(data, last) {
 
   // Phase 1: Determine whether to show the username or not
   var skip = data.username === last.name;
-  if (data.meta.addClass === "server-whisper")
-    skip = true;
+  if (data.meta.addClass === 'server-whisper') skip = true;
   // Prevent impersonation by abuse of the bold filter
-  if (data.msg.match(/^\s*<strong>\w+\s*:\s*<\/strong>\s*/))
-    skip = false;
-  if (data.meta.forceShowName)
-    skip = false;
+  if (data.msg.match(/^\s*<strong>\w+\s*:\s*<\/strong>\s*/)) skip = false;
+  if (data.meta.forceShowName) skip = false;
 
   data.msg = stripImages(data.msg);
   data.msg = execEmotes(data.msg);
@@ -2359,22 +2930,29 @@ function formatChatMessage(data, last) {
   // The effect has already fired above. Returning here, before last.name is
   // set, keeps the name grouping right for the mod's next visible message.
   if (CLIENT.rank < 2 && CustomTextTriggers.isEffectCommand(data)) {
-    return $("<div/>").hide();
+    return $('<div/>').hide();
   }
 
-  if (ANTISPAM && PLAYER.mediaLength > 600 && data.meta.addClass !== "server-whisper") {
-    data.msg = data.msg.replace(TEAMCOLORREGEX, "").replace(ANTISPAMREGEX, "").trim();
+  if (
+    ANTISPAM &&
+    PLAYER.mediaLength > 600 &&
+    data.meta.addClass !== 'server-whisper'
+  ) {
+    data.msg = data.msg
+      .replace(TEAMCOLORREGEX, '')
+      .replace(ANTISPAMREGEX, '')
+      .trim();
     if (data.msg.length === 0) {
       return;
     }
-    if (data.msg.replace(/<.+?>| /gi, "").length > 25) {
+    if (data.msg.replace(/<.+?>| /gi, '').length > 25) {
       var greaterThanSign = 0;
-      if (data.msg[0] === "<") {
-        greaterThanSign = data.msg.indexOf(">");
+      if (data.msg[0] === '<') {
+        greaterThanSign = data.msg.indexOf('>');
       }
 
-      var noHTMLMsg = data.msg.replace(/<.+?>/gi, " ");
-      var splitMsg = noHTMLMsg.split(" ");
+      var noHTMLMsg = data.msg.replace(/<.+?>/gi, ' ');
+      var splitMsg = noHTMLMsg.split(' ');
       for (var iChar = 0; iChar < splitMsg.length; iChar++) {
         if (splitMsg[iChar].length > 25) {
           data.msg = data.msg.substring(0, 25 + greaterThanSign);
@@ -2385,29 +2963,32 @@ function formatChatMessage(data, last) {
   }
 
   last.name = data.username;
-  var div = $("<div/>");
+  var div = $('<div/>');
   /* drink is a special case because the entire container gets the class, not
      just the message */
-  if (data.meta.addClass === "drink") {
-    div.addClass("drink");
-    data.meta.addClass = "";
+  if (data.meta.addClass === 'drink') {
+    div.addClass('drink');
+    data.meta.addClass = '';
   }
 
   // Add timestamps (unless disabled)
   if (USEROPTS.show_timestamps) {
-    var time = $("<span/>").addClass("timestamp").appendTo(div);
-    var timestamp = new Date(data.time).toTimeString().split(" ")[0];
-    time.text("[" + timestamp + "] ");
+    var time = $('<span/>').addClass('timestamp').appendTo(div);
+    var timestamp = new Date(data.time).toTimeString().split(' ')[0];
+    time.text('[' + timestamp + '] ');
     if (data.meta.addClass && data.meta.addClassToNameAndTimestamp) {
       time.addClass(data.meta.addClass);
     }
   }
 
   // Add username
-  var name = $("<span/>");
-  if (!skip || UCONF.showname === "yes") {
+  var name = $('<span/>');
+  if (!skip || UCONF.showname === 'yes') {
     name.appendTo(div);
-    $("<strong/>").addClass("username " + teamClass).text(data.username + ": ").appendTo(name);
+    $('<strong/>')
+      .addClass('username ' + teamClass)
+      .text(data.username + ': ')
+      .appendTo(name);
     if (data.meta.modflair) {
       name.addClass(getNameColor(data.meta.modflair));
     }
@@ -2415,29 +2996,29 @@ function formatChatMessage(data, last) {
       name.addClass(data.meta.addClass);
     }
     if (data.meta.superadminflair) {
-      name.addClass("label")
-        .addClass(data.meta.superadminflair.labelclass);
-      $("<span/>").addClass(data.meta.superadminflair.icon)
-        .addClass("glyphicon")
-        .css("margin-right", "3px")
+      name.addClass('label').addClass(data.meta.superadminflair.labelclass);
+      $('<span/>')
+        .addClass(data.meta.superadminflair.icon)
+        .addClass('glyphicon')
+        .css('margin-right', '3px')
         .prependTo(name);
     }
   }
 
   // Add the message itself
-  var message = $("<span/>").appendTo(div);
+  var message = $('<span/>').appendTo(div);
   message[0].innerHTML = data.msg;
 
   // For /me the username is part of the message
   if (data.meta.action) {
     name.remove();
-    message[0].innerHTML = data.username + " " + data.msg;
+    message[0].innerHTML = data.username + ' ' + data.msg;
   }
   if (data.meta.addClass) {
     message.addClass(data.meta.addClass);
   }
   if (data.meta.shadow) {
-    div.addClass("chat-shadow");
+    div.addClass('chat-shadow');
   }
 
   if (NICORIPOFF) {
@@ -2462,31 +3043,36 @@ if (VERTY) {
 */
 
 setTimeout(function () {
-  $(".teamColorSpan").remove();
+  $('.teamColorSpan').remove();
 }, 2500);
 
-var REPLYNAME = "";
+var REPLYNAME = '';
 
-socket.on("pm", function (data) {
-  data2 = { meta: { addClass: "pm-msg", addClassToNameAndTimestamp: true }, msg: data.msg, time: data.time, username: data.username };
+socket.on('pm', function (data) {
+  data2 = {
+    meta: { addClass: 'pm-msg', addClassToNameAndTimestamp: true },
+    msg: data.msg,
+    time: data.time,
+    username: data.username,
+  };
   if (data.to === CLIENT.name) {
-    data2.msg += "<em> /r to reply</em>"
+    data2.msg += '<em> /r to reply</em>';
     REPLYNAME = data.username;
-    data2.username = "From " + data2.username;
+    data2.username = 'From ' + data2.username;
   } else {
-    data2.username = "To " + data.to;
+    data2.username = 'To ' + data.to;
   }
   addChatMessage(data2);
 });
 
 if (CLIENT.rank > 3) {
   var adSpam = false;
-  socket.on("chatMsg", function (data) {
+  socket.on('chatMsg', function (data) {
     if (!data.meta.shadow) {
       if (data.msg.indexOf('<img class="advertisement"') > -1) {
         if (adSpam) {
-          socket.emit("chatMsg", { msg: "/smute " + data.username });
-          $("body > .profile-box > button").click();
+          socket.emit('chatMsg', { msg: '/smute ' + data.username });
+          $('body > .profile-box > button').click();
         }
         adSpam = true;
       } else {
@@ -2497,20 +3083,22 @@ if (CLIENT.rank > 3) {
       }*/
     }
   });
-  socket.on("errorMsg", function () {
-    $("body > .profile-box > button").click();
+  socket.on('errorMsg', function () {
+    $('body > .profile-box > button').click();
   });
 }
 
-var stop = getOrDefault(CHANNEL.name + "_STOP", 0);
+var stop = getOrDefault(CHANNEL.name + '_STOP', 0);
 var stopLimit = 10;
 var videoLength = 0;
 var videoLimit = 600;
 
 setTimeout(function () {
-  if (videoLength === 0 && $("#currenttitle").text() !== "Nothing Playing") {
-    var splitTime = $(".queue_active .qe_time")[0].innerText.split(":")
-    videoLength = parseInt(splitTime[splitTime.length - 1]) + parseInt(splitTime[splitTime.length - 2] * 60);
+  if (videoLength === 0 && $('#currenttitle').text() !== 'Nothing Playing') {
+    var splitTime = $('.queue_active .qe_time')[0].innerText.split(':');
+    videoLength =
+      parseInt(splitTime[splitTime.length - 1]) +
+      parseInt(splitTime[splitTime.length - 2] * 60);
   }
 }, 1500);
 
@@ -2518,42 +3106,48 @@ setInterval(function () {
   if (stop > 0) {
     stop--;
   }
-  setOpt(CHANNEL.name + "_STOP", stop);
+  setOpt(CHANNEL.name + '_STOP', stop);
 }, 30000);
 
-$("#chatline").unbind();
+$('#chatline').unbind();
 
-$("#chatline").on("paste", function () {
+$('#chatline').on('paste', function () {
   if (videoLength > videoLimit) {
     stop++;
-    setOpt(CHANNEL.name + "_STOP", stop);
+    setOpt(CHANNEL.name + '_STOP', stop);
     if (stop > stopLimit) {
       setTimeout(function () {
-        $("#chatline")[0].value = "";
-        $("#chatline").attr("placeholder", CLIENT.name + " sure loves to fuck cans of spam.");
+        $('#chatline')[0].value = '';
+        $('#chatline').attr(
+          'placeholder',
+          CLIENT.name + ' sure loves to fuck cans of spam.'
+        );
       }, 1);
     }
   }
 });
 
-$("#chatline").keydown(function (ev) {
+$('#chatline').keydown(function (ev) {
   if (videoLength > videoLimit) {
     if (ev.keyCode === 38) {
       stop++;
-      setOpt(CHANNEL.name + "_STOP", stop);
+      setOpt(CHANNEL.name + '_STOP', stop);
       if (stop > stopLimit) {
         setTimeout(function () {
-          $("#chatline")[0].value = "";
-          $("#chatline").attr("placeholder", CLIENT.name + " sure loves to fuck cans of spam.");
+          $('#chatline')[0].value = '';
+          $('#chatline').attr(
+            'placeholder',
+            CLIENT.name + ' sure loves to fuck cans of spam.'
+          );
         }, 1);
       }
     } else if (!ev.ctrlKey && ev.keyCode !== 86 && stop > 0) {
-      stop = stop - .1;
-      setOpt(CHANNEL.name + "_STOP", stop);
+      stop = stop - 0.1;
+      setOpt(CHANNEL.name + '_STOP', stop);
       if (stop < 0) {
         stop = 0;
       } else if (stop < stopLimit) {
-        $("#chatline").attr("placeholder", "");
+        $('#chatline').attr('placeholder', '');
       }
     }
   }
@@ -2563,60 +3157,60 @@ $("#chatline").keydown(function (ev) {
     if (CHATTHROTTLE) {
       return;
     }
-    var msg = $("#chatline").val();
+    var msg = $('#chatline').val();
     if (msg.trim()) {
       if (Math.random() < adPercent / 100) {
         n = Math.floor(Math.random() * ADVERTISEMENTS.length);
-        socket.emit("chatMsg", { msg: ADVERTISEMENTS[n] });
+        socket.emit('chatMsg', { msg: ADVERTISEMENTS[n] });
       }
       var meta = {};
       if (USEROPTS.adminhat && CLIENT.rank >= 255) {
-        msg = "/a " + msg;
+        msg = '/a ' + msg;
       } else if (USEROPTS.modhat && CLIENT.rank >= Rank.Moderator) {
         meta.modflair = CLIENT.rank;
       }
 
       // The /m command no longer exists, so emulate it clientside
-      if (CLIENT.rank >= 2 && msg.indexOf("/m ") === 0) {
+      if (CLIENT.rank >= 2 && msg.indexOf('/m ') === 0) {
         meta.modflair = CLIENT.rank;
         msg = msg.substring(3);
       }
 
-      if (msg.indexOf("/r ") === 0) {
-        if (REPLYNAME === "") {
+      if (msg.indexOf('/r ') === 0) {
+        if (REPLYNAME === '') {
           return;
         }
-        socket.emit("pm", {
-          msg: msg.replace("/r ", "").replace("/reply ", ""),
+        socket.emit('pm', {
+          msg: msg.replace('/r ', '').replace('/reply ', ''),
           meta: meta,
-          to: REPLYNAME
+          to: REPLYNAME,
         });
-      } else if (msg.indexOf("/w ") === 0) {
-        msg = msg.replace("/w ", "");
-        pmName = msg.split(" ")[0];
-        msg = msg.replace(pmName + " ", "");
-        socket.emit("pm", {
+      } else if (msg.indexOf('/w ') === 0) {
+        msg = msg.replace('/w ', '');
+        pmName = msg.split(' ')[0];
+        msg = msg.replace(pmName + ' ', '');
+        socket.emit('pm', {
           msg: msg,
           meta: meta,
-          to: pmName
+          to: pmName,
         });
       } else {
         var t = msg.trim();
-        if (TEAMCOLOR && t.indexOf("/") !== 0) {
+        if (TEAMCOLOR && t.indexOf('/') !== 0) {
           t = t + ' Ð' + TEAMCOLOR + 'Ð';
         }
-        socket.emit("chatMsg", {
+        socket.emit('chatMsg', {
           msg: t,
-          meta: meta
+          meta: meta,
         });
       }
-      CHATHIST.push($("#chatline").val());
+      CHATHIST.push($('#chatline').val());
       CHATHISTIDX = CHATHIST.length;
-      $("#chatline").val("");
+      $('#chatline').val('');
     }
     return;
-  }
-  else if (ev.keyCode == 9) { // Tab completion
+  } else if (ev.keyCode == 9) {
+    // Tab completion
     try {
       chatTabComplete(ev.target);
     } catch (error) {
@@ -2624,23 +3218,23 @@ $("#chatline").keydown(function (ev) {
     }
     ev.preventDefault();
     return false;
-  }
-  else if (ev.keyCode == 38) { // Up arrow (input history)
+  } else if (ev.keyCode == 38) {
+    // Up arrow (input history)
     if (CHATHISTIDX == CHATHIST.length) {
-      CHATHIST.push($("#chatline").val());
+      CHATHIST.push($('#chatline').val());
     }
     if (CHATHISTIDX > 0) {
       CHATHISTIDX--;
-      $("#chatline").val(CHATHIST[CHATHISTIDX]);
+      $('#chatline').val(CHATHIST[CHATHISTIDX]);
     }
 
     ev.preventDefault();
     return false;
-  }
-  else if (ev.keyCode == 40) { // Down arrow (input history)
+  } else if (ev.keyCode == 40) {
+    // Down arrow (input history)
     if (CHATHISTIDX < CHATHIST.length - 1) {
       CHATHISTIDX++;
-      $("#chatline").val(CHATHIST[CHATHISTIDX]);
+      $('#chatline').val(CHATHIST[CHATHISTIDX]);
     }
 
     ev.preventDefault();
@@ -2648,19 +3242,27 @@ $("#chatline").keydown(function (ev) {
   }
 });
 
-if (CLIENT.name === "Happy") {
-  $('head').append('<script type="text/javascript" src="' + `${SCRIPT_FOLDER_URL}/userbot.js` + '">');
+if (CLIENT.name === 'Happy') {
+  $('head').append(
+    '<script type="text/javascript" src="' +
+      `${SCRIPT_FOLDER_URL}/userbot.js` +
+      '">'
+  );
 }
 
-showbgbtn = $('<p id="showbg" class="navbar-text" title="Show background" style="cursor:pointer !important;">Show BG</p>')
-  .appendTo($("#nav-collapsible"))
-  .on("click", function () {
-    if ($("#showbgcss").length === 0) {
-      $("<style id=\"showbgcss\">body, .nav, #logoutform, #streamtimewrap, div{visibility:hidden !important;}#showbg{visibility:visible !important;}</style>").appendTo("head");
+showbgbtn = $(
+  '<p id="showbg" class="navbar-text" title="Show background" style="cursor:pointer !important;">Show BG</p>'
+)
+  .appendTo($('#nav-collapsible'))
+  .on('click', function () {
+    if ($('#showbgcss').length === 0) {
+      $(
+        '<style id="showbgcss">body, .nav, #logoutform, #streamtimewrap, div{visibility:hidden !important;}#showbg{visibility:visible !important;}</style>'
+      ).appendTo('head');
       setTimeout(function () {
-        $(document).on("click.showbg", function () {
-          $("#showbgcss").remove();
-          $(this).unbind("click.showbg");
+        $(document).on('click.showbg', function () {
+          $('#showbgcss').remove();
+          $(this).unbind('click.showbg');
         });
       }, 50);
     }
@@ -2668,11 +3270,12 @@ showbgbtn = $('<p id="showbg" class="navbar-text" title="Show background" style=
 
 function getCurrentPlayerTime() {
   try {
-    if (typeof PLAYER.player !== "undefined") {
+    if (typeof PLAYER.player !== 'undefined') {
       return PLAYER.player.currentTime(); // "FilePlayer, Vimeo"
-    } else if (typeof PLAYER.yt !== "undefined") { // "YouTube"
+    } else if (typeof PLAYER.yt !== 'undefined') {
+      // "YouTube"
       return PLAYER.yt.getCurrentTime(); // "YouTube"
-    } else if (typeof PLAYER.dm !== "undefined") {
+    } else if (typeof PLAYER.dm !== 'undefined') {
       return PLAYER.dm.currentTime; // "Daily Motion"
     } else {
       return CurrentVideoTime; // default to variable
@@ -2684,28 +3287,36 @@ function getCurrentPlayerTime() {
 
 var CurrentVideoTime = 0;
 
-socket.on("delete", function () {
+socket.on('delete', function () {
   setTimeout(function () {
     updateEndTimes(getCurrentPlayerTime());
   }, 750); // hopefully this fixes the issue..
 });
 
-socket.on("moveVideo", function () {
+socket.on('moveVideo', function () {
   setTimeout(function () {
     updateEndTimes(getCurrentPlayerTime());
   }, 750);
 });
 
 function updateEndTimesOnLoad() {
-  var PLTimeList = Array.from(document.getElementsByClassName("qe_time")).forEach(function (PLCurrElement) {
-    var qeEndTime = document.createElement("span");
+  var PLTimeList = Array.from(
+    document.getElementsByClassName('qe_time')
+  ).forEach(function (PLCurrElement) {
+    var qeEndTime = document.createElement('span');
     qeEndTime.classList.add('qe_endTime');
 
-    PLCurrElement.parentElement.insertBefore(qeEndTime, PLCurrElement.nextSibling);
+    PLCurrElement.parentElement.insertBefore(
+      qeEndTime,
+      PLCurrElement.nextSibling
+    );
 
-    var qeuser = document.createElement("span");
+    var qeuser = document.createElement('span');
     qeuser.classList.add('qe_user');
-    qeuser.textContent = PLCurrElement.parentElement.getAttribute("title").replace("Added by: ", "") + " | ";
+    qeuser.textContent =
+      PLCurrElement.parentElement
+        .getAttribute('title')
+        .replace('Added by: ', '') + ' | ';
 
     PLCurrElement.parentElement.insertBefore(qeuser, PLCurrElement.nextSibling);
   });
@@ -2713,34 +3324,36 @@ function updateEndTimesOnLoad() {
 
 function makeQueueEntry(item, addbtns) {
   var video = item.media;
-  var li = $("<li/>");
-  li.addClass("queue_entry");
-  li.addClass("pluid-" + item.uid);
-  li.data("uid", item.uid);
-  li.data("media", video);
-  li.data("temp", item.temp);
+  var li = $('<li/>');
+  li.addClass('queue_entry');
+  li.addClass('pluid-' + item.uid);
+  li.data('uid', item.uid);
+  li.data('media', video);
+  li.data('temp', item.temp);
   if (video.thumb) {
-    $("<img/>").attr("src", video.thumb.url)
-      .css("float", "left")
-      .css("clear", "both")
+    $('<img/>')
+      .attr('src', video.thumb.url)
+      .css('float', 'left')
+      .css('clear', 'both')
       .appendTo(li);
   }
-  var title = $("<a/>").addClass("qe_title").appendTo(li)
+  var title = $('<a/>')
+    .addClass('qe_title')
+    .appendTo(li)
     .text(video.title)
-    .attr("href", formatURL(video))
-    .attr("target", "_blank");
-  var time = $("<span/>").addClass("qe_time").appendTo(li);
+    .attr('href', formatURL(video))
+    .attr('target', '_blank');
+  var time = $('<span/>').addClass('qe_time').appendTo(li);
   time.text(video.duration);
-  var userAdded = $("<span/>").addClass("qe_user").appendTo(li);
-  userAdded.text(item.queueby + " | ");
-  var endTime = $("<span/>").addClass("qe_endTime").appendTo(li);
-  var clear = $("<div/>").addClass("qe_clear").appendTo(li);
+  var userAdded = $('<span/>').addClass('qe_user').appendTo(li);
+  userAdded.text(item.queueby + ' | ');
+  var endTime = $('<span/>').addClass('qe_endTime').appendTo(li);
+  var clear = $('<div/>').addClass('qe_clear').appendTo(li);
   if (item.temp) {
-    li.addClass("queue_temp");
+    li.addClass('queue_temp');
   }
 
-  if (addbtns)
-    addQueueButtons(li);
+  if (addbtns) addQueueButtons(li);
 
   setTimeout(function () {
     updateEndTimes(getCurrentPlayerTime());
@@ -2750,15 +3363,17 @@ function makeQueueEntry(item, addbtns) {
 
 function updateEndTimes(CurrVidTime) {
   var currentTime = new Date().getTime();
-  var activeItemPosition = Array.from(document.getElementById("queue").children).indexOf(document.getElementsByClassName("queue_active")[0]);
+  var activeItemPosition = Array.from(
+    document.getElementById('queue').children
+  ).indexOf(document.getElementsByClassName('queue_active')[0]);
 
   if (activeItemPosition === -1) {
     setTimeout(function () {
       updateEndTimes(CurrVidTime);
     }, 250);
   } else {
-    var PLTimeList = document.querySelectorAll("#queue .qe_time");
-    var PLEndTimeList = document.getElementsByClassName("qe_endTime") || false;
+    var PLTimeList = document.querySelectorAll('#queue .qe_time');
+    var PLEndTimeList = document.getElementsByClassName('qe_endTime') || false;
     var PLSeconds = 0;
 
     if (PLTimeList.length !== 0) {
@@ -2768,7 +3383,7 @@ function updateEndTimes(CurrVidTime) {
 
       if (activeItemPosition > 0) {
         for (var j = 0; j < activeItemPosition; j++) {
-          PLEndTimeList[j].textContent = "";
+          PLEndTimeList[j].textContent = '';
         }
       }
 
@@ -2780,16 +3395,16 @@ function updateEndTimes(CurrVidTime) {
       } else {
         maxPosition = activeItemPosition + maxItems;
         for (var j = maxPosition; j < PLTimeList.length; j++) {
-          PLEndTimeList[j].textContent = "";
+          PLEndTimeList[j].textContent = '';
         }
       }
 
       var noTime = false;
 
       for (var i = activeItemPosition; i < maxPosition; i++) {
-        var currSplitTime = PLTimeList[i].textContent.split(":");
+        var currSplitTime = PLTimeList[i].textContent.split(':');
 
-        if (currSplitTime[0] !== "--" && !noTime) {
+        if (currSplitTime[0] !== '--' && !noTime) {
           if (currSplitTime.length === 3) {
             PLSeconds += parseInt(currSplitTime[0]) * 60 * 60;
           }
@@ -2805,26 +3420,35 @@ function updateEndTimes(CurrVidTime) {
           var isPM = updatedTime.getHours() >= 12;
           var isMidday = updatedTime.getHours() == 12;
 
-          var updatedHours = updatedTime.getHours() - (isPM && !isMidday ? 12 : 0);
+          var updatedHours =
+            updatedTime.getHours() - (isPM && !isMidday ? 12 : 0);
           if (updatedHours === 0) {
             updatedHours = 12;
           }
 
           var updatedMins = updatedTime.getMinutes().toString();
           if (updatedMins.length === 1) {
-            updatedMins = "0" + updatedMins;
+            updatedMins = '0' + updatedMins;
           }
           var updatedSecs = updatedTime.getSeconds().toString();
           if (updatedSecs.length === 1) {
-            updatedSecs = "0" + updatedSecs;
+            updatedSecs = '0' + updatedSecs;
           }
 
-          PLEndTimeList[i].textContent = "Ends at " + updatedHours + ":" + updatedMins + ":" + updatedSecs + (isPM ? ' PM' : ' AM') + " | ";
+          PLEndTimeList[i].textContent =
+            'Ends at ' +
+            updatedHours +
+            ':' +
+            updatedMins +
+            ':' +
+            updatedSecs +
+            (isPM ? ' PM' : ' AM') +
+            ' | ';
         } else {
           if (!noTime) {
-            PLEndTimeList[i].textContent = "Never ends | ";
+            PLEndTimeList[i].textContent = 'Never ends | ';
           } else {
-            PLEndTimeList[i].textContent = "";
+            PLEndTimeList[i].textContent = '';
           }
           noTime = true;
         }
@@ -2835,13 +3459,20 @@ function updateEndTimes(CurrVidTime) {
 
 function createWEBM() {
   if (EMBEDVID) {
-    $(".webm").each(function () {
+    $('.webm').each(function () {
       splitwebmlink = this.href;
-      vid = $('<video class="embedvid" />').attr('src', splitwebmlink).prop('loop', LOOPWEBM).prop('muted', 'true').prop('autoplay', AUTOVID)
-        .on("click", function () {
-          $(this).get(0).paused ? $(this).get(0).play() : $(this).get(0).pause();
+      vid = $('<video class="embedvid" />')
+        .attr('src', splitwebmlink)
+        .prop('loop', LOOPWEBM)
+        .prop('muted', 'true')
+        .prop('autoplay', AUTOVID)
+        .on('click', function () {
+          $(this).get(0).paused
+            ? $(this).get(0).play()
+            : $(this).get(0).pause();
           return false;
-        }).on("dblclick", function () {
+        })
+        .on('dblclick', function () {
           window.open(splitwebmlink, '_blank');
           return false;
         });
@@ -2849,86 +3480,120 @@ function createWEBM() {
       SCROLLCHAT ? scrollChat() : '';
       $(this).before(vid).remove();
     });
-    $(".pm-buffer.linewrap video, #messagebuffer.linewrap video").css({ "max-width": MAXW + "px", "max-height": MAXH + "px" });
+    $('.pm-buffer.linewrap video, #messagebuffer.linewrap video').css({
+      'max-width': MAXW + 'px',
+      'max-height': MAXH + 'px',
+    });
   }
 }
 
-EMBEDVID ? createWEBM() : "";
+EMBEDVID ? createWEBM() : '';
 
-socket.on("chatMsg", createWEBM);
+socket.on('chatMsg', createWEBM);
 
 embedform = $('<div id="embedform" class="form-group" />').appendTo(configwell);
-$('<div class="col-lg-3 col-md-3 conf-cap">Embeds<span id="embed-help">[?]</span></div>')
-  .appendTo(embedform);
-embedwrap = $('<div id="embedwrap" class="btn-group col-lg-6 col-md-6" />').appendTo(embedform);
-txt = 'This option lets you see Webms directly on the chat, instead of links.\n'
-  + 'Double click on a Webm to open in the new tab.\n'
-  + 'All Webms are muted by default.';
-$("#embed-help").prop("title", txt).on("click", function () {
-  alert(txt);
-});
-embedvid = $('<button id="embedvid-btn" class="btn btn-sm btn-default" title="Toggle Webm">Webm</button>')
+$(
+  '<div class="col-lg-3 col-md-3 conf-cap">Embeds<span id="embed-help">[?]</span></div>'
+).appendTo(embedform);
+embedwrap = $(
+  '<div id="embedwrap" class="btn-group col-lg-6 col-md-6" />'
+).appendTo(embedform);
+txt =
+  'This option lets you see Webms directly on the chat, instead of links.\n' +
+  'Double click on a Webm to open in the new tab.\n' +
+  'All Webms are muted by default.';
+$('#embed-help')
+  .prop('title', txt)
+  .on('click', function () {
+    alert(txt);
+  });
+embedvid = $(
+  '<button id="embedvid-btn" class="btn btn-sm btn-default" title="Toggle Webm">Webm</button>'
+)
   .appendTo(embedwrap)
-  .on("click", function () {
+  .on('click', function () {
     EMBEDVID = !EMBEDVID;
-    setOpt(CHANNEL.name + "_EMBEDVID", EMBEDVID);
+    setOpt(CHANNEL.name + '_EMBEDVID', EMBEDVID);
     toggleDiv(autovid);
     toggleDiv(loopwebm);
-    !EMBEDVID ? embedvid.removeClass('btn-success') : embedvid.addClass('btn-success');
+    !EMBEDVID
+      ? embedvid.removeClass('btn-success')
+      : embedvid.addClass('btn-success');
     if (!EMBEDVID) {
-      $('.pm-buffer.linewrap video, #messagebuffer.linewrap video').each(function () {
-        $('<a target="_blank" class="webm"></a>').attr('href', $(this).prop('src')).insertBefore(this).text($(this).prop('src'));
-      }).remove();
+      $('.pm-buffer.linewrap video, #messagebuffer.linewrap video')
+        .each(function () {
+          $('<a target="_blank" class="webm"></a>')
+            .attr('href', $(this).prop('src'))
+            .insertBefore(this)
+            .text($(this).prop('src'));
+        })
+        .remove();
     } else {
       createWEBM();
     }
   });
-!EMBEDVID ? embedvid.removeClass('btn-success') : embedvid.addClass('btn-success');
-autovid = $('<button id="autoplay-btn" class="btn btn-sm btn-default" title="Toggle Webm Autoplay">Autoplay</button>')
+!EMBEDVID
+  ? embedvid.removeClass('btn-success')
+  : embedvid.addClass('btn-success');
+autovid = $(
+  '<button id="autoplay-btn" class="btn btn-sm btn-default" title="Toggle Webm Autoplay">Autoplay</button>'
+)
   .appendTo(embedwrap)
-  .on("click", function () {
+  .on('click', function () {
     AUTOVID = !AUTOVID;
-    setOpt(CHANNEL.name + "_AUTOVID", AUTOVID);
-    !AUTOVID ? autovid.removeClass('btn-success') : autovid.addClass('btn-success');
+    setOpt(CHANNEL.name + '_AUTOVID', AUTOVID);
+    !AUTOVID
+      ? autovid.removeClass('btn-success')
+      : autovid.addClass('btn-success');
   });
 !AUTOVID ? autovid.removeClass('btn-success') : autovid.addClass('btn-success');
 !EMBEDVID ? autovid.hide() : '';
 
-loopwebm = $('<button id="loopplay-btn" class="btn btn-sm btn-default" title="Toggle Webm Loop">Loop</button>')
+loopwebm = $(
+  '<button id="loopplay-btn" class="btn btn-sm btn-default" title="Toggle Webm Loop">Loop</button>'
+)
   .appendTo(embedwrap)
-  .on("click", function () {
+  .on('click', function () {
     LOOPWEBM = !LOOPWEBM;
-    setOpt(CHANNEL.name + "_LOOPWEBM", LOOPWEBM);
-    !LOOPWEBM ? loopwebm.removeClass('btn-success') : loopwebm.addClass('btn-success');
-    $(".pm-buffer.linewrap video, #messagebuffer.linewrap video").prop('loop', LOOPWEBM);
+    setOpt(CHANNEL.name + '_LOOPWEBM', LOOPWEBM);
+    !LOOPWEBM
+      ? loopwebm.removeClass('btn-success')
+      : loopwebm.addClass('btn-success');
+    $('.pm-buffer.linewrap video, #messagebuffer.linewrap video').prop(
+      'loop',
+      LOOPWEBM
+    );
   });
-!LOOPWEBM ? loopwebm.removeClass('btn-success') : loopwebm.addClass('btn-success');
+!LOOPWEBM
+  ? loopwebm.removeClass('btn-success')
+  : loopwebm.addClass('btn-success');
 !EMBEDVID ? loopwebm.hide() : '';
 
-$('<div id="adAlert1"></div>').insertBefore($("#main"));
-$('<div id="adAlert2"></div>').insertBefore($("#main"));
-$('<div id="adChat"></div>').appendTo($("#chatwrap"));
-$('<div id="adPL1"></div>').appendTo($("#mainpage"));
-$('<div id="adPL2"></div>').appendTo($("#mainpage"));
+$('<div id="adAlert1"></div>').insertBefore($('#main'));
+$('<div id="adAlert2"></div>').insertBefore($('#main'));
+$('<div id="adChat"></div>').appendTo($('#chatwrap'));
+$('<div id="adPL1"></div>').appendTo($('#mainpage'));
+$('<div id="adPL2"></div>').appendTo($('#mainpage'));
 
 //fitChat(1000);
 //$("#messagebuffer.linewrap img, .pm-buffer.linewrap img").css({"max-height": "1000px","max-width": "1000px"});
 
-
-$("#mediaurl").on("paste", function () {
+$('#mediaurl').on('paste', function () {
   setTimeout(function () {
-    $("#mediaurl")[0].value = $("#mediaurl")[0].value.replace("//www.dropbox.com/s/", "//dl.dropbox.com/s/").replace("?dl=0", "");
+    $('#mediaurl')[0].value = $('#mediaurl')[0]
+      .value.replace('//www.dropbox.com/s/', '//dl.dropbox.com/s/')
+      .replace('?dl=0', '');
   }, 1);
   setTimeout(function () {
-    if ($("#addfromurl-title-val").length !== 0) {
-      var mediaUrl = decodeURIComponent($("#mediaurl")[0].value).split("/");
-      mediaUrl = mediaUrl[mediaUrl.length - 1].split("?")[0].split(".");
-      var mediaTitle = "";
+    if ($('#addfromurl-title-val').length !== 0) {
+      var mediaUrl = decodeURIComponent($('#mediaurl')[0].value).split('/');
+      mediaUrl = mediaUrl[mediaUrl.length - 1].split('?')[0].split('.');
+      var mediaTitle = '';
       for (i = 0; i < mediaUrl.length - 1; i++) {
-        mediaTitle += mediaUrl[i] + ".";
+        mediaTitle += mediaUrl[i] + '.';
       }
       mediaTitle = mediaTitle.substring(0, mediaTitle.length - 1);
-      $("#addfromurl-title-val")[0].value = mediaTitle;
+      $('#addfromurl-title-val')[0].value = mediaTitle;
     }
   }, 250);
 });
@@ -2945,11 +3610,21 @@ class PresentsEffect {
   ///////////////////////////////////////////
   static init() {
     PresentsEffect.command = '/presents';
-    PresentsEffect.padoru_img = 'https://balancer.toradora-xmas-stream.com/public_videos/memes/shiz_padoru2.png';
-    PresentsEffect.present_img = "https://balancer.toradora-xmas-stream.com/public_videos/memes/present_200.png";
-    PresentsEffect.presents_url = "https://yue.toradora-xmas-stream.com/present_pic_urls.js";
+    PresentsEffect.padoru_img =
+      'https://balancer.toradora-xmas-stream.com/public_videos/memes/shiz_padoru2.png';
+    PresentsEffect.present_img =
+      'https://balancer.toradora-xmas-stream.com/public_videos/memes/present_200.png';
+    PresentsEffect.presents_url =
+      'https://yue.toradora-xmas-stream.com/present_pic_urls.js';
     PresentsEffect.presents_duration_s = 30;
-    PresentsEffect.present_animations = ['type1', 'type2', 'type3', 'type4', 'type5', 'type6']
+    PresentsEffect.present_animations = [
+      'type1',
+      'type2',
+      'type3',
+      'type4',
+      'type5',
+      'type6',
+    ];
     PresentsEffect.spawn_rate = 500;
     PresentsEffect.spawn_limit = 6;
     PresentsEffect.img_bank = [];
@@ -2962,15 +3637,23 @@ class PresentsEffect {
       curr_img: 0,
       curr_cache_img: 0,
       max_img: 0,
-    }
+    };
     PresentsEffect.container = document.createElement('div');
     document.documentElement.appendChild(PresentsEffect.container);
   }
 
-  static disable() { PresentsEffect.state.enabled = false; }
-  static enable() { PresentsEffect.state.enabled = true; }
-  static stop() { PresentsEffect.state.is_on = false; }
-  static addElement(element) { PresentsEffect.container.appendChild(element); }
+  static disable() {
+    PresentsEffect.state.enabled = false;
+  }
+  static enable() {
+    PresentsEffect.state.enabled = true;
+  }
+  static stop() {
+    PresentsEffect.state.is_on = false;
+  }
+  static addElement(element) {
+    PresentsEffect.container.appendChild(element);
+  }
 
   static updatePresentsUrl() {
     const rand = getRandomInt(0, 1000000);
@@ -2986,7 +3669,9 @@ class PresentsEffect {
       const chunk = images.slice(i, i + chunk_size);
       //console.log(chunk);
 
-      await new Promise(resolve => setTimeout(resolve, getRandomInt(0, 20 * 1000)));
+      await new Promise((resolve) =>
+        setTimeout(resolve, getRandomInt(0, 20 * 1000))
+      );
       const loading_promises = [];
       for (const url of chunk) {
         loading_promises.push(this.cacheImage(url));
@@ -3006,44 +3691,43 @@ class PresentsEffect {
     img.style.top = '-10000px';
     img.src = url;
 
-
     document.documentElement.appendChild(img);
     return new Promise((resolve, reject) => {
       img.onload = () => {
         img.parentElement.removeChild(img);
         resolve();
-      }
+      };
       img.onerror = () => {
         img.parentElement.removeChild(img);
         reject();
-      }
+      };
     });
   }
 
   static handleCommand(message_parts = [], other_args = {}) {
-
     // console.log('In Presents');
     // console.log(message_parts.length)
     // console.log(message_parts[0])
-    if ((message_parts.length > 0) && (message_parts[0] === "update")) {
+    if (message_parts.length > 0 && message_parts[0] === 'update') {
       PresentsEffect.updatePresentsUrl();
-    }
-    else if ((message_parts.length > 0) && (message_parts[0] === "cache")) {
+    } else if (message_parts.length > 0 && message_parts[0] === 'cache') {
       PresentsEffect.cachePresents();
-    }
-    else if ((message_parts.length > 0) && (message_parts[0] === "stop")) {
+    } else if (message_parts.length > 0 && message_parts[0] === 'stop') {
       PresentsEffect.stop();
-    }
-    else if (message_parts.length == 0) {
+    } else if (message_parts.length == 0) {
       // Disable presents after the timeout. If there is already one, reset the timer
       if (PresentsEffect.state.timeout) {
         clearTimeout(PresentsEffect.state.timeout);
       }
-      PresentsEffect.state.timeout =
-        setTimeout(PresentsEffect.stop, PresentsEffect.presents_duration_s * 1000);
+      PresentsEffect.state.timeout = setTimeout(
+        PresentsEffect.stop,
+        PresentsEffect.presents_duration_s * 1000
+      );
 
       // Only start the padoru animation if it is not already started
-      if (PresentsEffect.state.is_on) { return; }
+      if (PresentsEffect.state.is_on) {
+        return;
+      }
 
       PresentsEffect.state.is_on = true;
       PresentsEffect.state.curr_img = 0;
@@ -3062,8 +3746,7 @@ class PresentsEffect {
     }
     // console.log('In label')
     // console.log(PresentsEffect.label)
-    if (PresentsEffect.label !== "None") {
-
+    if (PresentsEffect.label !== 'None') {
       const labelText = document.createElement('P');
       labelText.classList.add(`c-effect__presents-label`);
       labelText.innerText = PresentsEffect.label;
@@ -3091,17 +3774,17 @@ class PresentsEffect {
     const outer = document.createElement('div');
     outer.classList.add('c-effect__presents-face-outer');
 
-    const fling1 = document.createElement('img')
+    const fling1 = document.createElement('img');
     fling1.classList.add('c-effect__presents-face-fling');
     fling1.classList.add('c-effect__presents-face-fling-type1');
     fling1.src = PresentsEffect.present_img;
 
-    const fling2 = document.createElement('img')
+    const fling2 = document.createElement('img');
     fling2.classList.add('c-effect__presents-face-fling');
     fling2.classList.add('c-effect__presents-face-fling-type2');
     fling2.src = PresentsEffect.present_img;
 
-    const fling3 = document.createElement('img')
+    const fling3 = document.createElement('img');
     fling3.classList.add('c-effect__presents-face-fling');
     fling3.classList.add('c-effect__presents-face-fling-type3');
     fling3.src = PresentsEffect.present_img;
@@ -3120,7 +3803,7 @@ class PresentsEffect {
 
       face_effect.removeEventListener('animationend', fn);
       //TODO: PresentsEffect.removeElement(outer)
-    }
+    };
     face_effect.addEventListener('animationend', fn);
   }
 
@@ -3146,15 +3829,20 @@ class PresentsEffect {
     if (PresentsEffect.state.curr_img >= PresentsEffect.img_bank.length) {
       PresentsEffect.state.curr_img = 0;
     }
-    const animation = CustomTextTriggers.randomElement(PresentsEffect.present_animations);
+    const animation = CustomTextTriggers.randomElement(
+      PresentsEffect.present_animations
+    );
 
     let offset = -500;
-    if (is_left) { offset = 10; }
-    else { offset = 55; }
+    if (is_left) {
+      offset = 10;
+    } else {
+      offset = 55;
+    }
 
     let random_location = (Math.random() * 35 + offset).toFixed(4);
 
-    const inner = document.createElement('img')
+    const inner = document.createElement('img');
     inner.classList.add(`c-effect__presents-present-fall`);
     inner.classList.add(`c-effect__presents-present-fall-${animation}`);
     inner.style.left = `${random_location}%`;
@@ -3170,32 +3858,51 @@ class PresentsEffect {
 }
 
 // PresentsEffect.handleCommand(['update'])
-setTimeout(() => { PresentsEffect.handleCommand(['update']) }, 1000)
-setTimeout(() => { PresentsEffect.handleCommand(['cache']) }, 10000)
-
+setTimeout(() => {
+  PresentsEffect.handleCommand(['update']);
+}, 1000);
+setTimeout(() => {
+  PresentsEffect.handleCommand(['cache']);
+}, 10000);
 
 class SpinzakuEffect {
   static command = '/spinzaku';
 
   static init() {
-
     SpinzakuEffect.state = {
       // is_on : false,
       is_enabled: true,
-      type: 'normal'
-    }
+      type: 'normal',
+    };
     SpinzakuEffect.container = document.createElement('div');
     // N=Normal, R=Right to left (otherwise left to right), S=slow, F=fast, V=very
     //SpinzakuEffect.types = ['VF', 'F', 'N', 'S', 'VS', 'RVF', 'RF', 'RN', 'RS', 'RVS']
-    SpinzakuEffect.types = ['vf', 'f', 'n', 's', 'vs', 'rvf', 'rf', 'rn', 'rs', 'rvs']
-    SpinzakuEffect.image = `${SCRIPT_FOLDER_URL}/Images/SpinzakuSlow.webp`
+    SpinzakuEffect.types = [
+      'vf',
+      'f',
+      'n',
+      's',
+      'vs',
+      'rvf',
+      'rf',
+      'rn',
+      'rs',
+      'rvs',
+    ];
+    SpinzakuEffect.image = `${SCRIPT_FOLDER_URL}/Images/SpinzakuSlow.webp`;
     document.documentElement.appendChild(SpinzakuEffect.container);
   }
 
-  static enable() { SpinzakuEffect.state.is_enabled = true }
-  static disable() { SpinzakuEffect.state.is_enabled = false }
-  static stop() { }
-  static addElement(element) { SpinzakuEffect.container.appendChild(element); }
+  static enable() {
+    SpinzakuEffect.state.is_enabled = true;
+  }
+  static disable() {
+    SpinzakuEffect.state.is_enabled = false;
+  }
+  static stop() {}
+  static addElement(element) {
+    SpinzakuEffect.container.appendChild(element);
+  }
 
   static handleCommand(message_parts = [], other_args = {}) {
     // if ((message_parts.length > 0) && (message_parts[0] === "cache")) {
@@ -3206,22 +3913,21 @@ class SpinzakuEffect {
     if (message_parts.length == 1) {
       // console.log('spin type:')
       //let given_type = message_parts[0].replace('type=', '')
-      let given_type = message_parts[0]
+      let given_type = message_parts[0];
       // console.log(given_type)
       if (!SpinzakuEffect.types.includes(given_type)) {
-        return
+        return;
       } else {
         SpinzakuEffect.state.type = given_type;
         SpinzakuEffect._run_animation();
       }
-    }
-    else if (message_parts.length == 0 && SpinzakuEffect.state.is_enabled) {
+    } else if (message_parts.length == 0 && SpinzakuEffect.state.is_enabled) {
       SpinzakuEffect.state.type = 'n';
       SpinzakuEffect._run_animation();
     }
   }
   static _run_animation() {
-    const inner = document.createElement('img')
+    const inner = document.createElement('img');
     inner.classList.add(`c-effect__spinzaku`);
     inner.classList.add(`c-effect__spinzaku-${SpinzakuEffect.state.type}`);
     inner.src = SpinzakuEffect.image;
@@ -3232,121 +3938,122 @@ class SpinzakuEffect {
       inner.removeEventListener('animationend', fn);
     };
     inner.addEventListener('animationend', fn);
-
   }
 }
 
-
 class GeassEffect {
-    static command = '/geass';
+  static command = '/geass';
 
-    static init() {
+  static init() {
+    GeassEffect.state = {
+      // is_on : false,
+      is_enabled: true,
+      type: 'normal',
+    };
+    GeassEffect.container = document.createElement('div');
+    //GeassEffect.image = "https://cdn.discordapp.com/attachments/1041451184755572841/1049092178502234253/geass_test2.gif"
+    //GeassEffect.image = "https://cdn.discordapp.com/attachments/1041451184755572841/1049115280367951985/geass_test3.gif"
+    GeassEffect.image = `${SCRIPT_FOLDER_URL}/Images/geass_test4.gif`;
+    GeassEffect.shizuru_image = `${SCRIPT_FOLDER_URL}/Images/shiz_padoru2.png`;
+    document.documentElement.appendChild(GeassEffect.container);
+    GeassEffect.element_video = document.getElementById('videowrap');
+    //GeassEffect.element_video.style.boxShadow = '0 0 0 max(100vh, 100vw) rgba(0, 0, 0, .6)';
 
-        GeassEffect.state = {
-            // is_on : false,
-            is_enabled : true,
-            type: 'normal'
-        }
-        GeassEffect.container = document.createElement('div');
-        //GeassEffect.image = "https://cdn.discordapp.com/attachments/1041451184755572841/1049092178502234253/geass_test2.gif"
-        //GeassEffect.image = "https://cdn.discordapp.com/attachments/1041451184755572841/1049115280367951985/geass_test3.gif"
-        GeassEffect.image = `${SCRIPT_FOLDER_URL}/Images/geass_test4.gif`;
-        GeassEffect.shizuru_image = `${SCRIPT_FOLDER_URL}/Images/shiz_padoru2.png`;
-        document.documentElement.appendChild(GeassEffect.container);
-        GeassEffect.element_video = document.getElementById("videowrap");
-        //GeassEffect.element_video.style.boxShadow = '0 0 0 max(100vh, 100vw) rgba(0, 0, 0, .6)';
+    //box-shadow: 0 0 0 max(100vh, 100vw) rgba(0, 0, 0, .3);
+  }
 
-        //box-shadow: 0 0 0 max(100vh, 100vw) rgba(0, 0, 0, .3);
+  static enable() {
+    GeassEffect.state.is_enabled = true;
+  }
+  static disable() {
+    GeassEffect.state.is_enabled = false;
+  }
+  static stop() {}
+  static addElement(element) {
+    GeassEffect.container.appendChild(element);
+  }
 
+  static handleCommand(message_parts = [], other_args = {}) {
+    if (message_parts.length == 0 && GeassEffect.state.is_enabled) {
+      GeassEffect._run_first_animation();
     }
+  }
+  static _run_first_animation() {
+    // Effect
+    GeassEffect.element_video.style.boxShadow =
+      '0 0 0 max(100vh, 100vw) rgba(0, 0, 0, .8)';
+    const wrapper = document.createElement('div');
+    wrapper.classList.add('c-effect__geass-wrapper');
 
-    static enable() { GeassEffect.state.is_enabled = true}
-    static disable() { GeassEffect.state.is_enabled = false}
-    static stop() {}
-    static addElement(element) { GeassEffect.container.appendChild(element); }
+    const staticB = document.createElement('div');
+    staticB.classList.add(`c-effect__geass-static-B`);
+    const staticT = document.createElement('div');
+    staticT.classList.add(`c-effect__geass-static-T`);
+    const staticL = document.createElement('div');
+    staticL.classList.add(`c-effect__geass-static-L`);
+    const staticR = document.createElement('div');
+    staticR.classList.add(`c-effect__geass-static-R`);
 
-    static handleCommand(message_parts = [], other_args = {}) {
-        if (message_parts.length == 0 && GeassEffect.state.is_enabled) {
-            GeassEffect._run_first_animation();
-        }
+    const geass_shizuru = document.createElement('img');
+    geass_shizuru.classList.add(`c-effect__geass_shizuru`);
+    geass_shizuru.src = GeassEffect.shizuru_image;
+
+    wrapper.appendChild(geass_shizuru);
+    GeassEffect.addElement(wrapper);
+    document.documentElement.appendChild(staticB);
+    document.documentElement.appendChild(staticT);
+    document.documentElement.appendChild(staticL);
+    document.documentElement.appendChild(staticR);
+
+    // Second stage and rm
+    const geass_delay = 2001;
+    const geass_duration = 2000;
+    const total = geass_delay + geass_duration;
+    const rm_fn = () => {
+      GeassEffect.element_video.style.boxShadow = '';
+
+      staticB.parentElement.removeChild(staticB);
+      staticT.parentElement.removeChild(staticT);
+      staticL.parentElement.removeChild(staticL);
+      staticR.parentElement.removeChild(staticR);
+    };
+    setTimeout(
+      () => GeassEffect._run_second_animation(wrapper, geass_shizuru),
+      geass_delay
+    );
+    setTimeout(rm_fn, total);
+  }
+
+  static _run_second_animation(wrapper, geass_shizuru) {
+    const inner = document.createElement('img');
+    inner.classList.add(`c-effect__geass`);
+    inner.src = GeassEffect.image;
+    wrapper.appendChild(inner);
+    //GeassEffect.addElement(inner);
+
+    const fn = () => {
+      inner.parentElement.removeChild(inner);
+      geass_shizuru.parentElement.removeChild(geass_shizuru);
+      inner.removeEventListener('animationend', fn);
+    };
+    inner.addEventListener('animationend', fn);
+  }
+
+  static _run_text() {
+    if (GeassEffect.label !== 'None') {
+      const labelText = document.createElement('P');
+      labelText.classList.add(`c-effect__geass-text`);
+      labelText.innerText = GeassEffect.label;
+      GeassEffect.addElement(labelText);
+
+      const fn = () => {
+        labelText.parentElement.removeChild(labelText);
+        labelText.removeEventListener('animationend', fn);
+      };
+      labelText.addEventListener('animationend', fn);
     }
-    static _run_first_animation () {
-        // Effect
-        GeassEffect.element_video.style.boxShadow = '0 0 0 max(100vh, 100vw) rgba(0, 0, 0, .8)';
-        const wrapper = document.createElement('div');
-        wrapper.classList.add('c-effect__geass-wrapper')
-
-        const staticB = document.createElement('div')
-        staticB.classList.add(`c-effect__geass-static-B`)
-        const staticT = document.createElement('div')
-        staticT.classList.add(`c-effect__geass-static-T`)
-        const staticL = document.createElement('div')
-        staticL.classList.add(`c-effect__geass-static-L`)
-        const staticR = document.createElement('div')
-        staticR.classList.add(`c-effect__geass-static-R`)
-
-        const geass_shizuru = document.createElement('img');
-        geass_shizuru.classList.add(`c-effect__geass_shizuru`);
-        geass_shizuru.src = GeassEffect.shizuru_image;
-
-        wrapper.appendChild(geass_shizuru);
-        GeassEffect.addElement(wrapper);
-        document.documentElement.appendChild(staticB);
-        document.documentElement.appendChild(staticT);
-        document.documentElement.appendChild(staticL);
-        document.documentElement.appendChild(staticR);
-
-        // Second stage and rm
-        const geass_delay = 2001;
-        const geass_duration = 2000;
-        const total = geass_delay+geass_duration;
-        const rm_fn = () => {
-          GeassEffect.element_video.style.boxShadow = '';
-
-          staticB.parentElement.removeChild(staticB);
-          staticT.parentElement.removeChild(staticT);
-          staticL.parentElement.removeChild(staticL);
-          staticR.parentElement.removeChild(staticR);
-
-        }
-        setTimeout(() => GeassEffect._run_second_animation(wrapper, geass_shizuru), geass_delay);
-        setTimeout(rm_fn, total)
-    }
-
-    static _run_second_animation(wrapper, geass_shizuru) {
-        const inner = document.createElement('img')
-        inner.classList.add(`c-effect__geass`);
-        inner.src = GeassEffect.image;
-        wrapper.appendChild(inner);
-        //GeassEffect.addElement(inner);
-
-        const fn = () => {
-            inner.parentElement.removeChild(inner);
-            geass_shizuru.parentElement.removeChild(geass_shizuru);
-            inner.removeEventListener('animationend', fn);
-
-        };
-        inner.addEventListener('animationend', fn);
-
-    }
-
-    static _run_text(){
-        if (GeassEffect.label !== "None") {
-            const labelText = document.createElement('P');
-            labelText.classList.add(`c-effect__geass-text`);
-            labelText.innerText = GeassEffect.label;
-            GeassEffect.addElement(labelText);
-
-            const fn = () => {
-                labelText.parentElement.removeChild(labelText);
-                labelText.removeEventListener('animationend', fn);
-            };
-            labelText.addEventListener('animationend', fn);
-        }
-    }
+  }
 }
-
-
 
 /**
  * Usage: /padoru <level>
@@ -3355,7 +4062,6 @@ class PadoruEffect {
   ///////////////////////////////////////////
   // Static variables
   ///////////////////////////////////////////
-
 
   ///////////////////////////////////////////
   // "Public" Static methods
@@ -3384,7 +4090,9 @@ class PadoruEffect {
       'yue.png',
     ];
     // Add the folder url to each of the images
-    PadoruEffect.images = PadoruEffect.images.map(img => `${SCRIPT_FOLDER_URL}/Images/padoru/${img}`);
+    PadoruEffect.images = PadoruEffect.images.map(
+      (img) => `${SCRIPT_FOLDER_URL}/Images/padoru/${img}`
+    );
 
     PadoruEffect.state = {
       is_on: false,
@@ -3413,7 +4121,8 @@ class PadoruEffect {
     PadoruEffect.container.appendChild(element);
   }
 
-  static handleCommand(message_parts = [], _other_args = {}) { // for compatibility
+  static handleCommand(message_parts = [], _other_args = {}) {
+    // for compatibility
     if (message_parts[0] === 'off') {
       PadoruEffect.stop();
       return;
@@ -3448,7 +4157,9 @@ class PadoruEffect {
     }
 
     const padoru_image = CustomTextTriggers.randomElement(PadoruEffect.images);
-    const animation_type = CustomTextTriggers.randomElement(PadoruEffect.animations);
+    const animation_type = CustomTextTriggers.randomElement(
+      PadoruEffect.animations
+    );
     const random_percent = (Math.random() * 100).toFixed(4);
 
     const outer = document.createElement('div');
@@ -3499,7 +4210,6 @@ class OrangeEffect {
   // Static variables
   ///////////////////////////////////////////
 
-
   ///////////////////////////////////////////
   // "Public" Static methods
   ///////////////////////////////////////////
@@ -3541,7 +4251,8 @@ class OrangeEffect {
     OrangeEffect.container.appendChild(element);
   }
 
-  static handleCommand(message_parts = [], _other_args = {}) { // for compatibility
+  static handleCommand(message_parts = [], _other_args = {}) {
+    // for compatibility
     if (message_parts[0] === 'off') {
       OrangeEffect.stop();
       return;
@@ -3575,7 +4286,9 @@ class OrangeEffect {
       return;
     }
 
-    const animation_type = CustomTextTriggers.randomElement(OrangeEffect.animations);
+    const animation_type = CustomTextTriggers.randomElement(
+      OrangeEffect.animations
+    );
     const random_percent = (Math.random() * 100).toFixed(4);
 
     const outer = document.createElement('div');
@@ -3619,7 +4332,6 @@ class OrangeEffect {
 }
 
 class ErabeEffect {
-
   ///////////////////////////////////////////
   // Static variables
   ///////////////////////////////////////////
@@ -3628,7 +4340,6 @@ class ErabeEffect {
   // "Public" Static methods
   ///////////////////////////////////////////
   static init() {
-
     ErabeEffect.command = '/erabe';
     ErabeEffect.max_time_limit_s = 20;
     ErabeEffect.max_spawn_count = 15;
@@ -3637,15 +4348,14 @@ class ErabeEffect {
       is_on: false,
       enabled: true,
       timeout: null,
-    }
+    };
     ErabeEffect.container = document.createElement('div');
     document.documentElement.appendChild(ErabeEffect.container);
-  };
+  }
   static addElement(element) {
     ErabeEffect.container.appendChild(element);
   }
   static handleCommand(message_parts = [], other_args = {}) {
-
     let did_send_the_message = other_args.did_send_the_message;
 
     let [spawn_count, time_limit_s, total_erabe_poll_options] =
@@ -3664,11 +4374,11 @@ class ErabeEffect {
         }
 
         socket.emit('newPoll', {
-          title: "ERABE",
+          title: 'ERABE',
           opts: options,
           obscured: false,
         });
-      } catch (e) { }
+      } catch (e) {}
     }
 
     for (let i = 0; i < spawn_count; i++) {
@@ -3679,8 +4389,10 @@ class ErabeEffect {
     if (ErabeEffect.state.timeout) {
       clearTimeout(ErabeEffect.state.timeout);
     }
-    ErabeEffect.state.timeout =
-      setTimeout(ErabeEffect.stop, time_limit_s * 1000);
+    ErabeEffect.state.timeout = setTimeout(
+      ErabeEffect.stop,
+      time_limit_s * 1000
+    );
   }
   static stop() {
     ErabeEffect.state.is_on = false;
@@ -3742,7 +4454,8 @@ class ErabeEffect {
       const [x, y] = ErabeEffect.getRandomErabePosition(
         element.offsetWidth,
         element.offsetHeight,
-        50);
+        50
+      );
 
       element.style.left = `${x}px`;
       element.style.top = `${y}px`;
@@ -3770,9 +4483,7 @@ class ErabeEffect {
     const random_y = Math.floor(Math.random() * height);
     return [random_x, random_y];
   }
-
 }
-
 
 function getRandomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1) + min);
@@ -3780,7 +4491,6 @@ function getRandomInt(min, max) {
 function getRandomFloat(min, max) {
   return Math.random() * (max - min) + min;
 }
-
 
 /**
  * Usage: /wonderland
@@ -3848,7 +4558,8 @@ class ChristmasWonderlandEffect {
     ChristmasWonderlandEffect.stop();
   }
 
-  static handleCommand(message_parts = [], other_args = {}) { // other args is for compatability
+  static handleCommand(message_parts = [], other_args = {}) {
+    // other args is for compatability
     if (message_parts[0] === 'off') {
       ChristmasWonderlandEffect.stop();
       return;
@@ -3966,43 +4677,42 @@ ChristmasWonderlandEffect.command = '/wonderland';
 ChristmasWonderlandEffect.tree_type_1 = {
   svg: `<svg class="c-christmas-tree__tree" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 110 154" xml:space="preserve"> <path d="M108.05,132.55c0,0-12.7-10.8-24.8-29c7.3-1.4,11.8-3.3,11.8-5.4c0,0-12.3-10.4-22.3-27.6c7.5-1,12.4-2.7,12.4-4.6 c0,0-12.4-10.5-20.2-27.3c6.2-0.7,10.4-1.9,10.4-3.4c0,0-14.8-12.5-17.3-30.9c-0.4-2.7-5.8-2.9-6.2,0c-2.4,20.2-17.3,30.9-17.3,30.9 c0,1.5,4.4,2.8,10.9,3.4c-7.7,17.9-20.7,27.3-20.7,27.3c0,2,5.3,3.7,13.3,4.8c-10.1,18.1-23.2,27.5-23.2,27.5 c0,2.2,5.1,4.3,13.2,5.7c-12.4,19-26.1,28.8-26.1,28.8c0,5,19.1,9.2,44.2,10v5.2c0,2.1,1.7,3.8,3.8,3.8h10.1c2.1,0,3.8-1.7,3.8-3.8 v-5.2C88.85,141.65,108.05,137.55,108.05,132.55z"/> </svg>`,
   lights: [
-    { left: '56.122%', top: '16.66%', width: '3.63%', },
-    { left: '82.142%', top: '81.89%', width: '7.27%', },
-    { left: '71.683%', top: '77.08%', width: '5.45%', },
-    { left: '24.489%', top: '56.41%', width: '7.27%', },
-    { left: '34.948%', top: '71.79%', width: '7.27%', },
-    { left: '43.112%', top: '22.11%', width: '5.45%', },
-    { left: '27.806%', top: '82.53%', width: '5.45%', },
-    { left: '46.938%', top: '56.57%', width: '3.63%', },
-    { left: '70.408%', top: '58.49%', width: '3.63%', },
-    { left: '62.755%', top: '42.14%', width: '3.63%', },
-    { left: '59.693%', top: '70.51%', width: '7.27%', },
-    { left: '55.867%', top: '28.52%', width: '7.27%', },
-    { left: '60.204%', top: '50.00%', width: '5.45%', },
-    { left: '37.244%', top: '42.62%', width: '5.45%', },
-  ]
-}
+    { left: '56.122%', top: '16.66%', width: '3.63%' },
+    { left: '82.142%', top: '81.89%', width: '7.27%' },
+    { left: '71.683%', top: '77.08%', width: '5.45%' },
+    { left: '24.489%', top: '56.41%', width: '7.27%' },
+    { left: '34.948%', top: '71.79%', width: '7.27%' },
+    { left: '43.112%', top: '22.11%', width: '5.45%' },
+    { left: '27.806%', top: '82.53%', width: '5.45%' },
+    { left: '46.938%', top: '56.57%', width: '3.63%' },
+    { left: '70.408%', top: '58.49%', width: '3.63%' },
+    { left: '62.755%', top: '42.14%', width: '3.63%' },
+    { left: '59.693%', top: '70.51%', width: '7.27%' },
+    { left: '55.867%', top: '28.52%', width: '7.27%' },
+    { left: '60.204%', top: '50.00%', width: '5.45%' },
+    { left: '37.244%', top: '42.62%', width: '5.45%' },
+  ],
+};
 ChristmasWonderlandEffect.tree_type_2 = {
   svg: `<svg class="c-christmas-tree__tree" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 98 156" xml:space="preserve"> <path d="M95.7,133.8l-17.2-30.6c4-1.1,6.3-2.4,6.3-3.9L68.6,70.5c5-1,8-2.3,8-3.7l-16-28.7c5.4-0.7,8.9-1.9,8.9-3.2L52.1,4.1 c-1.4-2.4-4.8-2.4-6.2,0L28.6,34.9c0,1.3,3.5,2.5,8.9,3.2L21.4,66.8c0,1.4,3.1,2.8,8,3.7L13.2,99.3c0,1.4,2.3,2.8,6.3,3.9L2.3,133.8 c0,4.2,15.2,7.7,35.7,8.6v7.6c0,2,1.6,3.7,3.7,3.7h14.7c2,0,3.7-1.6,3.7-3.7v-7.6C80.5,141.5,95.7,138,95.7,133.8z"/> </svg>`,
   lights: [
-    { left: '56.30%', top: '16.88%', width: '3.63%', },
-    { left: '50.90%', top: '57.14%', width: '7.27%', },
-    { left: '68.60%', top: '62.01%', width: '5.45%', },
-    { left: '28.10%', top: '57.14%', width: '7.27%', },
-    { left: '42.70%', top: '19.48%', width: '7.27%', },
-    { left: '39.50%', top: '71.10%', width: '5.45%', },
-    { left: '24.00%', top: '84.74%', width: '5.45%', },
-    { left: '56.30%', top: '48.05%', width: '3.63%', },
-    { left: '80.00%', top: '83.76%', width: '3.63%', },
-    { left: '43.60%', top: '31.16%', width: '3.63%', },
-    { left: '62.70%', top: '39.25%', width: '7.27%', },
-    { left: '42.70%', top: '83.11%', width: '7.27%', },
-    { left: '63.10%', top: '76.94%', width: '5.45%', },
-    { left: '39.50%', top: '43.18%', width: '5.45%', },
+    { left: '56.30%', top: '16.88%', width: '3.63%' },
+    { left: '50.90%', top: '57.14%', width: '7.27%' },
+    { left: '68.60%', top: '62.01%', width: '5.45%' },
+    { left: '28.10%', top: '57.14%', width: '7.27%' },
+    { left: '42.70%', top: '19.48%', width: '7.27%' },
+    { left: '39.50%', top: '71.10%', width: '5.45%' },
+    { left: '24.00%', top: '84.74%', width: '5.45%' },
+    { left: '56.30%', top: '48.05%', width: '3.63%' },
+    { left: '80.00%', top: '83.76%', width: '3.63%' },
+    { left: '43.60%', top: '31.16%', width: '3.63%' },
+    { left: '62.70%', top: '39.25%', width: '7.27%' },
+    { left: '42.70%', top: '83.11%', width: '7.27%' },
+    { left: '63.10%', top: '76.94%', width: '5.45%' },
+    { left: '39.50%', top: '43.18%', width: '5.45%' },
   ],
 };
 ChristmasWonderlandEffect.kfc_bucket_image = `${SCRIPT_FOLDER_URL}/Images/kfc.png`;
-
 
 function buildGlProgram(gl, vertex_shader_src, fragment_shader_src) {
   const v_shader = addGlShader(gl, vertex_shader_src, gl.VERTEX_SHADER);
@@ -4078,14 +4788,15 @@ class SnowEffect {
   static async initSnowWasm() {
     try {
       // Import and initialize the WASM module
-      const wasm = await import(SCRIPT_FOLDER_URL + '/snow_wasm/pkg/snow_physics.js');
+      const wasm = await import(
+        SCRIPT_FOLDER_URL + '/snow_wasm/pkg/snow_physics.js'
+      );
       await wasm.default(); // Initialize the WASM module
 
       // Store the SnowSystem constructor in state for later use
       SnowEffect.state._SnowSystem = wasm.SnowSystem;
-
     } catch (err) {
-      console.error("Failed to initialize Snow WASM:", err);
+      console.error('Failed to initialize Snow WASM:', err);
     }
   }
 
@@ -4094,14 +4805,20 @@ class SnowEffect {
     // since we'll be scaling it via the instance attributes
     return [
       // First triangle
-      cx - radius, cy - radius,  // Top left
-      cx + radius, cy - radius,  // Top right
-      cx - radius, cy + radius,  // Bottom left
+      cx - radius,
+      cy - radius, // Top left
+      cx + radius,
+      cy - radius, // Top right
+      cx - radius,
+      cy + radius, // Bottom left
 
       // Second triangle
-      cx + radius, cy - radius,  // Top right
-      cx + radius, cy + radius,  // Bottom right
-      cx - radius, cy + radius,  // Bottom left
+      cx + radius,
+      cy - radius, // Top right
+      cx + radius,
+      cy + radius, // Bottom right
+      cx - radius,
+      cy + radius, // Bottom left
     ];
   }
 
@@ -4134,7 +4851,11 @@ class SnowEffect {
     `;
 
     // setup GLSL program
-    state._program = buildGlProgram(gl, vertexShader, SnowEffect.fragment_shader_src);
+    state._program = buildGlProgram(
+      gl,
+      vertexShader,
+      SnowEffect.fragment_shader_src
+    );
     gl.useProgram(state._program);
 
     // Get attribute and uniform locations
@@ -4174,7 +4895,9 @@ class SnowEffect {
     // Draw snowflakes using instancing
     SnowEffect.drawSnowflakes();
 
-    state._requested_animation_frame = requestAnimationFrame((t) => SnowEffect.handleFrame(t));
+    state._requested_animation_frame = requestAnimationFrame((t) =>
+      SnowEffect.handleFrame(t)
+    );
   }
 
   static drawSnowflakes() {
@@ -4239,7 +4962,9 @@ class SnowEffect {
     // Enable instanced arrays extension
     const ext = state._gl.getExtension('ANGLE_instanced_arrays');
     if (!ext) {
-      console.warn('WebGL instancing not supported - falling back to normal rendering');
+      console.warn(
+        'WebGL instancing not supported - falling back to normal rendering'
+      );
     } else {
       state._gl.vertexAttribDivisor = ext.vertexAttribDivisorANGLE.bind(ext);
       state._gl.drawArraysInstanced = ext.drawArraysInstancedANGLE.bind(ext);
@@ -4283,7 +5008,8 @@ class SnowEffect {
     SnowEffect.stop();
   }
 
-  static handleCommand(message_parts = [], other_args = {}) { // other args is for compatability
+  static handleCommand(message_parts = [], other_args = {}) {
+    // other args is for compatability
     if (message_parts[0] === 'off') {
       SnowEffect.stop();
       return;
@@ -4314,11 +5040,14 @@ class SnowEffect {
     );
 
     if (!state._requested_animation_frame) {
-      state._requested_animation_frame = requestAnimationFrame(() => SnowEffect.handleFrame());
+      state._requested_animation_frame = requestAnimationFrame(() =>
+        SnowEffect.handleFrame()
+      );
     }
   }
 
-  static handleCommand(message_parts = [], other_args = {}) { // other args is for compatability
+  static handleCommand(message_parts = [], other_args = {}) {
+    // other args is for compatability
     if (message_parts[0] === 'off') {
       SnowEffect.stop();
       return;
@@ -4334,19 +5063,19 @@ class SnowEffect {
 
   static isSnowflakeOffscreen(snowflake) {
     const state = SnowEffect.state;
-    const top_y = snowflake.y + (snowflake.size / 2);
+    const top_y = snowflake.y + snowflake.size / 2;
     if (top_y > state._height) {
       return false;
     }
 
-    const top_x = snowflake.x - (snowflake.size / 2);
+    const top_x = snowflake.x - snowflake.size / 2;
     if (top_x > state._width) {
       return false;
     }
   }
 }
 SnowEffect.command = '/snow';
-SnowEffect.pixels_per_flake_min = 500
+SnowEffect.pixels_per_flake_min = 500;
 SnowEffect.pixels_per_flake_max = 5000;
 SnowEffect.max_size = 10;
 SnowEffect.min_size = 3;
@@ -4415,7 +5144,6 @@ SnowEffect.fragment_shader_src = `
   }
 `;
 SnowEffect.TRIANGLES_PER_PX_WIDTH = 10 / 10;
-
 
 /**
  * Usage: /banri <minutes to be on = 10> <infection rate (out of 100) = 50>
@@ -4486,7 +5214,8 @@ class GhostBanriEffect {
     GhostBanriEffect.stop();
   }
 
-  static handleCommand(message_parts = [], other_args = {}) { // other args is for compatability
+  static handleCommand(message_parts = [], other_args = {}) {
+    // other args is for compatability
     if (message_parts[0] === 'off') {
       GhostBanriEffect.stop();
       return;
@@ -4525,13 +5254,12 @@ class GhostBanriEffect {
       return;
     }
 
-    GhostBanriEffect.showBanri()
-      .then(() => {
-        clearTimeout(GhostBanriEffect.banri_timeout);
-        GhostBanriEffect.banri_timeout = setTimeout(() => {
-          GhostBanriEffect.maybeShowBanri();
-        }, GhostBanriEffect.TIME_BETWEEN_ACTIVATIONS_S * 1000);
-      });
+    GhostBanriEffect.showBanri().then(() => {
+      clearTimeout(GhostBanriEffect.banri_timeout);
+      GhostBanriEffect.banri_timeout = setTimeout(() => {
+        GhostBanriEffect.maybeShowBanri();
+      }, GhostBanriEffect.TIME_BETWEEN_ACTIVATIONS_S * 1000);
+    });
   }
 
   static showBanri() {
@@ -4565,9 +5293,12 @@ class GhostBanriEffect {
       GhostBanriEffect.deactivate_timeout = null;
     }
 
-    GhostBanriEffect.deactivate_timeout = setTimeout(() => {
-      GhostBanriEffect.disable();
-    }, state.length_minutes * 60 * 1000);
+    GhostBanriEffect.deactivate_timeout = setTimeout(
+      () => {
+        GhostBanriEffect.disable();
+      },
+      state.length_minutes * 60 * 1000
+    );
   }
 }
 GhostBanriEffect.command = '/banri';
@@ -4591,26 +5322,26 @@ class IdolEffect {
       containers: {
         spotlight: null,
         sparkle: null,
-        discoball: null
-      }
+        discoball: null,
+      },
     };
 
     // Main spotlight colors
     IdolEffect.colors = [
-      'rgba(255, 20, 147, 0.7)',   // Hot pink
-      'rgba(0, 191, 255, 0.7)',    // Deep sky blue
-      'rgba(255, 215, 0, 0.7)',    // Gold
-      'rgba(138, 43, 226, 0.7)',   // Purple
-      'rgba(50, 205, 50, 0.7)'     // Lime green
+      'rgba(255, 20, 147, 0.7)', // Hot pink
+      'rgba(0, 191, 255, 0.7)', // Deep sky blue
+      'rgba(255, 215, 0, 0.7)', // Gold
+      'rgba(138, 43, 226, 0.7)', // Purple
+      'rgba(50, 205, 50, 0.7)', // Lime green
     ];
 
     // Add fade colors that are slightly more transparent
     IdolEffect.fadeColors = [
-      'rgba(255, 20, 147, 0.2)',   // Hot pink fade
-      'rgba(0, 191, 255, 0.2)',    // Deep sky blue fade
-      'rgba(255, 215, 0, 0.2)',    // Gold fade
-      'rgba(138, 43, 226, 0.2)',   // Purple fade
-      'rgba(50, 205, 50, 0.2)'     // Lime green fade
+      'rgba(255, 20, 147, 0.2)', // Hot pink fade
+      'rgba(0, 191, 255, 0.2)', // Deep sky blue fade
+      'rgba(255, 215, 0, 0.2)', // Gold fade
+      'rgba(138, 43, 226, 0.2)', // Purple fade
+      'rgba(50, 205, 50, 0.2)', // Lime green fade
     ];
   }
 
@@ -4648,8 +5379,14 @@ class IdolEffect {
     for (let i = 0; i < 5; i++) {
       const spotlight = document.createElement('div');
       spotlight.classList.add('c-idol-spotlight');
-      spotlight.style.setProperty('--spotlight-color', IdolEffect.colors[i % IdolEffect.colors.length]);
-      spotlight.style.setProperty('--spotlight-color-fade', IdolEffect.fadeColors[i % IdolEffect.fadeColors.length]);
+      spotlight.style.setProperty(
+        '--spotlight-color',
+        IdolEffect.colors[i % IdolEffect.colors.length]
+      );
+      spotlight.style.setProperty(
+        '--spotlight-color-fade',
+        IdolEffect.fadeColors[i % IdolEffect.fadeColors.length]
+      );
       spotlight.style.setProperty('--spotlight-delay', `${i * -1.5}s`);
       spotlight.style.left = `${Math.random() * 100}%`;
       spotlightContainer.appendChild(spotlight);
@@ -4670,7 +5407,7 @@ class IdolEffect {
     document.documentElement.classList.remove('has-idol-effect');
 
     // Remove all containers
-    Object.values(state.containers).forEach(container => {
+    Object.values(state.containers).forEach((container) => {
       if (container && container.parentElement) {
         container.parentElement.removeChild(container);
       }
@@ -4678,7 +5415,7 @@ class IdolEffect {
     state.containers = {
       spotlight: null,
       sparkle: null,
-      discoball: null
+      discoball: null,
     };
 
     if (state.animation_frame) {
@@ -4706,13 +5443,13 @@ class IdolEffect {
         state.containers.sparkle.appendChild(sparkle);
         state.sparkles.push({
           element: sparkle,
-          life: 0
+          life: 0,
         });
       }
     }
 
     // Update existing sparkles
-    state.sparkles = state.sparkles.filter(sparkle => {
+    state.sparkles = state.sparkles.filter((sparkle) => {
       sparkle.life += 1;
       if (sparkle.life > 100) {
         sparkle.element.remove();
@@ -4721,7 +5458,9 @@ class IdolEffect {
       return true;
     });
 
-    state.animation_frame = requestAnimationFrame(() => IdolEffect.animateSparkles());
+    state.animation_frame = requestAnimationFrame(() =>
+      IdolEffect.animateSparkles()
+    );
   }
 
   static enable() {
@@ -4744,8 +5483,60 @@ class IdolEffect {
 }
 IdolEffect.command = '/idol';
 
+/**
+ * Usage: /xpmode
+ */
 
+class XpMode {
+  static command = '/xpmode';
 
+  static init() {
+    $('head').append(
+      '<script type="text/javascript" src="' +
+        `${SCRIPT_FOLDER_URL}/flipphone/flipphone.js` +
+        '">'
+    );
+    $('head').append(
+      '<script type="text/javascript" src="' +
+        `${SCRIPT_FOLDER_URL}/flipphone/xpopen.js` +
+        '">'
+    );
+    $('head').append(
+      '<link rel="stylesheet" type="text/css" href="' +
+        `${SCRIPT_FOLDER_URL}/flipphone/melli_winXP.css` +
+        '">'
+    );
+  }
+
+  static handleCommand(message_parts = [], other_args = {}) {
+    console.log('command');
+    if (message_parts[0] === 'off') {
+      XpMode.stop();
+      return;
+    }
+
+    XpMode.start();
+  }
+  static async start() {
+    await FlipPhone.start({
+      screenImage: `${SCRIPT_FOLDER_URL}/flipphone/832.jfif`,
+      centerImage: `${SCRIPT_FOLDER_URL}/flipphone/6i6ln9.png`,
+      ringDelay: 3000,
+    });
+    document.body.classList.add('xp_theme');
+    new Audio(`${SCRIPT_FOLDER_URL}/flipphone/startup.mp3`).play();
+    $('#main>div, #motdwrap, #leftpane, #rightpane').xpOpen({
+      delay: 1000,
+      stagger: 1000,
+      taskbar: '.navbar',
+    });
+    FlipPhone.destroy();
+  }
+  static stop() {
+    FlipPhone.destroy();
+    document.body.classList.remove('xp_theme');
+  }
+}
 /**
  * To add a new effect create a class like so:
 
@@ -4783,7 +5574,8 @@ class CustomTextTriggers {
       TlNote,
       OrangeEffect,
       IdolEffect,
-      HeartbeatEffect
+      HeartbeatEffect,
+      XpMode,
     ];
     if (CustomTextTriggers.has_init) {
       return;
@@ -4794,52 +5586,73 @@ class CustomTextTriggers {
     CustomTextTriggers.effect_lookup = new Map();
     for (let effect_cls of CustomTextTriggers.effects) {
       effect_cls.init();
-      CustomTextTriggers.effect_lookup.set(effect_cls.command,
-        { effect: effect_cls, handle: effect_cls.handleCommand });
+      CustomTextTriggers.effect_lookup.set(effect_cls.command, {
+        effect: effect_cls,
+        handle: effect_cls.handleCommand,
+      });
     }
 
     // TODO make this "/effects arg" with some kind of handler?
     // Add non-effect commands here
-    CustomTextTriggers.effect_lookup.set('/effects_disable',
-      { effect: null, handle: CustomTextTriggers.disableEffects });
-    CustomTextTriggers.effect_lookup.set('/effects_enable',
-      { effect: null, handle: CustomTextTriggers.enableEffects });
-    CustomTextTriggers.effect_lookup.set('/effects_stop',
-      { effect: null, handle: CustomTextTriggers.stopEffects });
+    CustomTextTriggers.effect_lookup.set('/effects_disable', {
+      effect: null,
+      handle: CustomTextTriggers.disableEffects,
+    });
+    CustomTextTriggers.effect_lookup.set('/effects_enable', {
+      effect: null,
+      handle: CustomTextTriggers.enableEffects,
+    });
+    CustomTextTriggers.effect_lookup.set('/effects_stop', {
+      effect: null,
+      handle: CustomTextTriggers.stopEffects,
+    });
 
     // testing
     //CustomTextTriggers.effect_lookup.get('/padoru').handle([], {});
-
   }
 
   // True when msg_data is an effect command that actually fires, i.e. its
   // first word is a registered command and the sender is allowed to run it.
   // A non-mod's attempt returns false so it still shows (and gets kicked).
   static isEffectCommand(msg_data) {
-    if (!msg_data || typeof msg_data.msg !== 'string' || !CustomTextTriggers.effect_lookup) {
+    if (
+      !msg_data ||
+      typeof msg_data.msg !== 'string' ||
+      !CustomTextTriggers.effect_lookup
+    ) {
       return false;
     }
     const first_word = msg_data.msg.trim().split(/\s+/)[0].toLowerCase();
-    return CustomTextTriggers.effect_lookup.has(first_word)
-      && CustomTextTriggers.isMod(msg_data.username);
+    return (
+      CustomTextTriggers.effect_lookup.has(first_word) &&
+      CustomTextTriggers.isMod(msg_data.username)
+    );
   }
 
   static isMod(username) {
     try {
       let is_mod = false;
-      document.querySelectorAll("#userlist .userlist_owner,#userlist .userlist_siteadmin").forEach(function (currentAdmins) {
-        if (currentAdmins.textContent === username) {
-          is_mod = true;
-          return false;
-        }
-      });
+      document
+        .querySelectorAll(
+          '#userlist .userlist_owner,#userlist .userlist_siteadmin'
+        )
+        .forEach(function (currentAdmins) {
+          if (currentAdmins.textContent === username) {
+            is_mod = true;
+            return false;
+          }
+        });
 
       return is_mod;
-    } catch (e) { return false; }
+    } catch (e) {
+      return false;
+    }
   }
 
   static isFirstMod() {
-    const first_mod_element = document.querySelector("#userlist .userlist_owner,#userlist .userlist_siteadmin");
+    const first_mod_element = document.querySelector(
+      '#userlist .userlist_owner,#userlist .userlist_siteadmin'
+    );
     if (!first_mod_element) {
       return false;
     }
@@ -4853,8 +5666,9 @@ class CustomTextTriggers {
 
   /* Command handlers */
   static handleChatMessage(msg_data) {
-    const is_shadowed = msg_data.username === CLIENT.name && msg_data.meta.shadow;
-    if (msg_data.username === "[server]" || is_shadowed) {
+    const is_shadowed =
+      msg_data.username === CLIENT.name && msg_data.meta.shadow;
+    if (msg_data.username === '[server]' || is_shadowed) {
       return;
     }
 
@@ -4865,7 +5679,11 @@ class CustomTextTriggers {
     // If this client was the one who sent the message
     const did_send_the_message = CLIENT.name === msg_data.username;
 
-    const message_parts = msg_data.msg.trim().toLowerCase().replace(/\s\s+/igm, ' ').split(' ');
+    const message_parts = msg_data.msg
+      .trim()
+      .toLowerCase()
+      .replace(/\s\s+/gim, ' ')
+      .split(' ');
     if (message_parts.length <= 0 || !message_parts[0]) {
       return;
     }
@@ -4879,7 +5697,7 @@ class CustomTextTriggers {
     // This should be a dict to provide these somewhat explicitly, but support addition
     // of future arguements without us having to modify old effect code
     let other_args = {
-      'did_send_the_message': did_send_the_message,
+      did_send_the_message: did_send_the_message,
     };
 
     // Get the command and handle command if valid
@@ -4891,35 +5709,41 @@ class CustomTextTriggers {
 
   static disableEffects() {
     for (let effect of CustomTextTriggers.effects) {
-      effect.disable()
+      effect.disable();
     }
   }
 
   static enableEffects() {
     for (let effect of CustomTextTriggers.effects) {
-      effect.enable()
+      effect.enable();
     }
   }
 
   static stopEffects() {
     for (let effect of CustomTextTriggers.effects) {
-      effect.stop()
+      effect.stop();
     }
   }
 }
 
-$('<button id="effectsbtn" class="btn btn-sm ' + (EFFECTSOFF ? 'btn-danger' : 'btn-default') + '" title="Toggle effects">Effects ' + (EFFECTSOFF ? 'OFF' : 'ON') + '</button>')
-  .appendTo("#chatwrap")
-  .on("click", function () {
+$(
+  '<button id="effectsbtn" class="btn btn-sm ' +
+    (EFFECTSOFF ? 'btn-danger' : 'btn-default') +
+    '" title="Toggle effects">Effects ' +
+    (EFFECTSOFF ? 'OFF' : 'ON') +
+    '</button>'
+)
+  .appendTo('#chatwrap')
+  .on('click', function () {
     EFFECTSOFF = !EFFECTSOFF;
-    setOpt(CHANNEL.name + "_EFFECTSOFF", EFFECTSOFF);
+    setOpt(CHANNEL.name + '_EFFECTSOFF', EFFECTSOFF);
     if (EFFECTSOFF) {
-      this.className = "btn btn-sm btn-danger";
-      this.textContent = "Effects OFF";
+      this.className = 'btn btn-sm btn-danger';
+      this.textContent = 'Effects OFF';
       CustomTextTriggers.disableEffects();
     } else {
-      this.className = "btn btn-sm btn-default";
-      this.textContent = "Effects ON";
+      this.className = 'btn btn-sm btn-default';
+      this.textContent = 'Effects ON';
 
       CustomTextTriggers.enableEffects();
     }
@@ -4927,19 +5751,21 @@ $('<button id="effectsbtn" class="btn btn-sm ' + (EFFECTSOFF ? 'btn-danger' : 'b
 
 //checkEffects();
 
-
-spambtn = $('<button id="spambtn" class="btn btn-sm ' + (ANTISPAM ? 'btn-danger' : 'btn-default') + '" title="Blocks all unicode characters and duplicate words during shows. Red means it is blocking.">アミ a m i あみ</button>')
-  .appendTo("#chatwrap")
-  .on("click", function () {
+spambtn = $(
+  '<button id="spambtn" class="btn btn-sm ' +
+    (ANTISPAM ? 'btn-danger' : 'btn-default') +
+    '" title="Blocks all unicode characters and duplicate words during shows. Red means it is blocking.">アミ a m i あみ</button>'
+)
+  .appendTo('#chatwrap')
+  .on('click', function () {
     ANTISPAM = !ANTISPAM;
-    setOpt(CHANNEL.name + "_ANTISPAM", ANTISPAM);
+    setOpt(CHANNEL.name + '_ANTISPAM', ANTISPAM);
     if (ANTISPAM) {
-      this.className = "btn btn-sm btn-danger";
+      this.className = 'btn btn-sm btn-danger';
     } else {
-      this.className = "btn btn-sm btn-default";
+      this.className = 'btn btn-sm btn-default';
     }
   });
-
 
 /**
  * Usage: /arcade_theme
@@ -4955,8 +5781,8 @@ class ArcadeTheme {
       using_live_data: false,
     };
 
-    socket.on("updatePoll", ArcadeTheme.handlePollUpdate);
-    socket.on("newPoll", ArcadeTheme.handleNewPoll);
+    socket.on('updatePoll', ArcadeTheme.handlePollUpdate);
+    socket.on('newPoll', ArcadeTheme.handleNewPoll);
   }
 
   static start() {
@@ -5008,7 +5834,8 @@ class ArcadeTheme {
     ArcadeTheme.stop();
   }
 
-  static handleCommand(message_parts = [], other_args = {}) { // other args is for compatability
+  static handleCommand(message_parts = [], other_args = {}) {
+    // other args is for compatability
     if (message_parts[0] === 'off') {
       ArcadeTheme.stop();
       return;
@@ -5033,7 +5860,7 @@ class ArcadeTheme {
     for (let i = 0; i < msg_data.options.length; i++) {
       bar_configs.push({
         text: decodeEntities(msg_data.options[i]),
-        health: (total_votes > 0) ? msg_data.counts[i] / total_votes : 1,
+        health: total_votes > 0 ? msg_data.counts[i] / total_votes : 1,
       });
     }
 
@@ -5048,8 +5875,10 @@ class ArcadeTheme {
     }
 
     const bars = ArcadeTheme.state.bars;
-    if (bars.length !== msg_data.counts.length
-      || !ArcadeTheme.state.using_live_data) {
+    if (
+      bars.length !== msg_data.counts.length ||
+      !ArcadeTheme.state.using_live_data
+    ) {
       // Handle this as a new poll request if we need more or less bars, or we weren't set up to handle live data yet
       ArcadeTheme.handleNewPoll(msg_data);
       return;
@@ -5067,7 +5896,11 @@ class ArcadeTheme {
   }
 
   static buildTheme(scores, bar_configs, question = '') {
-    const scores_element = ArcadeTheme.buildScores(scores[0], scores[1], question);
+    const scores_element = ArcadeTheme.buildScores(
+      scores[0],
+      scores[1],
+      question
+    );
     const health_bars = ArcadeTheme.buildHealthBars(bar_configs);
     ArcadeTheme.state.bars = health_bars.bars;
 
@@ -5093,7 +5926,7 @@ class ArcadeTheme {
     function addScore(score) {
       const score_element = document.createElement('div');
       score_element.classList.add('c-arcade__score');
-      score_element.innerHTML = `<span class="c-arcade__score-player">${score.player}</span> ${score.score}`
+      score_element.innerHTML = `<span class="c-arcade__score-player">${score.player}</span> ${score.score}`;
       scores_element.appendChild(score_element);
     }
 
@@ -5187,7 +6020,7 @@ class LoopyEffect {
       user_enabled: true,
       chaos_mode: false,
       updateInterval: null,
-      container: null
+      container: null,
     };
     LoopyEffect.setupContainer();
   }
@@ -5222,18 +6055,36 @@ class LoopyEffect {
         r2: parseFloat(root.style.getPropertyValue('--loopy-random-2')) || 0,
         r3: parseFloat(root.style.getPropertyValue('--loopy-random-3')) || 0,
         r4: parseFloat(root.style.getPropertyValue('--loopy-random-4')) || 0,
-        r5: parseFloat(root.style.getPropertyValue('--loopy-random-5')) || 0
+        r5: parseFloat(root.style.getPropertyValue('--loopy-random-5')) || 0,
       };
 
       // Update each value smoothly
-      root.style.setProperty('--loopy-random-1', lerp(oldVals.r1, Math.random(), t));
-      root.style.setProperty('--loopy-random-2', lerp(oldVals.r2, Math.random(), t));
-      root.style.setProperty('--loopy-random-3', lerp(oldVals.r3, Math.random(), t));
-      root.style.setProperty('--loopy-random-4', lerp(oldVals.r4, Math.random(), t));
-      root.style.setProperty('--loopy-random-5', lerp(oldVals.r5, Math.random(), t));
+      root.style.setProperty(
+        '--loopy-random-1',
+        lerp(oldVals.r1, Math.random(), t)
+      );
+      root.style.setProperty(
+        '--loopy-random-2',
+        lerp(oldVals.r2, Math.random(), t)
+      );
+      root.style.setProperty(
+        '--loopy-random-3',
+        lerp(oldVals.r3, Math.random(), t)
+      );
+      root.style.setProperty(
+        '--loopy-random-4',
+        lerp(oldVals.r4, Math.random(), t)
+      );
+      root.style.setProperty(
+        '--loopy-random-5',
+        lerp(oldVals.r5, Math.random(), t)
+      );
 
       if (LoopyEffect.state.is_running) {
-        LoopyEffect.state.updateInterval = setTimeout(updateValues, updateFrequency);
+        LoopyEffect.state.updateInterval = setTimeout(
+          updateValues,
+          updateFrequency
+        );
       }
     };
     updateValues();
@@ -5296,7 +6147,6 @@ class LoopyEffect {
   }
 }
 LoopyEffect.command = '/loopy';
-
 
 /**
  * Usage: /punch <character> <counter id> <length in seconds>
@@ -5397,7 +6247,10 @@ class PunchEffect {
     wrapper.addEventListener('click', async () => {
       clearTimeout(toggle_is_punched_timeout);
       wrapper.classList.add('is-punched');
-      toggle_is_punched_timeout = setTimeout(() => wrapper.classList.remove('is-punched'), 150);
+      toggle_is_punched_timeout = setTimeout(
+        () => wrapper.classList.remove('is-punched'),
+        150
+      );
 
       PunchEffect.playPunchSound();
       const new_count = await PunchEffect.incrementCount(global_counter_id);
@@ -5549,7 +6402,7 @@ PunchEffect.characters = {
     action_plural: 'kicks',
     width: 480,
     move_frequency_ms: 2000,
-  }
+  },
 };
 
 /**
@@ -5682,7 +6535,10 @@ class WheelSpin {
   }
 
   static createWheel(options) {
-    const spinner = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const spinner = document.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'svg'
+    );
     spinner.setAttribute('viewBox', '0 0 100 100');
 
     const total_slices = options.length;
@@ -5691,7 +6547,10 @@ class WheelSpin {
     const radius = 50 - stroke_width * 2;
     for (let i = 0; i < total_slices; i++) {
       const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      const path = document.createElementNS(
+        'http://www.w3.org/2000/svg',
+        'path'
+      );
       path.setAttribute('stroke', 'white');
       path.setAttribute('stroke-width', stroke_width.toString());
       if (i % 2 === 0) {
@@ -5710,13 +6569,19 @@ class WheelSpin {
       const end_x = center + radius * Math.cos(end_radians);
       const end_y = center - radius * Math.sin(end_radians);
 
-      path.setAttribute('d', [
-        `M ${start_x}, ${start_y}`,
-        `A ${radius}, ${radius}, 0, 0, 0, ${end_x} ${end_y}`,
-        `L ${center}, ${center}`,
-      ].join(' '));
+      path.setAttribute(
+        'd',
+        [
+          `M ${start_x}, ${start_y}`,
+          `A ${radius}, ${radius}, 0, 0, 0, ${end_x} ${end_y}`,
+          `L ${center}, ${center}`,
+        ].join(' ')
+      );
 
-      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      const text = document.createElementNS(
+        'http://www.w3.org/2000/svg',
+        'text'
+      );
       const text_radians = (start_radians + end_radians) / 2;
       const text_degrees = (start_degrees + end_degrees) / 2;
 
@@ -5731,7 +6596,10 @@ class WheelSpin {
       text.setAttribute('y', text_y);
       text.setAttribute('text-anchor', 'end');
       text.setAttribute('alignment-baseline', 'middle');
-      text.setAttribute('transform', `rotate(-${text_degrees}, ${text_x}, ${text_y})`);
+      text.setAttribute(
+        'transform',
+        `rotate(-${text_degrees}, ${text_x}, ${text_y})`
+      );
       text.style.fontFamily = 'Arial';
       text.style.fontSize = '4px';
       text.style.fill = '#fff';
@@ -5872,12 +6740,13 @@ class HeartbeatEffect {
       user_enabled: true,
       wrapper: null,
       heartbeat: null,
-      timeout: null
+      timeout: null,
     };
   }
 
   static start(duration_s = 10) {
-    if (!HeartbeatEffect.state.user_enabled || HeartbeatEffect.state.is_running) return;
+    if (!HeartbeatEffect.state.user_enabled || HeartbeatEffect.state.is_running)
+      return;
 
     HeartbeatEffect.state.is_running = true;
 
@@ -5924,7 +6793,9 @@ class HeartbeatEffect {
 
     // Remove wrapper if it exists
     if (HeartbeatEffect.state.wrapper?.parentElement) {
-      HeartbeatEffect.state.wrapper.parentElement.removeChild(HeartbeatEffect.state.wrapper);
+      HeartbeatEffect.state.wrapper.parentElement.removeChild(
+        HeartbeatEffect.state.wrapper
+      );
       HeartbeatEffect.state.wrapper = null;
     }
 
@@ -5967,7 +6838,6 @@ function decodeEntities(string) {
   return textarea.value;
 }
 
-
 // All handlers must be added above this
 // This is what turns the whole thing on to be run by chat messages like /erabe
 // TODO: Should we hide this behind a button being enabled? Like niconico is?
@@ -5980,41 +6850,47 @@ if (EFFECTSOFF) {
 var checkEmbedInterval;
 
 function replaceEmbedWithAudio(data) {
-  if (data.type === "cu") {
+  if (data.type === 'cu') {
     checkEmbedInterval = setInterval(function () {
-      if (document.querySelector("#ytapiplayer button.btn.btn-default") !== null) {
+      if (
+        document.querySelector('#ytapiplayer button.btn.btn-default') !== null
+      ) {
         clearInterval(checkEmbedInterval);
-        document.querySelector("#ytapiplayer button.btn.btn-default").onclick = function () {
-          setTimeout(function () {
-            var linkExtension = PLAYER.player[0].src.split(".");
-            linkExtension = linkExtension[linkExtension.length - 1];
-            if (linkExtension === "mp3") {
-              var replacementAudio = document.createElement("audio");
-              replacementAudio.autoplay = true;
-              replacementAudio.controls = true;
-              replacementAudio.volume = VOLUME;
-              replacementAudio.id = PLAYER.player[0].id;
-              var replacementAudioSource = document.createElement("source");
-              replacementAudio.append(replacementAudioSource);
-              replacementAudioSource.src = PLAYER.player[0].src;
+        document.querySelector('#ytapiplayer button.btn.btn-default').onclick =
+          function () {
+            setTimeout(function () {
+              var linkExtension = PLAYER.player[0].src.split('.');
+              linkExtension = linkExtension[linkExtension.length - 1];
+              if (linkExtension === 'mp3') {
+                var replacementAudio = document.createElement('audio');
+                replacementAudio.autoplay = true;
+                replacementAudio.controls = true;
+                replacementAudio.volume = VOLUME;
+                replacementAudio.id = PLAYER.player[0].id;
+                var replacementAudioSource = document.createElement('source');
+                replacementAudio.append(replacementAudioSource);
+                replacementAudioSource.src = PLAYER.player[0].src;
 
-              PLAYER.player[0].parentNode.replaceChild(replacementAudio, PLAYER.player[0]);
-            }
-          }, 250);
-        }
+                PLAYER.player[0].parentNode.replaceChild(
+                  replacementAudio,
+                  PLAYER.player[0]
+                );
+              }
+            }, 250);
+          };
       }
     }, 25);
   }
 }
 
-socket.on("changeMedia", replaceEmbedWithAudio);
+socket.on('changeMedia', replaceEmbedWithAudio);
 
-setTimeout(function () { // insurance
-  if (document.querySelector("#ytapiplayer button.btn.btn-default") !== null) {
-    replaceEmbedWithAudio({ type: "cu" });
+setTimeout(function () {
+  // insurance
+  if (document.querySelector('#ytapiplayer button.btn.btn-default') !== null) {
+    replaceEmbedWithAudio({ type: 'cu' });
   }
 }, 250);
-
 
 /**
  * FakeVotes: moderators can pad the displayed counts on the active poll.
@@ -6058,10 +6934,10 @@ class FakeVotes {
     window.__fakeVotesInstalled = true;
 
     FakeVotes.state = {
-      poll_ts: null,      // timestamp of the active poll (as the server sent it)
-      real: null,         // last real update frame for the active poll
+      poll_ts: null, // timestamp of the active poll (as the server sent it)
+      real: null, // last real update frame for the active poll
       offsets: new Map(), // poll timestamp -> [offset per option]
-      last_sync: null,    // { poll_ts, msg, sender } of the newest snapshot
+      last_sync: null, // { poll_ts, msg, sender } of the newest snapshot
       msgs_since_sync: 0, // chat messages seen since that snapshot
     };
 
@@ -6115,8 +6991,12 @@ class FakeVotes {
     // Turn the mod's typed command into an absolute snapshot before it is sent
     const orig_emit = socket.emit;
     socket.emit = function (event, payload) {
-      if (event === 'chatMsg' && payload && typeof payload.msg === 'string'
-        && FakeVotes.isCommand(payload.msg)) {
+      if (
+        event === 'chatMsg' &&
+        payload &&
+        typeof payload.msg === 'string' &&
+        FakeVotes.isCommand(payload.msg)
+      ) {
         const rewritten = FakeVotes.buildOutgoing(payload.msg);
         if (rewritten === null) {
           return socket; // invalid or no poll; already told the user locally
@@ -6133,16 +7013,23 @@ class FakeVotes {
     socket.on('addUser', function () {
       const st = FakeVotes.state;
       const last = st.last_sync;
-      if (!last || last.sender !== CLIENT.name || last.poll_ts !== st.poll_ts
-        || st.msgs_since_sync < FakeVotes.RESEND_AFTER_MSGS) {
+      if (
+        !last ||
+        last.sender !== CLIENT.name ||
+        last.poll_ts !== st.poll_ts ||
+        st.msgs_since_sync < FakeVotes.RESEND_AFTER_MSGS
+      ) {
         return;
       }
       const offsets = st.offsets.get(last.poll_ts) || [];
-      if (!offsets.some(o => o !== 0)) {
+      if (!offsets.some((o) => o !== 0)) {
         return; // nothing to carry over
       }
       st.msgs_since_sync = 0; // don't fire again for a burst of joins
-      orig_emit.call(socket, 'chatMsg', { msg: last.msg, meta: { modflair: CLIENT.rank } });
+      orig_emit.call(socket, 'chatMsg', {
+        msg: last.msg,
+        meta: { modflair: CLIENT.rank },
+      });
     });
   }
 
@@ -6174,7 +7061,9 @@ class FakeVotes {
       const option = parseInt(args[0], 10);
       const amount = parseInt(args[1], 10);
       if (!(option >= 1 && option <= n) || isNaN(amount)) {
-        FakeVotes.localNotice('Usage: /fakevote <option 1-' + n + '> <amount>  |  /fakevote reset');
+        FakeVotes.localNotice(
+          'Usage: /fakevote <option 1-' + n + '> <amount>  |  /fakevote reset'
+        );
         return null;
       }
       offsets[option - 1] += amount;
@@ -6187,7 +7076,11 @@ class FakeVotes {
 
   // Returns true if the message was a fake vote message (so it is hidden)
   static handleChatMessage(data) {
-    if (!data || typeof data.msg !== 'string' || !FakeVotes.isCommand(data.msg)) {
+    if (
+      !data ||
+      typeof data.msg !== 'string' ||
+      !FakeVotes.isCommand(data.msg)
+    ) {
       return false;
     }
 
@@ -6197,15 +7090,21 @@ class FakeVotes {
       return false;
     }
 
-    const m = data.msg.trim().match(/^\S+\s+sync\s+(\d+)\s+(-?\d+(?:,-?\d+)*)$/i);
+    const m = data.msg
+      .trim()
+      .match(/^\S+\s+sync\s+(\d+)\s+(-?\d+(?:,-?\d+)*)$/i);
     if (!m) {
       return true; // malformed mod command: hide it, do nothing
     }
 
     const poll_ts = parseInt(m[1], 10);
-    const offsets = m[2].split(',').map(x => parseInt(x, 10) || 0);
+    const offsets = m[2].split(',').map((x) => parseInt(x, 10) || 0);
     FakeVotes.state.offsets.set(poll_ts, offsets);
-    FakeVotes.state.last_sync = { poll_ts, msg: data.msg.trim(), sender: data.username };
+    FakeVotes.state.last_sync = {
+      poll_ts,
+      msg: data.msg.trim(),
+      sender: data.username,
+    };
     FakeVotes.state.msgs_since_sync = 0;
 
     if (poll_ts === FakeVotes.state.poll_ts) {
@@ -6213,7 +7112,12 @@ class FakeVotes {
     }
 
     if (data.username === CLIENT.name) {
-      FakeVotes.localNotice('Fake votes now: ' + offsets.map((o, i) => '#' + (i + 1) + ' ' + (o >= 0 ? '+' : '') + o).join('  '));
+      FakeVotes.localNotice(
+        'Fake votes now: ' +
+          offsets
+            .map((o, i) => '#' + (i + 1) + ' ' + (o >= 0 ? '+' : '') + o)
+            .join('  ')
+      );
     }
     return true;
   }
@@ -6271,18 +7175,22 @@ class FakeVotes {
     const frame = FakeVotes.applyOffsets(FakeVotes.cloneFrame(st.real));
     FakeVotes._orig_update_poll(frame);
     if (typeof ArcadeTheme !== 'undefined' && ArcadeTheme.handlePollUpdate) {
-      try { ArcadeTheme.handlePollUpdate(frame); } catch (e) { }
+      try {
+        ArcadeTheme.handlePollUpdate(frame);
+      } catch (e) {}
     }
   }
 
   static localNotice(text) {
     try {
-      $('<div/>').addClass('server-whisper').text('[fakevote] ' + text)
+      $('<div/>')
+        .addClass('server-whisper')
+        .text('[fakevote] ' + text)
         .appendTo($('#messagebuffer'));
       if (typeof scrollChat === 'function') {
         scrollChat();
       }
-    } catch (e) { }
+    } catch (e) {}
   }
 }
 
