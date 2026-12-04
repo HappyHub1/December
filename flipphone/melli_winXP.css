@@ -100,7 +100,7 @@ body.xp_theme {
   margin-top: 0.5em;
 }
 .xp_theme .navbar .nav .open > a,
-.navbar-nav > * > a:hover,
+.xp_theme.navbar-nav > * > a:hover,
 .xp_theme .navbar-nav > * > a:focus,
 .xp_theme #showbg:hover,
 .xp_theme .navbar-form > #login:hover {
@@ -289,6 +289,7 @@ body.xp_theme {
   .xp_theme #chatline.form-control {
     padding-top: 0;
     padding-left: 0;
+    box-shadow:none !important;
   }
 }
 .xp_theme #chatwrap {
@@ -367,6 +368,10 @@ body.xp_theme {
   display: flex !important;
   flex-flow: column;
 }
+.xp_theme .profile-box {
+  background-color:white;
+  color:black;
+}
 .xp_theme #teamcolor,
 .xp_theme #spambtn,
 .xp_theme #effectsbtn {
@@ -386,6 +391,30 @@ body.xp_theme {
 #spambtn.btn-danger {
   border-top: 1px solid white;
   background-image: linear-gradient(#f17a77, #ee5f5b 60%, #ec4d49);
+}
+
+@media (min-width:1200px){
+    .xp_theme #chatwrap.col-md-9.col-lg-9 div#userlist {
+        height: 12.9vw !important;
+    }
+    .xp_theme #chatwrap.col-md-8.col-lg-8 div#userlist {
+        height: 17.6vw !important;
+    }
+    .xp_theme #chatwrap.col-md-7.col-lg-7 div#userlist {
+        height: 22.2vw !important;
+    }
+    .xp_theme #chatwrap.col-md-6.col-lg-6 div#userlist {
+        height: 26.9vw !important;
+    }
+    .xp_theme #chatwrap.col-md-5.col-lg-5 div#userlist {
+        height: 31.5vw !important;
+    }
+    .xp_theme #chatwrap.col-md-4.col-lg-4 div#userlist {
+        height: 36.15vw !important;
+    }
+    .xp_theme #chatwrap.col-md-3.col-lg-3 div#userlist {
+        height: 40.8vw !important;
+    }
 }
 
 .xp_theme #chatflair {
@@ -478,9 +507,7 @@ body.xp_theme {
     color: black;
   }
 }
-.xp_theme #chatheader {
-  border-radius: 0px;
-}
+
 /*Windows Media Player*/
 .xp_theme .embed-responsive {
   border: 4px solid rgba(0, 76, 224);
@@ -700,7 +727,8 @@ body.xp_theme {
 .xp_theme #queue_end,
 .xp_theme #pollwrap .btn,
 .xp_theme #newpollbtn,
-.xp_theme .queue_entry .btn{
+.xp_theme .queue_entry .btn,
+.xp_theme .user-dropdown.btn {
   color: black;
   background-color: white;
   background-image: unset;
@@ -716,7 +744,8 @@ body.xp_theme {
 .xp_theme #queue_end:hover,
 .xp_theme #pollwrap .btn:hover,
 .xp_theme #newpollbtn:hover,
-.xp_theme .queue_entry .btn:hover {
+.xp_theme .queue_entry .btn:hover,
+.xp_theme .user-dropdown .btn:hover {
   border: 1px solid #e0c17e;
 }
 .xp_theme #layout-btn.btn-success,
@@ -750,6 +779,16 @@ xp_theme #mediaurl {
     background-color:white !important;
     color:black !important;
 }
+
+.xp_theme .profile-box {
+	background-color:white;
+	color:black;
+}
+.xp_theme .user-dropdown{
+	background-color: white;
+	color:black;
+}
+
 /* Polls */
 .xp_theme #pollwrap .form-control {
     background-color:white !important;
