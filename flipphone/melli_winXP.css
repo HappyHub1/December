@@ -545,6 +545,7 @@ body.xp_theme {
     rgba(238, 164, 155, 1) 0%,
     rgba(209, 50, 18, 1) 100%
   );
+  z-index: 1;
 }
 .xp_theme #resize-video-smaller:hover {
   background: linear-gradient(
@@ -565,6 +566,7 @@ body.xp_theme {
     rgba(140, 186, 222, 1) 0%,
     rgba(10, 75, 217, 1) 100%
   );
+  z-index: 1;
 }
 
 .xp_theme #resize-video-larger:hover {
