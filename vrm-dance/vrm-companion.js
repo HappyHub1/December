@@ -265,6 +265,9 @@ export class VrmCompanion extends VrmDancer {
     const x = spot ? rand(spot.x0, spot.x1) : rand(W * 0.2, W * 0.8);
     this.root.position.set(x, this.viewH / this.ppm + 0.4, 0);
     this.root.rotation.set(0, 0, 0);
+    this.vrm.humanoid.resetNormalizedPose();
+    this._xfade = null;
+    this._pending = null;
     this._poseAir(0, 0);
     this.root.updateMatrixWorld(true);
     this.vrm.update(0);
@@ -646,6 +649,14 @@ export class VrmCompanion extends VrmDancer {
 
     this._updateLook(dt);
     this._updateBehavior(dt);
+    const r = this.root;
+    if (!Number.isFinite(r.rotation.y + r.rotation.z + r.position.x + r.position.y + this.vel.x + this.vel.y + this.look.yaw)) {
+      // Safety net: never leave her stuck in a broken pose.
+      console.warn('[companion] invalid state, dropping back in', this.mode);
+      this.look.yaw = this.look.pitch = 0;
+      this.start();
+      return;
+    }
     if (this._xfade) {
       this._xfade.t += dt;
       const k = smooth01(this._xfade.t / this._xfade.dur);
@@ -688,6 +699,8 @@ export class VrmCompanion extends VrmDancer {
   }
 
   _updateBehavior(dt) {
+    // May switch mode, so it runs before this frame reads modeData.
+    this._checkPlacement(dt);
     this.modeTime += dt;
     const root = this.root;
     const t = this.time;
@@ -700,7 +713,6 @@ export class VrmCompanion extends VrmDancer {
     this.petLevel = clamp(this.petLevel + (rubbing ? dt * 1.5 : -dt * 0.6), 0, 1.5);
     if (rubbing) { this.lastInteraction = t; this.sleepLevel = Math.max(0, this.sleepLevel - dt); }
     if (this._startle) this._startle = Math.max(0, this._startle - dt);
-    this._checkPlacement(dt);
 
     switch (this.mode) {
       case 'fall': {
@@ -806,7 +818,7 @@ export class VrmCompanion extends VrmDancer {
       case 'jumpPrep': {
         if (!this._followSupport()) break;
         const T = 0.32;
-        root.rotation.y = damp(root.rotation.y, m.faceYaw, 10, dt);
+        root.rotation.y = damp(root.rotation.y, m.faceYaw ?? 0, 10, dt);
         this._poseStand(t, { crouch: 0.8 * smooth01(this.modeTime / T), armsBack: smooth01(this.modeTime / T) });
         if (this.modeTime >= T) {
           this.vel.set(m.vx, m.vy);
