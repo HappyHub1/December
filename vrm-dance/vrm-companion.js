@@ -485,7 +485,7 @@ export class VrmCompanion extends VrmDancer {
     const r = el.getBoundingClientRect();
     if (r.width < 140 || r.height < 24) return null;
     // Needs room above to stand, and must be on screen.
-    if (r.top < this.opts.heightPx * 0.75 || r.top > this.viewH - 24) return null;
+    if (r.top < this.opts.heightPx * 0.55 || r.top > this.viewH - 24) return null;
     const margin = 0.22;
     const x0 = Math.max(0.3, r.left / ppm + margin);
     const x1 = Math.min(this.viewW / ppm - 0.3, r.right / ppm - margin);
