@@ -5649,9 +5649,17 @@ class XpMode {
     FlipPhone.destroy();
   }
   static stop() {
-    FlipPhone.destroy();
+    if (window.FlipPhone) {
+      FlipPhone.destroy();
+    }
     document.body.classList.remove('xp_theme');
   }
+
+  // The effects on/off toggle calls enable()/disable() on every effect in
+  // CustomTextTriggers.effects; without these it throws here and skips every
+  // effect listed after XpMode.
+  static enable() {}
+  static disable() {}
 }
 /**
  * To add a new effect create a class like so:
@@ -6566,6 +6574,11 @@ class SoundBoardEffect {
 
   static disable() {
     SoundBoardEffect.state.user_enabled = false;
+    SoundBoardEffect.stopAll();
+  }
+
+  // Called by /effects_stop on every effect; without it the loop throws here.
+  static stop() {
     SoundBoardEffect.stopAll();
   }
 
