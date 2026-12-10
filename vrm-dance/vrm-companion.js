@@ -59,6 +59,11 @@ const ZZZ_CSS = `
   100% { transform: translate(26px, -40px); opacity: 0; }
 }`;
 
+// Things she shouldn't stand in front of: the video itself and the chat input.
+const DEFAULT_KEEP_CLEAR = '#videowrap .embed-responsive, #ytapiplayer, #chatline';
+// Fraction of her height that has to be on screen for a spot to count as good.
+const GOOD_VIS = 0.9;
+
 const ACTION_ALIASES = {
   short: 'vibe', snippet: 'vibe', groove: 'vibe',
   nap: 'sleep', zzz: 'sleep', 'wake-up': 'wake', wakeup: 'wake',
@@ -79,6 +84,7 @@ export class VrmCompanion extends VrmDancer {
    * @param {string} opts.vmdUrl          dance motion
    * @param {number} [opts.heightPx=240]  on-screen height of the avatar
    * @param {string} [opts.platforms]     CSS selector of elements she can stand on
+   * @param {string} [opts.keepClear]     CSS selector of elements she shouldn't stand in front of
    * @param {boolean} [opts.autoDance=true] occasionally dance a snippet unprompted
    * @param {number} [opts.zIndex=9999]
    * @param {(msg:string)=>void} [opts.onStatus]
@@ -87,6 +93,7 @@ export class VrmCompanion extends VrmDancer {
     super(Object.assign({
       heightPx: 240,
       platforms: DEFAULT_PLATFORMS,
+      keepClear: DEFAULT_KEEP_CLEAR,
       autoDance: true,
       zIndex: 9999,
     }, opts));
@@ -100,6 +107,8 @@ export class VrmCompanion extends VrmDancer {
     this.face = new Map();
     this.sleepLevel = 0;
     this.petLevel = 0;
+    this._misplacedT = 0;
+    this._clearRects = [];
     this.lastInteraction = 0;
     this.hovered = false;
     this._px = new Uint8Array(4);
@@ -246,12 +255,16 @@ export class VrmCompanion extends VrmDancer {
   start() {
     if (!this.loaded) throw new Error('call load() first');
     const W = this.viewW / this.ppm;
-    this.root.position.set(rand(W * 0.2, W * 0.8), this.viewH / this.ppm + 0.4, 0);
-    this.root.rotation.set(0, 0, 0);
     this.root.visible = true;
     this.vel.set(0, 0);
     this.support = null;
     this._scanPlatforms();
+    this._updateClearRects();
+    // Drop in above a spot where she'll be fully visible and out of the video's way.
+    const spot = this._pickSegment(this._allLines().filter((l) => this._visFrac(l) >= GOOD_VIS));
+    const x = spot ? rand(spot.x0, spot.x1) : rand(W * 0.2, W * 0.8);
+    this.root.position.set(x, this.viewH / this.ppm + 0.4, 0);
+    this.root.rotation.set(0, 0, 0);
     this._poseAir(0, 0);
     this.root.updateMatrixWorld(true);
     this.vrm.update(0);
@@ -372,12 +385,13 @@ export class VrmCompanion extends VrmDancer {
       case 'right':
       case 'walk': {
         if (!line) { this._setMode('idle', 0.3); break; }
+        const seg = this.seg || line;
         let target;
-        if (a.name === 'left') target = line.x0 + 0.1;
-        else if (a.name === 'right') target = line.x1 - 0.1;
+        if (a.name === 'left') target = seg.x0 + 0.1;
+        else if (a.name === 'right') target = seg.x1 - 0.1;
         else {
-          target = rand(line.x0, line.x1);
-          if (Math.abs(target - x) < 0.5) target = clamp(x + (Math.random() < 0.5 ? -1 : 1) * rand(0.6, 1.5), line.x0, line.x1);
+          target = rand(seg.x0, seg.x1);
+          if (Math.abs(target - x) < 0.5) target = clamp(x + (Math.random() < 0.5 ? -1 : 1) * rand(0.6, 1.5), seg.x0, seg.x1);
         }
         if (Math.abs(target - x) < 0.05) this._setMode('idle', 0.3);
         else this._setMode('walk', 0.3, { targetX: target });
@@ -493,13 +507,110 @@ export class VrmCompanion extends VrmDancer {
     return { el, y: (this.viewH - r.top) / ppm, x0, x1 };
   }
 
+  /**
+   * Every spot she may land on or walk to: each platform's top edge, minus the
+   * parts where she'd be standing in front of a keep-clear element (the video).
+   */
   _allLines() {
-    const lines = [this._lineFor(null)];
-    for (const el of this.platformEls || []) {
+    const lines = [];
+    for (const el of [null, ...(this.platformEls || [])]) {
       const l = this._lineFor(el);
-      if (l) lines.push(l);
+      if (l) lines.push(...this._segments(l));
     }
     return lines;
+  }
+
+  /** Splits a line around keep-clear rects her body would overlap when standing on it. */
+  _segments(line) {
+    const ppm = this.ppm;
+    const topPx = this.viewH - line.y * ppm;
+    const bodyTop = topPx - this.opts.heightPx;
+    const half = 0.3; // her half-width, m
+    let segs = [[line.x0, line.x1]];
+    for (const r of this._clearRects) {
+      if (r.bottom <= bodyTop + 8 || r.top >= topPx - 8) continue;
+      const a = r.left / ppm - half;
+      const b = r.right / ppm + half;
+      segs = segs.flatMap(([s, e]) => {
+        const out = [];
+        if (a > s) out.push([s, Math.min(e, a)]);
+        if (b < e) out.push([Math.max(s, b), e]);
+        return out;
+      }).filter(([s, e]) => e - s >= 0.25);
+    }
+    return segs.map(([x0, x1]) => ({ el: line.el, y: line.y, x0, x1 }));
+  }
+
+  _updateClearRects() {
+    this._clearRects = [];
+    let els = [];
+    try { els = document.querySelectorAll(this.opts.keepClear); } catch (_) { /* bad selector */ }
+    for (const el of els) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 40 && r.height > 20 && r.bottom > 0 && r.top < this.viewH) this._clearRects.push(r);
+    }
+  }
+
+  /** How much of her (0..1) is on screen when standing on this line. */
+  _visFrac(line) {
+    const H = this.opts.heightPx;
+    const topPx = this.viewH - line.y * this.ppm;
+    return clamp((Math.min(topPx, this.viewH) - Math.max(topPx - H, 0)) / H, 0, 1);
+  }
+
+  /** Random segment, weighted by width (and a little toward lower ones, which are less in the way). */
+  _pickSegment(segs) {
+    if (!segs.length) return null;
+    const w = segs.map((l) => (l.x1 - l.x0) * (l.el ? 1 : 0.8));
+    let r = Math.random() * w.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < segs.length; i++) { r -= w[i]; if (r <= 0) return segs[i]; }
+    return segs[segs.length - 1];
+  }
+
+  /** The good (unobstructed) part of the line she's on that contains x, if any. */
+  _segAt(x) {
+    if (!this.line) return null;
+    return this._segments(this.line).find((sg) => x >= sg.x0 - 0.02 && x <= sg.x1 + 0.02) || null;
+  }
+
+  /**
+   * True when she's somewhere bad: mostly scrolled off screen, or standing in
+   * front of the video. After a moment of that she moves somewhere better.
+   */
+  _checkPlacement(dt) {
+    const calm = ['idle', 'sit', 'stretch'].includes(this.mode);
+    if (!calm || !this.line || this._press || this._pending) { this._misplacedT = 0; return; }
+    const x = this.root.position.x;
+    const bad = this._visFrac(this.line) < GOOD_VIS - 0.05 || !this._segAt(x);
+    this._misplacedT = bad ? this._misplacedT + dt : 0;
+    if (this._misplacedT > 1.2) {
+      this._misplacedT = 0;
+      this._relocate();
+    }
+  }
+
+  _relocate() {
+    const x = this.root.position.x;
+    this.sleepLevel = 0;
+    // Same platform still has a good stretch (just not here): walk over to it.
+    if (this._visFrac(this.line) >= GOOD_VIS) {
+      const segs = this._segments(this.line);
+      if (segs.length) {
+        const near = segs.reduce((a, b) => (Math.min(Math.abs(a.x0 - x), Math.abs(a.x1 - x)) <= Math.min(Math.abs(b.x0 - x), Math.abs(b.x1 - x)) ? a : b));
+        const tx = clamp(x, near.x0 + 0.15, near.x1 - 0.15);
+        this._setMode('walk', 0.3, { targetX: tx });
+        return;
+      }
+    }
+    // Otherwise jump to a better platform, or just hop down and fall.
+    const jump = this._findJump(true);
+    if (jump) {
+      this._setMode('jumpPrep', 0.25, { vx: jump.vx, vy: jump.vy, faceYaw: Math.sign(jump.dx) * 0.6 });
+    } else {
+      this.support = null;
+      this.vel.set((Math.random() < 0.5 ? -1 : 1) * 1.2, 2.5);
+      this._setMode('fall', 0.2);
+    }
   }
 
   /** Keeps the avatar attached to its platform (which may move/vanish). Returns false if it fell. */
@@ -517,6 +628,7 @@ export class VrmCompanion extends VrmDancer {
     root.y = line.y;
     this.support = { el: line.el, x0: line.x0 };
     this.line = line;
+    this.seg = this._segAt(root.x);
     return true;
   }
 
@@ -529,6 +641,7 @@ export class VrmCompanion extends VrmDancer {
     const dt = Math.min(0.05, this._clock.getDelta());
     this.time += dt;
     if (this.time >= this._nextScan) this._scanPlatforms();
+    this._updateClearRects();
 
     this._updateLook(dt);
     this._updateBehavior(dt);
@@ -586,6 +699,7 @@ export class VrmCompanion extends VrmDancer {
     this.petLevel = clamp(this.petLevel + (rubbing ? dt * 1.5 : -dt * 0.6), 0, 1.5);
     if (rubbing) { this.lastInteraction = t; this.sleepLevel = Math.max(0, this.sleepLevel - dt); }
     if (this._startle) this._startle = Math.max(0, this._startle - dt);
+    this._checkPlacement(dt);
 
     switch (this.mode) {
       case 'fall': {
@@ -608,6 +722,7 @@ export class VrmCompanion extends VrmDancer {
             }
           }
           if (!landing && root.position.y < 0) landing = this._lineFor(null);
+          // Landed on the floor in front of something keep-clear: she relocates once settled.
         }
         this._poseAir(t, this.vel.y);
         if (landing) {
@@ -770,7 +885,7 @@ export class VrmCompanion extends VrmDancer {
     const line = this.line;
     const onElement = !!line?.el;
     const options = [];
-    const width = line ? line.x1 - line.x0 : 0;
+    const width = this.seg ? this.seg.x1 - this.seg.x0 : 0;
     if (width > 0.8) options.push(['walk', 3]);
     const jump = this._findJump();
     if (jump) options.push(['jump', 2.2]);
@@ -786,8 +901,9 @@ export class VrmCompanion extends VrmDancer {
     const x = this.root.position.x;
     switch (pick) {
       case 'walk': {
-        let target = rand(line.x0, line.x1);
-        if (Math.abs(target - x) < 0.5) target = clamp(x + (Math.random() < 0.5 ? -1 : 1) * rand(0.6, 1.5), line.x0, line.x1);
+        const seg = this.seg || line;
+        let target = rand(seg.x0, seg.x1);
+        if (Math.abs(target - x) < 0.5) target = clamp(x + (Math.random() < 0.5 ? -1 : 1) * rand(0.6, 1.5), seg.x0, seg.x1);
         this._setMode('walk', 0.3, { targetX: target });
         break;
       }
@@ -816,15 +932,18 @@ export class VrmCompanion extends VrmDancer {
   }
 
   /** Picks a reachable landing spot on another platform; returns launch velocity. */
-  _findJump() {
+  _findJump(relocating = false) {
     const here = this.root.position;
     const maxUp = Math.min(3.2, this.viewH / this.ppm * 0.6);
+    const maxDx = relocating ? 8 : 5;
     const candidates = [];
     for (const line of this._allLines()) {
-      if (this.line && line.el === this.line.el) continue;
-      const tx = clamp(here.x + rand(-2.5, 2.5), line.x0, line.x1);
+      // Not the stretch she's already on, and only spots where she's fully visible.
+      if (this.line && line.el === this.line.el && here.x >= line.x0 - 0.05 && here.x <= line.x1 + 0.05) continue;
+      if (this._visFrac(line) < GOOD_VIS) continue;
+      const tx = clamp(here.x + rand(-2.5, 2.5), line.x0 + 0.15, Math.max(line.x0 + 0.15, line.x1 - 0.15));
       const dx = tx - here.x, dy = line.y - here.y;
-      if (dy > maxUp || Math.abs(dx) > 5) continue;
+      if (dy > maxUp || Math.abs(dx) > maxDx) continue;
       if (Math.abs(dx) < 0.3 && Math.abs(dy) < 0.3) continue;
       candidates.push({ line, tx, dx, dy, w: 1 / (1 + Math.hypot(dx, dy)) });
     }
