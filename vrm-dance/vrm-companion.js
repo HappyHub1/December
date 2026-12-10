@@ -374,7 +374,7 @@ export class VrmCompanion extends VrmDancer {
         break;
       case 'jump': {
         const jump = this._findJump();
-        if (jump) this._setMode('jumpPrep', 0.25, { vx: jump.vx, vy: jump.vy, faceYaw: Math.sign(jump.dx) * 0.6 });
+        if (jump) this._setMode('jumpPrep', 0.25, { vx: jump.vx, vy: jump.vy, faceYaw: Math.sign(jump.dx) * 0.6, ignoreEl: jump.ignoreEl });
         else this._setMode('jumpPrep', 0.25, { vx: 0, vy: Math.sqrt(2 * GRAVITY * 0.5), faceYaw: 0 });
         break;
       }
@@ -605,11 +605,12 @@ export class VrmCompanion extends VrmDancer {
     // Otherwise jump to a better platform, or just hop down and fall.
     const jump = this._findJump(true);
     if (jump) {
-      this._setMode('jumpPrep', 0.25, { vx: jump.vx, vy: jump.vy, faceYaw: Math.sign(jump.dx) * 0.6 });
+      this._setMode('jumpPrep', 0.25, { vx: jump.vx, vy: jump.vy, faceYaw: Math.sign(jump.dx) * 0.6, ignoreEl: jump.ignoreEl });
     } else {
+      const from = this.line?.el;
       this.support = null;
       this.vel.set((Math.random() < 0.5 ? -1 : 1) * 1.2, 2.5);
-      this._setMode('fall', 0.2);
+      this._setMode('fall', 0.2, from ? { ignoreEl: from } : {});
     }
   }
 
@@ -716,6 +717,7 @@ export class VrmCompanion extends VrmDancer {
         let landing = null;
         if (this.vel.y <= 0) {
           for (const line of this._allLines()) {
+            if (m.ignoreEl && line.el === m.ignoreEl) continue;
             if (prevY >= line.y - 1e-3 && root.position.y <= line.y
               && root.position.x >= line.x0 - 0.15 && root.position.x <= line.x1 + 0.15) {
               if (!landing || line.y > landing.y) landing = line;
@@ -809,7 +811,7 @@ export class VrmCompanion extends VrmDancer {
         if (this.modeTime >= T) {
           this.vel.set(m.vx, m.vy);
           this.support = null;
-          this._setMode('fall', 0.15, { faceYaw: m.faceYaw });
+          this._setMode('fall', 0.15, { faceYaw: m.faceYaw, ignoreEl: m.ignoreEl });
         }
         break;
       }
@@ -910,7 +912,7 @@ export class VrmCompanion extends VrmDancer {
       case 'jump': {
         // Walk closer first if the jump is long.
         const faceYaw = Math.sign(jump.dx) * 0.6;
-        this._setMode('jumpPrep', 0.25, { vx: jump.vx, vy: jump.vy, faceYaw });
+        this._setMode('jumpPrep', 0.25, { vx: jump.vx, vy: jump.vy, faceYaw, ignoreEl: jump.ignoreEl });
         break;
       }
       case 'sit':
@@ -954,7 +956,9 @@ export class VrmCompanion extends VrmDancer {
     const h = Math.max(0, c.dy) + 0.45;
     const vy = Math.sqrt(2 * GRAVITY * h);
     const tFlight = (vy + Math.sqrt(Math.max(0, vy * vy - 2 * GRAVITY * c.dy))) / GRAVITY;
-    return { vx: c.dx / tFlight, vy, dx: c.dx };
+    // Jumping down off a box: drop through the box she's leaving instead of landing back on it.
+    const ignoreEl = c.dy < -0.2 && this.line && c.line.el !== this.line.el ? this.line.el : undefined;
+    return { vx: c.dx / tFlight, vy, dx: c.dx, ignoreEl };
   }
 
   // ---------------------------------------------------------------------------
