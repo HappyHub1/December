@@ -53,6 +53,21 @@ Adds a disco overlay with a disco ball, spotlights, and sparkles.
 * **Stop:** `/idol off`
 * **Parameters:** None.
 
+#### `/companion`
+Spawns a 3D desktop companion (VRM avatar) that lives on the page. On her own she stands on the video and chat boxes, walks around, jumps between them, sits on edges and dozes off, stretches, looks at your cursor, and sometimes dances a few bars. Anyone can drag her to pick her up and throw her; click to wave (or wake her up), double-click to dance, rub her head for a happy face. Commands tell her to do one thing, then she goes back to doing her own thing.
+
+The first `/companion` loads `vrm-dance/dist/vrm-companion.js` (~750 KB, three.js + three-vrm bundled) and the model `Media/dance/model-lite.vrm` (~13 MB) in the background, then caches them for the rest of the session. Each viewer runs their own copy, so her wandering differs per viewer but commands reach everyone. See `vrm-dance/README.md` for how it works and how to rebuild.
+* **Syntax:** `/companion [action]`
+* **Stop:** `/companion off`
+* **Actions:**
+    * none: spawn her, or drop her back in from the top if she's already here (`drop` does the same)
+    * `dance`: the full dance · `vibe`: a short random bit of it · `stop`: stop whatever she's doing
+    * `wave` · `stretch` · `sit` · `sleep` (sit down and doze off) · `wake`
+    * `walk` · `left` · `right` (walk to that end of the box she's on)
+    * `jump` (to another box, or a hop if there's nowhere to go) · `hop`
+    * `yeet`: throw her across the screen
+    * Commands that need her on the ground wait until she lands.
+
 #### `/heartbeat`
 Creates a "low health" vignette effect (red edges) and plays a looping heartbeat sound.
 * **Syntax:** `/heartbeat [seconds]`

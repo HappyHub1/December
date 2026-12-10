@@ -5483,6 +5483,122 @@ class IdolEffect {
 }
 IdolEffect.command = '/idol';
 
+class CompanionEffect {
+  static init() {
+    CompanionEffect.state = {
+      user_enabled: true,
+      companion: null,
+      loading: null,
+      generation: 0,
+    };
+  }
+
+  static async importBundle() {
+    const url = CompanionEffect.BUNDLE_URL;
+    try {
+      return await import(url);
+    } catch (err) {
+      // Some hosts serve .js with a non-JS MIME type, which module imports
+      // reject. Fetch it and import from a blob URL instead.
+      console.warn('[companion] direct import failed, retrying via blob', err);
+      const src = await (await fetch(url)).text();
+      const blob_url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+      try {
+        return await import(blob_url);
+      } finally {
+        URL.revokeObjectURL(blob_url);
+      }
+    }
+  }
+
+  static spawn() {
+    const state = CompanionEffect.state;
+    if (state.companion) {
+      return Promise.resolve(state.companion);
+    }
+    if (state.loading) {
+      return state.loading;
+    }
+
+    const generation = ++state.generation;
+    state.loading = (async () => {
+      const mod = await CompanionEffect.importBundle();
+      const companion = await mod.createCompanion({
+        vrmUrl: CompanionEffect.MODEL_URL,
+        vmdUrl: CompanionEffect.DANCE_URL,
+        heightPx: CompanionEffect.HEIGHT_PX,
+      });
+      // Turned off (or disabled) while we were loading.
+      if (generation !== state.generation || !state.user_enabled) {
+        companion.dispose();
+        return null;
+      }
+      state.companion = companion;
+      return companion;
+    })().catch((err) => {
+      console.error('[companion] failed to load', err);
+      return null;
+    }).finally(() => {
+      state.loading = null;
+    });
+    return state.loading;
+  }
+
+  static stop() {
+    const state = CompanionEffect.state;
+    state.generation++;
+    if (state.companion) {
+      state.companion.dispose();
+      state.companion = null;
+    }
+  }
+
+  static enable() {
+    CompanionEffect.state.user_enabled = true;
+  }
+
+  static disable() {
+    CompanionEffect.state.user_enabled = false;
+    CompanionEffect.stop();
+  }
+
+  static handleCommand(message_parts = [], other_args = {}) {
+    const [arg] = message_parts;
+    if (arg === 'off') {
+      CompanionEffect.stop();
+      return;
+    }
+    if (!CompanionEffect.state.user_enabled) {
+      return;
+    }
+
+    // `/companion` alone spawns her, or drops her back in from the top if
+    // she's already here. `/companion <action>` spawns her if needed and
+    // then tells her what to do (dance, sit, sleep, jump, yeet, ...). After
+    // the action she goes back to doing her own thing.
+    const already_here = !!CompanionEffect.state.companion;
+    CompanionEffect.spawn().then((companion) => {
+      if (!companion) {
+        return;
+      }
+      if (!arg) {
+        if (already_here) {
+          companion.start();
+        }
+        return;
+      }
+      if (!companion.act(arg)) {
+        console.warn(`[companion] unknown action "${arg}"`);
+      }
+    });
+  }
+}
+CompanionEffect.command = '/companion';
+CompanionEffect.BUNDLE_URL = `${SCRIPT_FOLDER_URL}/vrm-dance/dist/vrm-companion.js`;
+CompanionEffect.MODEL_URL = `${SCRIPT_FOLDER_URL}/Media/dance/model-lite.vrm`;
+CompanionEffect.DANCE_URL = `${SCRIPT_FOLDER_URL}/Media/dance/motion.vmd`;
+CompanionEffect.HEIGHT_PX = 220;
+
 /**
  * Usage: /xpmode
  */
@@ -5576,6 +5692,7 @@ class CustomTextTriggers {
       IdolEffect,
       HeartbeatEffect,
       XpMode,
+      CompanionEffect,
     ];
     if (CustomTextTriggers.has_init) {
       return;
