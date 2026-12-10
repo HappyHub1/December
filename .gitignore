@@ -1,2 +1,5 @@
 *.swp
 .DS_Store
+
+# Full-size original of Media/dance/model-lite.vrm (19 MB); only the lite copy is used
+Media/dance/model.vrm

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VRM Companion Test</title>
+  <!--
+    Serve over http (ES modules don't load from file://):
+      cd <repo root> && python3 -m http.server 8000
+      open http://localhost:8000/tests/vrm-companion-test.html
+    This loads the same self-contained bundle (vrm-dance/dist/vrm-companion.js)
+    that december.js loads, so if it works here it should work there.
+  -->
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: #1d1f24;
+      color: #ddd;
+      overflow: hidden;
+    }
+    nav {
+      height: 50px; background: #2b2e36; display: flex; align-items: center;
+      padding: 0 16px; gap: 12px; border-bottom: 1px solid #3a3e48;
+    }
+    nav b { color: #fff; }
+    .layout {
+      display: flex; gap: 16px; padding: 16px;
+      margin-top: 300px; /* leave headroom above the "video" so she can stand on it */
+    }
+    #videowrap {
+      flex: 1 1 60%; height: 340px; background: #000; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center; color: #555;
+      font-size: 22px;
+    }
+    #chatwrap {
+      flex: 0 0 340px; height: 280px; margin-top: 60px; background: #2b2e36;
+      border-radius: 4px; display: flex; flex-direction: column;
+    }
+    #messagebuffer { flex: 1; padding: 8px; overflow: auto; font-size: 13px; }
+    #chatline { margin: 8px; padding: 6px; background: #111; color: #eee; border: 1px solid #444; }
+    .panel {
+      position: fixed; top: 60px; left: 16px; z-index: 10001;
+      background: rgba(20,20,24,.9); padding: 10px 12px; border-radius: 6px; font-size: 12px;
+      max-width: 380px;
+    }
+    .panel button { margin: 2px; padding: 5px 10px; cursor: pointer; }
+    #actions { margin: 6px 0; max-width: 260px; }
+    #actions button { padding: 3px 7px; font-size: 12px; }
+    #status { color: #9cf; margin-top: 6px; }
+    .hint { color: #999; margin-top: 4px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <nav><b>December</b> <span>(mock page layout)</span></nav>
+
+  <div class="panel">
+    <div>
+      <button id="spawn">Spawn</button>
+      <button id="dance" disabled>Dance</button>
+      <button id="stopDance" disabled>Stop dance</button>
+      <button id="wave" disabled>Wave</button>
+      <button id="remove" disabled>Remove</button>
+    </div>
+    <div id="actions"></div>
+    <label>Size <input type="range" id="size" min="140" max="420" value="240"> <span id="sizeVal"></span>px</label>
+    <div id="status">Not loaded</div>
+    <div class="hint">
+      Drag her around and throw her. Click = wave, double-click = dance,
+      rub her head with the cursor = happy. Leave her sitting and she dozes off.
+      She hops between the video, the chat box and the bottom of the window.
+    </div>
+  </div>
+
+  <div class="layout">
+    <div id="videowrap">video player</div>
+    <div id="chatwrap">
+      <div id="messagebuffer">
+        <div>someone: hi</div>
+        <div>someone else: you can still click/select stuff under her empty space</div>
+      </div>
+      <input id="chatline" placeholder="type /companion, /companion <action>, /companion off">
+    </div>
+  </div>
+
+  <script type="module">
+    import { createCompanion, VrmCompanion } from '../vrm-dance/dist/vrm-companion.js';
+
+    const $ = (id) => document.getElementById(id);
+    const status = (m) => { $('status').textContent = m; };
+    let companion = null;
+    let loading = null;
+
+    // One button per chat action, same as `/companion <action>`.
+    for (const name of VrmCompanion.ACTIONS) {
+      const b = document.createElement('button');
+      b.textContent = name;
+      b.className = 'act';
+      b.disabled = true;
+      b.onclick = () => companion?.act(name);
+      $('actions').appendChild(b);
+    }
+    const setButtons = (on) => {
+      ['dance', 'stopDance', 'wave', 'remove'].forEach((id) => { $(id).disabled = !on; });
+      document.querySelectorAll('button.act').forEach((b) => { b.disabled = !on; });
+    };
+
+    $('size').oninput = () => { $('sizeVal').textContent = $('size').value; };
+    $('size').oninput();
+
+    async function spawn() {
+      if (companion) { companion.start(); return; }
+      if (loading) return loading;
+      loading = createCompanion({
+        vrmUrl: '../Media/dance/model-lite.vrm',
+        vmdUrl: '../Media/dance/motion.vmd',
+        heightPx: +$('size').value,
+        onStatus: status,
+      }).then((c) => {
+        companion = c;
+        window.companion = c;
+        setButtons(true);
+        status('Running');
+      }).catch((e) => { console.error(e); status('Error: ' + e.message); })
+        .finally(() => { loading = null; });
+      return loading;
+    }
+    function remove() {
+      companion?.dispose();
+      companion = null;
+      window.companion = null;
+      setButtons(false);
+      status('Removed');
+    }
+
+    $('spawn').onclick = spawn;
+    $('dance').onclick = () => companion?.dance();
+    $('stopDance').onclick = () => companion?.stopDance();
+    $('wave').onclick = () => companion?.wave();
+    $('remove').onclick = remove;
+    $('size').onchange = () => { if (companion) { remove(); spawn(); } };
+
+    $('chatline').addEventListener('keydown', async (e) => {
+      if (e.key !== 'Enter') return;
+      const parts = e.target.value.trim().toLowerCase().split(/\s+/);
+      e.target.value = '';
+      if (parts[0] !== '/companion') return;
+      // Same rules as CompanionEffect in december.js.
+      if (parts[1] === 'off') return remove();
+      if (!parts[1]) return spawn();
+      if (!companion) await spawn();
+      if (companion && !companion.act(parts[1])) status(`Unknown action "${parts[1]}"`);
+    });
+
+    spawn();
+  </script>
+</body>
+</html>

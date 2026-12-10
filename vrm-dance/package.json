@@ -1,0 +1,13 @@
+{
+  "name": "vrm-dance",
+  "private": true,
+  "description": "VRM dance player + browser desktop companion. Build output in dist/ is what december.js loads.",
+  "scripts": {
+    "build": "esbuild vrm-companion.js --bundle --format=esm --minify --target=es2020 --legal-comments=eof --outfile=dist/vrm-companion.js"
+  },
+  "devDependencies": {
+    "@pixiv/three-vrm": "3.4.2",
+    "esbuild": "0.24.2",
+    "three": "0.169.0"
+  }
+}
