@@ -45,6 +45,11 @@ Ground actions wait until she has landed. Unknown actions are ignored, with a co
   - anything with a `data-companion-platform` attribute
 
   She rescans them once a second, so layout changes and scrolling are picked up.
+- **Staying out of the way:**
+  - She never lands, walks or stands in front of the video player or the chat input (`opts.keepClear`). Platforms are split around them.
+  - When she drops in, she aims above a spot where she'll be fully visible. Her own jumps only target spots like that.
+  - Most viewers scroll down past the MOTD to the video, which cuts her off if she's on a box near the top. If she stays mostly off screen, or ends up in front of the video, for over a second, she moves. She walks to a clear part of her box, jumps to a fully visible one, or hops down, dropping through the box she was on.
+  - Scrolled to the video at 1280×800, she usually ends up on the bottom edge of the window, or on a box under the chat, beside the video rather than over it.
 
 ## Files
 
