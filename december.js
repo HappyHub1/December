@@ -5271,51 +5271,91 @@ class StormEffect {
 StormEffect.command = '/storm';
 
 /**
- * Usage (anyone): /snowball @user [count = 8]
- * Only the person named gets pelted; everyone else just sees the message.
+ * Usage (anyone): /snowball @user [count = 8] [quiet]
+ *   Only the person named gets pelted; everyone else just sees the message.
+ *   `quiet` throws them without the splat sound.
+ * Mods only:      /snowball @everyone [count] [quiet]
+ *
+ * Each viewer can also set snowballs at themselves to on, quiet (no sound)
+ * or off (the mod panel has the switch). Throws from non-mods are capped per
+ * thrower and in total, so nobody can get buried by the whole chat at once.
  */
 class SnowballEffect {
   static init() {
     SnowballEffect.state = {
       user_enabled: true,
+      mode: getOrDefault(CHANNEL.name + '_SNOWBALLS', 'on'),
       last_throw_by: new Map(),
+      received: [], // [time, count] of recent throws from non-mods
     };
+  }
+
+  static setMode(mode) {
+    if (!SnowballEffect.MODES.includes(mode)) {
+      return;
+    }
+    SnowballEffect.state.mode = mode;
+    setOpt(CHANNEL.name + '_SNOWBALLS', mode);
+    if (mode === 'off') {
+      SnowballEffect.stop();
+    }
   }
 
   static handleCommand(message_parts = [], other_args = {}) {
     const state = SnowballEffect.state;
-    if (!state.user_enabled) {
+    if (!state.user_enabled || state.mode === 'off') {
       return;
     }
     const target = (message_parts[0] || '').replace(/^@/, '');
-    if (!target || !CLIENT.name || target !== CLIENT.name.toLowerCase()) {
+    if (!target || !CLIENT.name) {
+      return;
+    }
+    const sender = (other_args.sender || '').toLowerCase();
+    const from_mod = CustomTextTriggers.isMod(other_args.sender);
+    const is_everyone = SnowballEffect.EVERYONE.includes(target);
+    if (is_everyone ? !from_mod : target !== CLIENT.name.toLowerCase()) {
       return;
     }
     // Old messages replayed when joining the channel don't count
-    if (other_args.time && Date.now() - other_args.time > SnowballEffect.MAX_AGE_MS) {
+    const now = Date.now();
+    if (other_args.time && now - other_args.time > SnowballEffect.MAX_AGE_MS) {
       return;
     }
     // Rate limit each thrower
-    const sender = (other_args.sender || '').toLowerCase();
-    const now = Date.now();
     const last = state.last_throw_by.get(sender) || 0;
     if (now - last < SnowballEffect.COOLDOWN_MS) {
       return;
     }
-    state.last_throw_by.set(sender, now);
 
-    let count = parseInt(message_parts[1], 10);
+    const words = message_parts.slice(1);
+    const quiet = state.mode === 'quiet' || words.includes('quiet') || words.includes('silent');
+    let count = parseInt(words.find((w) => /^\d+$/.test(w)), 10);
     if (!Number.isFinite(count) || count < 1) count = SnowballEffect.DEFAULT_COUNT;
-    count = Math.min(count, SnowballEffect.MAX_COUNT);
+    count = Math.min(count, from_mod ? SnowballEffect.MAX_COUNT : SnowballEffect.MAX_COUNT_VIEWER);
+
+    // However many people are throwing, only so many snowballs from viewers
+    // land on one person in a while. Mods aren't counted.
+    if (!from_mod) {
+      state.received = state.received.filter(
+        ([t]) => now - t < SnowballEffect.TARGET_WINDOW_MS
+      );
+      const taken = state.received.reduce((sum, [, n]) => sum + n, 0);
+      count = Math.min(count, SnowballEffect.TARGET_MAX - taken);
+      if (count <= 0) {
+        return;
+      }
+      state.received.push([now, count]);
+    }
+    state.last_throw_by.set(sender, now);
 
     const engine = StormEngineLoader.peek();
     if (engine) {
-      engine.throwSnowballs(count);
+      engine.throwSnowballs(count, quiet);
       return;
     }
     StormEngineLoader.get().then((e) => {
-      if (e && state.user_enabled) {
-        e.throwSnowballs(count);
+      if (e && state.user_enabled && state.mode !== 'off') {
+        e.throwSnowballs(count, quiet);
       }
     });
   }
@@ -5336,9 +5376,14 @@ class SnowballEffect {
 }
 SnowballEffect.command = null;
 SnowballEffect.public_command = '/snowball';
+SnowballEffect.MODES = ['on', 'quiet', 'off'];
+SnowballEffect.EVERYONE = ['everyone', 'all', 'here'];
 SnowballEffect.DEFAULT_COUNT = 8;
-SnowballEffect.MAX_COUNT = 30;
-SnowballEffect.COOLDOWN_MS = 4000;
+SnowballEffect.MAX_COUNT = 30; // per throw from a mod
+SnowballEffect.MAX_COUNT_VIEWER = 12; // per throw from anyone else
+SnowballEffect.COOLDOWN_MS = 4000; // per thrower
+SnowballEffect.TARGET_MAX = 30; // snowballs from viewers that can land on you...
+SnowballEffect.TARGET_WINDOW_MS = 30000; // ...in this long
 SnowballEffect.MAX_AGE_MS = 30000;
 
 /**

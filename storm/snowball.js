@@ -18,10 +18,10 @@ export class Snowballs {
     return this.queue.length > 0 || this.balls.length > 0 || this.splats.length > 0;
   }
 
-  throwAt(count, now) {
-    let t = now + 0.05;
+  throwAt(count, now, quiet = false) {
+    let t = Math.max(now, this.queue.length ? this.queue[this.queue.length - 1].at : 0) + 0.05;
     for (let i = 0; i < count; i++) {
-      this.queue.push({ at: t });
+      this.queue.push({ at: t, quiet });
       // Bursts with the odd pause, like someone actually throwing
       t += Math.random() < 0.2 ? 0.5 + Math.random() * 0.5 : 0.12 + Math.random() * 0.3;
     }
@@ -37,7 +37,7 @@ export class Snowballs {
   update(dt, now, viewW, viewH, onImpact) {
     const base = Math.min(viewW, viewH);
     while (this.queue.length && this.queue[0].at <= now) {
-      this.queue.shift();
+      const q = this.queue.shift();
       const rImpact = base * (0.06 + Math.random() * 0.045);
       this.balls.push({
         start: [viewW * (0.25 + Math.random() * 0.5), viewH * (0.3 + Math.random() * 0.3)],
@@ -47,6 +47,7 @@ export class Snowballs {
         t: 0,
         r: rImpact,
         seed: Math.random(),
+        quiet: q.quiet,
       });
     }
 
@@ -68,7 +69,7 @@ export class Snowballs {
         };
         this.splats.push(s);
         if (this.splats.length > 40) this.splats.shift();
-        this.thud(b.r / base);
+        if (!b.quiet) this.thud(b.r / base);
         if (onImpact) onImpact(s.x, s.y, s.r);
       }
     }

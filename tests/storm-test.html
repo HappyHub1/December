@@ -150,12 +150,16 @@
       <button data-cmd="/storm gusty left">gusty left</button>
       <button data-cmd="/storm strong right">strong right</button>
       <button data-cmd="/storm calm">calm</button>
+      <button data-cmd="/storm fierce gusty right">fierce gusty</button>
       <button data-cmd="/storm pile off">pile off</button>
       <button data-cmd="/storm pile on">pile on</button>
     </div>
     <div class="row">
       <button data-cmd="/snowball @naruze" data-as="haly">snowball me</button>
       <button data-cmd="/snowball @naruze 30" data-as="haly">x30</button>
+      <button data-cmd="/snowball @naruze 6 quiet" data-as="haly">quiet</button>
+      <button data-cmd="/snowball @everyone 10">@everyone (mod)</button>
+      <button data-cmd="/snowball @everyone 10" data-as="haly">@everyone (viewer)</button>
       <button data-cmd="/snow medium">old /snow</button>
       <button data-cmd="/snow off">/snow off</button>
       <button data-cmd="/effects_stop">effects_stop</button>
@@ -181,7 +185,9 @@
     window.addEventListener('error', (e) => window.__errors.push(`${e.message} @${e.filename}:${e.lineno}`));
 
     // Globals december.js expects from CyTube
-    const socket = { on() {}, emit() {} };
+    // Chat sent from this page (e.g. the mod panel) comes straight back as
+    // naruze's message
+    const socket = { on() {}, emit(ev, p) { if (ev === 'chatMsg') setTimeout(() => send(CLIENT.name, p.msg)); return socket; } };
     function getOrDefault(k, d) { return d === undefined ? '' : d; }
     const CHANNEL = { name: 'test' };
     const USEROPTS = {};

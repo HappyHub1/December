@@ -21,7 +21,7 @@ const STRIDE = 32; // bytes per particle (2 x vec4)
 const FLAKE_CAP = 3000000;
 const MAX_INTENSITY = 30;
 const DEFAULT_INTENSITY = 4;
-const WIND_PX_S = { light: 40, normal: 85, strong: 170 };
+const WIND_PX_S = { light: 40, normal: 85, strong: 170, fierce: 300 };
 const SOFTWARE_DEBRIS_CAP = 2048;
 const SOFTWARE_FLAKE_CAP = 6000;
 
@@ -72,9 +72,13 @@ export function parseStormArgs(parts) {
         out.strength = 'normal';
         break;
       case 'strong':
+        out.strength = 'strong';
+        break;
+      case 'fierce':
       case 'gale':
       case 'howling':
-        out.strength = 'strong';
+      case 'hurricane':
+        out.strength = 'fierce';
         break;
       case 'pile':
       case 'piles':
@@ -88,6 +92,11 @@ export function parseStormArgs(parts) {
     }
   }
   return out;
+}
+
+function smoothstep(a, b, x) {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
 }
 
 // ---------------------------------------------------------------------------
@@ -160,6 +169,8 @@ class StormEngine {
     this.flakeHoldUntil = 0;
     this.splats = [];
     this.blasts = [];
+    this.gustJets = [];
+    this.nextGustAt = 0;
     this.pendingGusts = [];
     this.mouse = { x: -1, y: -1, px: -1, py: -1, moved: false };
 
@@ -279,8 +290,8 @@ class StormEngine {
     st.active = true;
   }
 
-  throwSnowballs(count) {
-    this.snowballs.throwAt(count, this.time);
+  throwSnowballs(count, quiet = false) {
+    this.snowballs.throwAt(count, this.time, quiet);
   }
 
   clearSnowballs() {
@@ -510,7 +521,7 @@ class StormEngine {
     }
     if (!st.active) windTarget = this.windBase;
     this.windBase += (windTarget - this.windBase) * (1 - Math.exp(-dt / 2.0));
-    const gustTarget = st.gusty ? 1 : 0.12;
+    const gustTarget = st.gusty ? (st.strength === 'fierce' ? 1.4 : 1) : 0.12;
     this.gust += (gustTarget - this.gust) * (1 - Math.exp(-dt / 2.0));
 
     // Scale of the work
@@ -567,7 +578,7 @@ class StormEngine {
       this.updatePool(this.flakes, 0, this.flakeProcessed, dt, viewW, viewH, collide);
     }
     this.updatePool(this.debris, 1, this.debris.cap, dt, viewW, viewH, st.pile ? 1 : 0);
-    this.depositAndRelax(dt, st.active);
+    this.depositAndRelax(dt, st.active, viewW, viewH);
     this.render(viewW, viewH);
 
     // Shut down once everything has settled
@@ -616,6 +627,7 @@ class StormEngine {
   }
 
   collectForces(dt, viewW, viewH) {
+    this.driveGusts(dt, viewW, viewH);
     const m = this.mouse;
     if (m.moved && m.px >= 0 && dt > 0) {
       const vx = (m.x - m.px) / dt;
@@ -650,6 +662,42 @@ class StormEngine {
     }
   }
 
+  // Gusts: jets of wind that sweep across the screen downwind. They're
+  // pushed into the wind sim as moving splats (the pressure solve would
+  // flatten gust fronts baked into the ambient wind). Strong ones scour the
+  // tops off the piles as they pass.
+  driveGusts(dt, viewW, viewH) {
+    const st = this.storm;
+    const level = st.active && st.gusty ? this.gust : 0;
+    if (level > 0.5 && this.time >= this.nextGustAt && this.gustJets.length < 2) {
+      const base = Math.abs(this.windBase);
+      const dir = this.windBase < -1 ? -1 : this.windBase > 1 ? 1 : Math.random() < 0.5 ? -1 : 1;
+      const r = Math.min(viewW, viewH) * (0.1 + Math.random() * 0.1);
+      this.gustJets.push({
+        x: dir > 0 ? -r : viewW + r,
+        y: viewH * (0.1 + Math.random() * 0.85),
+        dir,
+        r,
+        speed: Math.max(base, 60) * 1.4 + 120,
+        extra: (base * 1.2 + 150) * level * (0.7 + Math.random() * 0.6),
+        drift: (Math.random() - 0.5) * 80,
+      });
+      this.nextGustAt = this.time + (1.2 + Math.random() * 2.8) / level;
+    }
+    for (let i = this.gustJets.length - 1; i >= 0; i--) {
+      const g = this.gustJets[i];
+      g.x += g.dir * g.speed * dt;
+      g.y += g.drift * dt;
+      if (g.x < -g.r * 2 || g.x > viewW + g.r * 2) {
+        this.gustJets.splice(i, 1);
+        continue;
+      }
+      // Ease in at the edge so it doesn't start as a wall
+      const k = g.extra * Math.min(0.04, dt * 0.45);
+      this.splats.push({ x: g.x, y: g.y, fx: g.dir * k, fy: -k * 0.08, r: g.r });
+    }
+  }
+
   onImpact(x, y, r) {
     this.blasts.push({ x, y, r: r * 1.25, until: this.time + 0.25, burstUntil: this.time + 0.12 });
     this.splats.push({ x, y, fx: 0, fy: -260, r: r * 1.6 });
@@ -663,7 +711,9 @@ class StormEngine {
     const s = this.surfaces;
     if (st.active && st.pile && s.listCount > 0) {
       // Spindrift: powder blown off the tops of piles where it's windy
-      E.push({ a: [2, 0, 0, 0], rate: 60 + this.I * 30, speed: 30, z: 50, w: 170 });
+      // Far more of it in a gale, when the gusts are scouring the piles
+      const gale = smoothstep(150, 450, Math.abs(this.windBase) * (1 + this.gust));
+      E.push({ a: [2, 0, 0, 0], rate: (60 + this.I * 30) * (1 + 8 * gale), speed: 30 + 60 * gale, z: 50, w: 170 });
     }
     for (const rec of s.collapsing) {
       E.push({ a: [0, rec.row, 0, 1], rate: 2500, speed: 25 });
@@ -846,7 +896,7 @@ class StormEngine {
     pool.cur = dst;
   }
 
-  depositAndRelax(dt, active) {
+  depositAndRelax(dt, active, viewW, viewH) {
     const gl = this.gl;
     const P = this.P;
     // Unbind the atlas from texture units before rendering into it
@@ -874,6 +924,13 @@ class StormEngine {
     gl.uniform1f(P.relax.u.u_k, Math.min(0.25, 0.25 * dt * 60));
     gl.uniform1f(P.relax.u.u_melt, active ? 0 : 4 * dt);
     gl.uniform1f(P.relax.u.u_talus, 0.55);
+    this.bindTex(0, this.vel.read.tex);
+    gl.uniform1i(P.relax.u.u_wind, 0);
+    gl.uniform2f(P.relax.u.u_view, viewW, viewH);
+    gl.uniform1f(P.relax.u.u_scour, active && this.storm.pile ? 5 * dt : 0);
+    // Only gusts well above the steady wind dig in
+    const scourFrom = Math.abs(this.windBase) * 1.25 + 120;
+    gl.uniform2f(P.relax.u.u_scourRange, scourFrom, scourFrom + 350);
     this.fullscreen(this.atlas.write);
     this.atlas.swap();
     gl.bindVertexArray(null);

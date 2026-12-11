@@ -57,7 +57,7 @@ float fbm(vec2 p) {
 void flakeProps(uint id, out float z, out float s, out float size, out float fall) {
   z = rnd2(id, 11u);
   float bs = rnd2(id, 12u);
-  s = z < 0.93 ? mix(0.38, 1.0, z / 0.93) : mix(1.9, 4.2, (z - 0.93) / 0.07);
+  s = z < 0.93 ? mix(0.38, 1.0, z / 0.93) : mix(1.5, 3.0, (z - 0.93) / 0.07);
   size = mix(2.0, 5.0, bs * bs) * s;
   fall = mix(24.0, 52.0, rnd2(id, 13u)) * pow(s, 0.9);
 }
@@ -274,7 +274,8 @@ void debris(uint id) {
 
     bool dead = pos.y > u_view.y + 20.0 || pos.x < -80.0 || pos.x > u_view.x + 80.0 ||
                 age > (kind < 2.0 ? 14.0 : 3.0);
-    if (!dead && kind < 2.0 && age > 0.3 && vel.y > 0.0 && u_pile > 0.5 && inView(pos)) {
+    if (!dead && kind < 2.0 && age > 0.3 && vel.y > 0.0 && u_pile > 0.5 && inView(pos) &&
+        (length(w) < 240.0 || age > 4.0)) {
       if (hitPile(pos, prevY, -1, evtData)) {
         evt = kind - 1.0;
         dead = true;
@@ -346,6 +347,10 @@ uniform sampler2D u_rows;
 uniform float u_k;
 uniform float u_melt;
 uniform float u_talus;
+uniform sampler2D u_wind;
+uniform vec2 u_view;
+uniform float u_scour;
+uniform vec2 u_scourRange;
 out vec4 o;
 void main() {
   ivec2 c = ivec2(gl_FragCoord.xy);
@@ -369,6 +374,14 @@ void main() {
   float ls = hasL ? l : h;
   float rs = hasR ? r : h;
   float nh = h + flow * u_k + (ls + rs - 2.0 * h) * u_k * 0.2 - u_melt;
+  // Strong gusts scour the top layer off (spindrift shows it blowing away).
+  // Peaks stick up into the wind and go first.
+  if (u_scour > 0.0 && h > 0.0) {
+    vec2 sp2 = vec2(R0.x + (float(c.x) + 0.5) * sp, R0.y - h - 2.0);
+    float w = length(texture(u_wind, clamp(sp2 / u_view, 0.0, 1.0)).xy);
+    float exposed = 1.0 + clamp(h - 0.5 * (ls + rs), 0.0, 1.5);
+    nh -= u_scour * smoothstep(u_scourRange.x, u_scourRange.y, w) * exposed;
+  }
   o = vec4(clamp(nh, 0.0, R0.w), 0.0, 0.0, 0.0);
 }
 `;
@@ -398,14 +411,15 @@ float psi(vec2 p, float t) {
 }
 vec2 ambient(vec2 p) {
   float t = u_time;
-  float speed = max(length(u_base), 60.0);
   vec2 dir = length(u_base) > 1.0 ? normalize(u_base) : vec2(1.0, 0.0);
   vec2 perp = vec2(-dir.y, dir.x);
-  float along = dot(p, dir);
-  // Gust fronts that travel downwind across the screen
-  float g = vnoise(vec2(along / 650.0 - t * speed / 650.0, dot(p, perp) / 1400.0 + t * 0.03));
-  g = smoothstep(0.42, 0.92, g);
-  float gustMul = 1.0 + u_gust * (g * 2.6 - 0.35);
+  // Gusts. Speed changes along the wind would be flattened by the pressure
+  // solve, so gusts vary across it instead: lanes of faster wind that wander,
+  // plus surges of the whole field. (Traveling gusts come in as splats.)
+  float lane = vnoise(vec2(dot(p, perp) / 420.0, t * 0.35));
+  float surge = vnoise(vec2(t * 0.4, 7.3));
+  float g = clamp(lane * 0.6 + surge * 0.6 - 0.2, 0.0, 1.0);
+  float gustMul = max(0.45, 1.0 + u_gust * ((lane - 0.5) * 1.6 + (surge - 0.35) * 1.0));
   // Eddies drift with the base wind
   vec2 q = p - u_base * t * 0.6;
   float e = 6.0;
@@ -635,7 +649,10 @@ void main() {
       alpha = 0.92;
       type = 1.0;
     } else {
-      alpha = mix(0.34, 0.16, (z - 0.93) / 0.07);
+      // Only some of the closest flakes are drawn; a screen full of big
+      // blurry ones looks like dirt on the lens
+      if (rnd2(id, 18u) > 0.55) return;
+      alpha = mix(0.5, 0.26, (z - 0.93) / 0.07);
       type = 2.0;
     }
     alpha *= smoothstep(0.0, 1.0 + rnd2(id, 17u) * 1.5, a_p1.x);
@@ -665,7 +682,9 @@ void main() {
   float sp = length(vel);
   vec2 ax = sp > 1.0 ? vel / sp : vec2(0.0, 1.0);
   // Chunks are heavy and slow to blur; flakes streak in strong wind
-  float L = type > 3.5 ? min(sp * 0.004, r * 1.2) : min(sp * 0.018, r * 6.0);
+  float L = type > 3.5 ? min(sp * 0.004, r * 1.2)
+          : type > 1.5 && type < 2.5 ? min(sp * 0.01, r * 2.0)
+          : min(sp * 0.018, r * 6.0);
   alpha *= r / (r + L * 0.6);
   vec2 perp = vec2(-ax.y, ax.x);
   float pad = r + 1.5 / u_px;
@@ -720,9 +739,8 @@ void main() {
       a = mix(a, clamp(star, 0.0, 1.0), crystal);
     }
   } else if (v_type < 2.5) {
-    // Out-of-focus foreground flake: soft disc with a faint brighter rim
-    float disc = smoothstep(1.0, 1.0 - max(aa * 2.0, 0.12), rn);
-    a = disc * (0.75 + 0.25 * smoothstep(0.55, 0.95, rn));
+    // Out-of-focus foreground flake: a soft glow with no hard edge
+    a = exp(-rn * rn * 3.2) * (1.0 - smoothstep(0.75, 1.0, rn));
     col = vec3(0.98, 0.99, 1.0);
   } else {
     // Snowball chunk: lumpy and lit from the upper left
