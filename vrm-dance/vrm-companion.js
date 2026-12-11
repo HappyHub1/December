@@ -40,8 +40,9 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const smooth01 = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 
 const DEFAULT_PLATFORMS = [
-  // CyTube layout
-  '#videowrap', '#chatwrap', '#userlist', '#playlistrow .well', '#pollwrap .well',
+  // CyTube layout. #chatline is the chat input bar: she can stand and sit on
+  // top of it (it's still keep-clear, so she never stands in front of it).
+  '#videowrap', '#chatwrap', '#chatline', '#userlist', '#playlistrow .well', '#pollwrap .well',
   // generic
   '[data-companion-platform]',
 ].join(', ');
@@ -108,6 +109,7 @@ export class VrmCompanion extends VrmDancer {
     this.sleepLevel = 0;
     this.petLevel = 0;
     this._misplacedT = 0;
+    this._settleUntil = 0;
     this._clearRects = [];
     this.lastInteraction = 0;
     this.hovered = false;
@@ -500,7 +502,7 @@ export class VrmCompanion extends VrmDancer {
     }
     if (!el.isConnected) return null;
     const r = el.getBoundingClientRect();
-    if (r.width < 140 || r.height < 24) return null;
+    if (r.width < 140 || r.height < 16) return null;
     // Needs room above to stand, and must be on screen.
     if (r.top < this.opts.heightPx * 0.55 || r.top > this.viewH - 24) return null;
     const margin = 0.22;
@@ -582,7 +584,10 @@ export class VrmCompanion extends VrmDancer {
    */
   _checkPlacement(dt) {
     const calm = ['idle', 'sit', 'stretch'].includes(this.mode);
-    if (!calm || !this.line || this._press || this._pending) { this._misplacedT = 0; return; }
+    if (!calm || !this.line || this._press || this._pending || this.time < this._settleUntil) {
+      this._misplacedT = 0;
+      return;
+    }
     const x = this.root.position.x;
     const bad = this._visFrac(this.line) < GOOD_VIS - 0.05 || !this._segAt(x);
     this._misplacedT = bad ? this._misplacedT + dt : 0;
@@ -609,6 +614,11 @@ export class VrmCompanion extends VrmDancer {
     const jump = this._findJump(true);
     if (jump) {
       this._setMode('jumpPrep', 0.25, { vx: jump.vx, vy: jump.vy, faceYaw: Math.sign(jump.dx) * 0.6, ignoreEl: jump.ignoreEl });
+    } else if (!this.line?.el) {
+      // Already on the floor and there's nowhere better (e.g. scrolled down so
+      // the video and chat fill the window): stay put instead of hopping in
+      // place over and over. Look again in a bit, in case the layout changes.
+      this._settleUntil = this.time + 8;
     } else {
       const from = this.line?.el;
       this.support = null;

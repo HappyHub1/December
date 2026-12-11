@@ -5286,6 +5286,10 @@ class SnowballEffect {
     SnowballEffect.state = {
       user_enabled: true,
       mode: getOrDefault(CHANNEL.name + '_SNOWBALLS', 'on'),
+      // Whether a mod has started a snowball fight. Until then only mods can
+      // throw. Set by `/snowball on|off` from a mod, including replays of
+      // those messages from the chat history when joining.
+      fights: false,
       last_throw_by: new Map(),
       received: [], // [time, count] of recent throws from non-mods
     };
@@ -5304,15 +5308,35 @@ class SnowballEffect {
 
   static handleCommand(message_parts = [], other_args = {}) {
     const state = SnowballEffect.state;
+    const from_mod = CustomTextTriggers.isMod(other_args.sender);
+    const first = message_parts[0] || '';
+
+    // `/snowball on` / `/snowball off` (mods): start or end a snowball fight.
+    // Tracked even with snowballs turned off locally, so it's right if this
+    // viewer turns them back on. (Target `@on` to throw at someone named "on".)
+    if (from_mod && SnowballEffect.FIGHT_WORDS.hasOwnProperty(first)) {
+      state.fights = SnowballEffect.FIGHT_WORDS[first];
+      return;
+    }
+
+    // Outside a fight only mods can throw. The check happens on the target's
+    // screen, since anyone can type the command.
+    if (!from_mod && !state.fights) {
+      const fresh = !other_args.time || Date.now() - other_args.time < SnowballEffect.MAX_AGE_MS;
+      if (other_args.did_send_the_message && fresh) {
+        SnowballEffect.notice("There's no snowball fight on right now. A mod has to start one first.");
+      }
+      return;
+    }
+
     if (!state.user_enabled || state.mode === 'off') {
       return;
     }
-    const target = (message_parts[0] || '').replace(/^@/, '');
+    const target = first.replace(/^@/, '');
     if (!target || !CLIENT.name) {
       return;
     }
     const sender = (other_args.sender || '').toLowerCase();
-    const from_mod = CustomTextTriggers.isMod(other_args.sender);
     const is_everyone = SnowballEffect.EVERYONE.includes(target);
     if (is_everyone ? !from_mod : target !== CLIENT.name.toLowerCase()) {
       return;
@@ -5365,6 +5389,19 @@ class SnowballEffect {
     });
   }
 
+  /** A line in this viewer's chat only (nobody else sees it). */
+  static notice(text) {
+    const buffer = document.getElementById('messagebuffer');
+    if (!buffer) {
+      return;
+    }
+    const line = document.createElement('div');
+    line.className = 'server-msg-reconnect';
+    line.textContent = text;
+    buffer.appendChild(line);
+    buffer.scrollTop = buffer.scrollHeight;
+  }
+
   static stop() {
     const engine = StormEngineLoader.peek();
     if (engine) engine.clearSnowballs();
@@ -5382,6 +5419,8 @@ class SnowballEffect {
 SnowballEffect.command = null;
 SnowballEffect.public_command = '/snowball';
 SnowballEffect.MODES = ['on', 'quiet', 'off'];
+// `/snowball <word>` from a mod: does it start (true) or end (false) a fight?
+SnowballEffect.FIGHT_WORDS = { on: true, start: true, off: false, stop: false, end: false };
 SnowballEffect.EVERYONE = ['everyone', 'all', 'here'];
 SnowballEffect.DEFAULT_COUNT = 8; // mods, when no count is given
 SnowballEffect.MAX_COUNT = 30; // most a mod can throw at once
@@ -5732,13 +5771,30 @@ class CompanionEffect {
   static init() {
     CompanionEffect.state = {
       user_enabled: true,
-      companion: null,
-      loading: null,
+      // model name -> running companion
+      companions: new Map(),
+      // model name -> promise of a companion that's still loading
+      loading: new Map(),
+      // Bumped by stop-all; per-model counters are bumped by stopping one.
       generation: 0,
+      model_generation: new Map(),
+      bundle: null,
     };
   }
 
-  static async importBundle() {
+  static importBundle() {
+    // One copy of three.js etc. shared by every companion.
+    const state = CompanionEffect.state;
+    if (!state.bundle) {
+      state.bundle = CompanionEffect.loadBundle().catch((err) => {
+        state.bundle = null;
+        throw err;
+      });
+    }
+    return state.bundle;
+  }
+
+  static async loadBundle() {
     const url = CompanionEffect.BUNDLE_URL;
     try {
       return await import(url);
@@ -5756,45 +5812,60 @@ class CompanionEffect {
     }
   }
 
-  static spawn() {
+  static spawn(name) {
     const state = CompanionEffect.state;
-    if (state.companion) {
-      return Promise.resolve(state.companion);
+    const model = CompanionEffect.MODELS[name];
+    if (state.companions.has(name)) {
+      return Promise.resolve(state.companions.get(name));
     }
-    if (state.loading) {
-      return state.loading;
+    if (state.loading.has(name)) {
+      return state.loading.get(name);
     }
 
-    const generation = ++state.generation;
-    state.loading = (async () => {
+    const generation = state.generation;
+    const model_generation = state.model_generation.get(name) || 0;
+    const promise = (async () => {
       const mod = await CompanionEffect.importBundle();
       const companion = await mod.createCompanion({
-        vrmUrl: CompanionEffect.MODEL_URL,
+        vrmUrl: model.url,
         vmdUrl: CompanionEffect.DANCE_URL,
-        heightPx: CompanionEffect.HEIGHT_PX,
+        heightPx: model.heightPx,
       });
       // Turned off (or disabled) while we were loading.
-      if (generation !== state.generation || !state.user_enabled) {
+      if (generation !== state.generation
+        || model_generation !== (state.model_generation.get(name) || 0)
+        || !state.user_enabled) {
         companion.dispose();
         return null;
       }
-      state.companion = companion;
+      state.companions.set(name, companion);
       return companion;
     })().catch((err) => {
-      console.error('[companion] failed to load', err);
+      console.error(`[companion] failed to load ${name}`, err);
       return null;
     }).finally(() => {
-      state.loading = null;
+      state.loading.delete(name);
     });
-    return state.loading;
+    state.loading.set(name, promise);
+    return promise;
   }
 
-  static stop() {
+  /** Removes one companion, or all of them when `name` is omitted. */
+  static stop(name) {
     const state = CompanionEffect.state;
-    state.generation++;
-    if (state.companion) {
-      state.companion.dispose();
-      state.companion = null;
+    if (name === undefined) {
+      state.generation++;
+      for (const companion of state.companions.values()) {
+        companion.dispose();
+      }
+      state.companions.clear();
+      return;
+    }
+    state.model_generation.set(name, (state.model_generation.get(name) || 0) + 1);
+    const companion = state.companions.get(name);
+    if (companion) {
+      companion.dispose();
+      state.companions.delete(name);
     }
   }
 
@@ -5807,42 +5878,73 @@ class CompanionEffect {
     CompanionEffect.stop();
   }
 
-  static handleCommand(message_parts = [], other_args = {}) {
-    const [arg] = message_parts;
-    if (arg === 'off') {
-      CompanionEffect.stop();
-      return;
-    }
-    if (!CompanionEffect.state.user_enabled) {
-      return;
-    }
-
-    // `/companion` alone spawns her, or drops her back in from the top if
-    // she's already here. `/companion <action>` spawns her if needed and
-    // then tells her what to do (dance, sit, sleep, jump, yeet, ...). After
-    // the action she goes back to doing her own thing.
-    const already_here = !!CompanionEffect.state.companion;
-    CompanionEffect.spawn().then((companion) => {
+  /** Spawns `name` if needed, then runs `action` (or drops her in again). */
+  static summon(name, action) {
+    const already_here = CompanionEffect.state.companions.has(name);
+    CompanionEffect.spawn(name).then((companion) => {
       if (!companion) {
         return;
       }
-      if (!arg) {
+      if (!action) {
         if (already_here) {
           companion.start();
         }
         return;
       }
-      if (!companion.act(arg)) {
-        console.warn(`[companion] unknown action "${arg}"`);
+      if (!companion.act(action)) {
+        console.warn(`[companion] unknown action "${action}"`);
       }
     });
+  }
+
+  static handleCommand(message_parts = [], other_args = {}) {
+    const state = CompanionEffect.state;
+    const parts = message_parts.map((p) => p.toLowerCase());
+
+    // `/companion <model> [action]` targets one model, spawning her if needed.
+    // Several models can be out at once.
+    if (Object.hasOwn(CompanionEffect.MODELS, parts[0])) {
+      const [name, action] = parts;
+      if (action === 'off') {
+        CompanionEffect.stop(name);
+        return;
+      }
+      if (state.user_enabled) {
+        CompanionEffect.summon(name, action);
+      }
+      return;
+    }
+
+    // `/companion [action]` with no model applies to every companion that's
+    // out, or spawns the default one if nobody is. `/companion off` removes
+    // them all.
+    const [action] = parts;
+    if (action === 'off') {
+      CompanionEffect.stop();
+      return;
+    }
+    if (!state.user_enabled) {
+      return;
+    }
+    const names = new Set([...state.companions.keys(), ...state.loading.keys()]);
+    if (names.size === 0) {
+      names.add(CompanionEffect.DEFAULT_MODEL);
+    }
+    for (const name of names) {
+      CompanionEffect.summon(name, action);
+    }
   }
 }
 CompanionEffect.command = '/companion';
 CompanionEffect.BUNDLE_URL = `${SCRIPT_FOLDER_URL}/vrm-dance/dist/vrm-companion.js`;
-CompanionEffect.MODEL_URL = `${SCRIPT_FOLDER_URL}/Media/dance/model-lite.vrm`;
 CompanionEffect.DANCE_URL = `${SCRIPT_FOLDER_URL}/Media/dance/motion.vmd`;
-CompanionEffect.HEIGHT_PX = 220;
+// Models `/companion <name>` can spawn. heightPx is her on-screen height,
+// set per model so they stay roughly to scale with each other.
+CompanionEffect.MODELS = {
+  haruhi: { url: `${SCRIPT_FOLDER_URL}/Media/dance/model-lite.vrm`, heightPx: 220 },
+  taiga: { url: `${SCRIPT_FOLDER_URL}/Media/dance/taiga-lite.vrm`, heightPx: 195 },
+};
+CompanionEffect.DEFAULT_MODEL = 'haruhi';
 
 /**
  * Usage: /xpmode
@@ -6191,11 +6293,17 @@ const ModPanel = {
     snowballMode() {
       return SnowballEffect.state.mode;
     },
+    snowballFights() {
+      return SnowballEffect.state.fights;
+    },
     setSnowballMode(mode) {
       SnowballEffect.setMode(mode);
     },
     punchCharacters() {
       return Object.values(PunchEffect.characters).map((c) => c.index);
+    },
+    companionModels() {
+      return Object.keys(CompanionEffect.MODELS);
     },
     onClose() {
       ModPanel.open = false;

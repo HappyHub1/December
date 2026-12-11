@@ -1,7 +1,7 @@
 All commands are case-insensitive regarding the command name itself (e.g., `/snow` or `/SNOW`), but parameter sensitivity varies. Commands are generally restricted to Moderators/Admins based on the logic found in `formatChatMessage`.
 
 ### Mod Panel
-Mods get a **Mod panel** button under the chat. It opens a panel with buttons for every effect below: storm level and wind, snowball throws, snow levels, overlays, the companion, the wheel, punch, TL notes, the soundboard and fake votes. Each button sends the same command you'd type in chat, so it reaches everyone the usual way. You can drag the panel by its title bar and fold away sections you don't use. It remembers where you left it.
+Mods get a **Mod panel** button under the chat. It opens a panel with buttons for every effect below: storm level and wind, starting and ending snowball fights, snowball throws, snow levels, overlays, the companions (pick one model or everyone), the wheel, punch, TL notes, the soundboard and fake votes. Each button sends the same command you'd type in chat, so it reaches everyone the usual way. You can drag the panel by its title bar and fold away sections you don't use. It remembers where you left it.
 
 ### Global Controls
 These commands control the effects system globally or locally for the user.
@@ -73,9 +73,11 @@ Adds a disco overlay with a disco ball, spotlights, and sparkles.
 #### `/companion`
 Spawns a 3D desktop companion (VRM avatar) that lives on the page. On her own she stands on the video and chat boxes, walks around, jumps between them, sits on edges and dozes off, stretches, looks at your cursor, and sometimes dances a few bars. Anyone can drag her to pick her up and throw her; click to wave (or wake her up), double-click to dance, rub her head for a happy face. Commands tell her to do one thing, then she goes back to doing her own thing.
 
-The first `/companion` loads `vrm-dance/dist/vrm-companion.js` (~750 KB, three.js + three-vrm bundled) and the model `Media/dance/model-lite.vrm` (~13 MB) in the background, then caches them for the rest of the session. Each viewer runs their own copy, so her wandering differs per viewer but commands reach everyone. See `vrm-dance/README.md` for how it works and how to rebuild.
-* **Syntax:** `/companion [action]`
-* **Stop:** `/companion off`
+There are several models, and any number of them can be out at once: `haruhi` (the default) and `taiga`. The first `/companion` loads `vrm-dance/dist/vrm-companion.js` (~750 KB, three.js + three-vrm bundled) once, plus each model the first time she's summoned (`Media/dance/model-lite.vrm` ~13 MB, `Media/dance/taiga-lite.vrm` ~15 MB), then caches them for the rest of the session. Each viewer runs their own copy, so their wandering differs per viewer but commands reach everyone. See `vrm-dance/README.md` for how it works, how to rebuild and how to add a model.
+* **Syntax:** `/companion [model] [action]`
+    * With a model (`/companion taiga dance`), the command goes to that companion only, and spawns her first if she isn't out.
+    * Without a model (`/companion dance`), it goes to every companion that's out. If nobody is out, it spawns `haruhi`.
+* **Stop:** `/companion off` removes them all. `/companion <model> off` removes just that one.
 * **Actions:**
     * none: spawn her, or drop her back in from the top if she's already here (`drop` does the same)
     * `dance`: the full dance · `vibe`: a short random bit of it · `stop`: stop whatever she's doing
@@ -144,7 +146,11 @@ Renders a spinning SVG wheel on screen to make a random selection.
     * `choices`: A comma or space-separated list of items to put on the wheel.
 
 #### `/snowball`
-**Anyone can use this one.** Pelts one person with snowballs. They splat on that person's screen and knock snow off whatever they hit. Everyone else only sees the chat message.
+**Anyone can use this one during a snowball fight.** Pelts one person with snowballs. They splat on that person's screen and knock snow off whatever they hit. Everyone else only sees the chat message.
+* **Fights:** viewers can only throw while a mod has a snowball fight going. Outside a fight, viewers' snowballs don't land, and the thrower gets a note in their own chat saying so. Mods can throw any time.
+    * `/snowball on` (or `start`) starts a fight. `/snowball off` (or `stop`, `end`) ends it. Mods only. Both are also in the mod panel.
+    * Someone who joins mid-fight picks it up from the chat history, as long as the mod who started it is still in the channel and the message is still in the history. Otherwise they treat it as no fight until the next `/snowball on`.
+    * To throw at someone actually named "on" or "off", use the `@`: `/snowball @on`.
 * **Syntax:** `/snowball @user [quiet]` throws one snowball.
 * **Mods only:**
     * `/snowball @user [count] [quiet]` throws a barrage (default 8, max 30).

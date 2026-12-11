@@ -8,8 +8,10 @@
 //   users()                names in the userlist
 //   stormState()           the running storm's settings, or null
 //   snowballMode()         'on' | 'quiet' | 'off' for this viewer
+//   snowballFights()       true while a mod-started snowball fight is on
 //   setSnowballMode(mode)
 //   punchCharacters()      ['ami', ...]
+//   companionModels()      ['haruhi', ...]
 //   onClose()              the panel closed itself
 // }
 
@@ -162,7 +164,9 @@ function openPanel(ctx) {
   };
   const sbMode = select([['on', 'On'], ['quiet', 'No sound'], ['off', 'Off']], ctx.snowballMode());
   sbMode.addEventListener('change', () => ctx.setSnowballMode(sbMode.value));
+  const sbFight = el('span', { class: 'dmp-hint' });
   section('snowball', 'Snowballs',
+    row(label('Fight'), btn('Start', '/snowball on'), btn('End', '/snowball off', 'dmp-off'), sbFight),
     row(sbTarget, sbList, sbCount, go('Throw', () => sbCmd(sbTarget.value))),
     row(el('label', { class: 'dmp-check' }, sbQuiet, 'No sound'), go('Everyone', () => sbCmd('everyone'), 'dmp-hot')),
     row(label('At me'), sbMode, el('span', { class: 'dmp-hint' }, 'only on this screen')),
@@ -201,9 +205,16 @@ function openPanel(ctx) {
   );
 
   // ---------------- Companion
+  // Pick a model to spawn or remove her, or to send actions to just her.
+  // "Everyone" sends actions to all companions that are out.
+  const models = ctx.companionModels ? ctx.companionModels() : [];
+  const who = select([['', 'Everyone'], ...models], '');
+  const toWho = (rest) => ['/companion', who.value, rest].filter(Boolean).join(' ');
+  const whoBtn = (text, rest, cls = '') =>
+    el('button', { class: 'dmp-b ' + cls, on: { click: () => send(toWho(rest)) } }, text);
   section('companion', 'Companion',
-    row(btn('Spawn', '/companion'), off('/companion off')),
-    row(...COMPANION.map((a) => btn(a, '/companion ' + a))),
+    row(label('Who'), who, whoBtn('Spawn', ''), whoBtn('Off', 'off', 'dmp-off')),
+    row(...COMPANION.map((a) => whoBtn(a, a))),
   );
 
   // ---------------- Interactive
@@ -341,6 +352,9 @@ function openPanel(ctx) {
   });
 
   const describe = () => {
+    if (ctx.snowballFights) {
+      sbFight.textContent = ctx.snowballFights() ? 'on: anyone can throw' : 'off: only mods can throw';
+    }
     const st = ctx.stormState();
     if (!st || !st.active) {
       stormStatus.textContent = st ? 'Stopping (melting)' : 'Not running';
