@@ -18,6 +18,7 @@ These commands control the effects system globally or locally for the user.
 Enables a WebGL snow overlay on the screen.
 * **Syntax:** `/snow [level]`
 * **Stop:** `/snow off`
+* Sending `/snow <level>` while it's already snowing changes the level in place.
 * **Parameters (Level):**
     * `low`, `dust`, `light` (Light snow)
     * `medium`, `normal` (Default)
