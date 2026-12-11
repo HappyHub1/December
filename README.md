@@ -1,5 +1,8 @@
 All commands are case-insensitive regarding the command name itself (e.g., `/snow` or `/SNOW`), but parameter sensitivity varies. Commands are generally restricted to Moderators/Admins based on the logic found in `formatChatMessage`.
 
+### Mod Panel
+Mods get a **Mod panel** button under the chat. It opens a panel with buttons for every effect below: storm level and wind, snowball throws, snow levels, overlays, the companion, the wheel, punch, TL notes, the soundboard and fake votes. Each button sends the same command you'd type in chat, so it reaches everyone the usual way. You can drag the panel by its title bar and fold away sections you don't use. It remembers where you left it.
+
 ### Global Controls
 These commands control the effects system globally or locally for the user.
 
@@ -34,8 +37,8 @@ A heavier, more realistic snowstorm, separate from `/snow`. Wind pushes the snow
     * A number sets the intensity (default `4`). 1–5 is normal snow, 10 is a blizzard. Above 10 it adds more snow, a sharper render and a finer wind sim, up to `30`. If someone's frames get dangerously slow, their client scales the extras back by itself.
     * `left`, `right`: wind direction.
     * `calm`: no wind.
-    * `gusty` / `steady`: gusts on or off.
-    * `light`, `windy`, `strong`: wind strength.
+    * `gusty` / `steady`: gusts on or off. Gusts come in surges and sweep across the screen. Strong ones scour snow off the piles and blow it away.
+    * `light`, `windy`, `strong`, `fierce`: wind strength. `fierce gusty` strips the piles the most.
     * `pile off` / `pile on`: whether snow settles on things (turning it off makes the piles crumble).
 * Moving the mouse through the snow pushes it around and knocks piles off. New chat messages blow a gust through the chat.
 
@@ -142,11 +145,14 @@ Renders a spinning SVG wheel on screen to make a random selection.
 
 #### `/snowball`
 **Anyone can use this one.** Pelts one person with snowballs. They splat on that person's screen and knock snow off whatever they hit. Everyone else only sees the chat message.
-* **Syntax:** `/snowball @user [count]`
+* **Syntax:** `/snowball @user [count] [quiet]`
+* **Mods only:** `/snowball @everyone [count] [quiet]` pelts everyone in the channel.
 * **Parameters:**
     * `user`: who gets hit (the `@` is optional).
-    * `count`: how many snowballs (default 8, max 30).
-* Each thrower can throw once every 4 seconds.
+    * `count`: how many snowballs (default 8; max 12 from viewers, 30 from mods).
+    * `quiet`: no splat sound.
+* **Limits:** each thrower can throw once every 4 seconds. However many people are throwing, at most 30 snowballs from viewers land on one person per 30 seconds. Mods' throws don't count toward either limit.
+* Each viewer can set snowballs aimed at them to on, no sound, or off. The setting is in the mod panel and only affects their own screen.
 
 #### `/punch`
 Spawns a clickable character image. Clicking it plays a punch sound and updates a global server-side counter.

@@ -6163,6 +6163,68 @@ spambtn = $(
     }
   });
 
+// Mod panel: buttons for every effect command (panel/mod-panel.js, loaded on
+// the first click). Only shown to people whose commands actually fire.
+const ModPanel = {
+  loading: null,
+  open: false,
+  ctx: {
+    send(msg) {
+      socket.emit('chatMsg', { msg, meta: {} });
+    },
+    users() {
+      return $('#userlist .userlist_item')
+        .map(function () {
+          return $(this).data('name') || $(this).children('span').last().text();
+        })
+        .get()
+        .filter(Boolean);
+    },
+    stormState() {
+      const engine = StormEngineLoader.peek();
+      return engine ? engine.storm : null;
+    },
+    snowballMode() {
+      return SnowballEffect.state.mode;
+    },
+    setSnowballMode(mode) {
+      SnowballEffect.setMode(mode);
+    },
+    punchCharacters() {
+      return Object.values(PunchEffect.characters).map((c) => c.index);
+    },
+    onClose() {
+      ModPanel.open = false;
+      $('#modpanelbtn').attr('class', 'btn btn-sm btn-default');
+    },
+  },
+  toggle(button) {
+    ModPanel.loading =
+      ModPanel.loading || import(`${SCRIPT_FOLDER_URL}/panel/mod-panel.js`);
+    ModPanel.loading
+      .then((mod) => {
+        ModPanel.open = mod.toggleModPanel(ModPanel.ctx);
+        button.className = 'btn btn-sm ' + (ModPanel.open ? 'btn-primary' : 'btn-default');
+      })
+      .catch((err) => {
+        ModPanel.loading = null;
+        console.error('[mod panel] failed to load', err);
+      });
+  },
+};
+
+const modpanelbtn = $(
+  '<button id="modpanelbtn" class="btn btn-sm btn-default" title="Effect controls" style="display:none">Mod panel</button>'
+)
+  .appendTo('#chatwrap')
+  .on('click', function () {
+    ModPanel.toggle(this);
+  });
+// The userlist fills in after load and ranks can change, so keep checking
+setInterval(function () {
+  modpanelbtn.toggle(CustomTextTriggers.isMod(CLIENT.name));
+}, 2000);
+
 /**
  * Usage: /arcade_theme
  * Turn off: /arcade_theme off
