@@ -5286,6 +5286,10 @@ class SnowballEffect {
     SnowballEffect.state = {
       user_enabled: true,
       mode: getOrDefault(CHANNEL.name + '_SNOWBALLS', 'on'),
+      // Whether a mod has started a snowball fight. Until then only mods can
+      // throw. Set by `/snowball on|off` from a mod, including replays of
+      // those messages from the chat history when joining.
+      fights: false,
       last_throw_by: new Map(),
       received: [], // [time, count] of recent throws from non-mods
     };
@@ -5304,15 +5308,35 @@ class SnowballEffect {
 
   static handleCommand(message_parts = [], other_args = {}) {
     const state = SnowballEffect.state;
+    const from_mod = CustomTextTriggers.isMod(other_args.sender);
+    const first = message_parts[0] || '';
+
+    // `/snowball on` / `/snowball off` (mods): start or end a snowball fight.
+    // Tracked even with snowballs turned off locally, so it's right if this
+    // viewer turns them back on. (Target `@on` to throw at someone named "on".)
+    if (from_mod && SnowballEffect.FIGHT_WORDS.hasOwnProperty(first)) {
+      state.fights = SnowballEffect.FIGHT_WORDS[first];
+      return;
+    }
+
+    // Outside a fight only mods can throw. The check happens on the target's
+    // screen, since anyone can type the command.
+    if (!from_mod && !state.fights) {
+      const fresh = !other_args.time || Date.now() - other_args.time < SnowballEffect.MAX_AGE_MS;
+      if (other_args.did_send_the_message && fresh) {
+        SnowballEffect.notice("There's no snowball fight on right now. A mod has to start one first.");
+      }
+      return;
+    }
+
     if (!state.user_enabled || state.mode === 'off') {
       return;
     }
-    const target = (message_parts[0] || '').replace(/^@/, '');
+    const target = first.replace(/^@/, '');
     if (!target || !CLIENT.name) {
       return;
     }
     const sender = (other_args.sender || '').toLowerCase();
-    const from_mod = CustomTextTriggers.isMod(other_args.sender);
     const is_everyone = SnowballEffect.EVERYONE.includes(target);
     if (is_everyone ? !from_mod : target !== CLIENT.name.toLowerCase()) {
       return;
@@ -5365,6 +5389,19 @@ class SnowballEffect {
     });
   }
 
+  /** A line in this viewer's chat only (nobody else sees it). */
+  static notice(text) {
+    const buffer = document.getElementById('messagebuffer');
+    if (!buffer) {
+      return;
+    }
+    const line = document.createElement('div');
+    line.className = 'server-msg-reconnect';
+    line.textContent = text;
+    buffer.appendChild(line);
+    buffer.scrollTop = buffer.scrollHeight;
+  }
+
   static stop() {
     const engine = StormEngineLoader.peek();
     if (engine) engine.clearSnowballs();
@@ -5382,6 +5419,8 @@ class SnowballEffect {
 SnowballEffect.command = null;
 SnowballEffect.public_command = '/snowball';
 SnowballEffect.MODES = ['on', 'quiet', 'off'];
+// `/snowball <word>` from a mod: does it start (true) or end (false) a fight?
+SnowballEffect.FIGHT_WORDS = { on: true, start: true, off: false, stop: false, end: false };
 SnowballEffect.EVERYONE = ['everyone', 'all', 'here'];
 SnowballEffect.DEFAULT_COUNT = 8; // mods, when no count is given
 SnowballEffect.MAX_COUNT = 30; // most a mod can throw at once
@@ -6253,6 +6292,9 @@ const ModPanel = {
     },
     snowballMode() {
       return SnowballEffect.state.mode;
+    },
+    snowballFights() {
+      return SnowballEffect.state.fights;
     },
     setSnowballMode(mode) {
       SnowballEffect.setMode(mode);

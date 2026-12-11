@@ -1,7 +1,7 @@
 All commands are case-insensitive regarding the command name itself (e.g., `/snow` or `/SNOW`), but parameter sensitivity varies. Commands are generally restricted to Moderators/Admins based on the logic found in `formatChatMessage`.
 
 ### Mod Panel
-Mods get a **Mod panel** button under the chat. It opens a panel with buttons for every effect below: storm level and wind, snowball throws, snow levels, overlays, the companions (pick one model or everyone), the wheel, punch, TL notes, the soundboard and fake votes. Each button sends the same command you'd type in chat, so it reaches everyone the usual way. You can drag the panel by its title bar and fold away sections you don't use. It remembers where you left it.
+Mods get a **Mod panel** button under the chat. It opens a panel with buttons for every effect below: storm level and wind, starting and ending snowball fights, snowball throws, snow levels, overlays, the companions (pick one model or everyone), the wheel, punch, TL notes, the soundboard and fake votes. Each button sends the same command you'd type in chat, so it reaches everyone the usual way. You can drag the panel by its title bar and fold away sections you don't use. It remembers where you left it.
 
 ### Global Controls
 These commands control the effects system globally or locally for the user.
@@ -146,7 +146,11 @@ Renders a spinning SVG wheel on screen to make a random selection.
     * `choices`: A comma or space-separated list of items to put on the wheel.
 
 #### `/snowball`
-**Anyone can use this one.** Pelts one person with snowballs. They splat on that person's screen and knock snow off whatever they hit. Everyone else only sees the chat message.
+**Anyone can use this one during a snowball fight.** Pelts one person with snowballs. They splat on that person's screen and knock snow off whatever they hit. Everyone else only sees the chat message.
+* **Fights:** viewers can only throw while a mod has a snowball fight going. Outside a fight, viewers' snowballs don't land, and the thrower gets a note in their own chat saying so. Mods can throw any time.
+    * `/snowball on` (or `start`) starts a fight. `/snowball off` (or `stop`, `end`) ends it. Mods only. Both are also in the mod panel.
+    * Someone who joins mid-fight picks it up from the chat history, as long as the mod who started it is still in the channel and the message is still in the history. Otherwise they treat it as no fight until the next `/snowball on`.
+    * To throw at someone actually named "on" or "off", use the `@`: `/snowball @on`.
 * **Syntax:** `/snowball @user [quiet]` throws one snowball.
 * **Mods only:**
     * `/snowball @user [count] [quiet]` throws a barrage (default 8, max 30).

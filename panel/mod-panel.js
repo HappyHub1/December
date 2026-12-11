@@ -8,6 +8,7 @@
 //   users()                names in the userlist
 //   stormState()           the running storm's settings, or null
 //   snowballMode()         'on' | 'quiet' | 'off' for this viewer
+//   snowballFights()       true while a mod-started snowball fight is on
 //   setSnowballMode(mode)
 //   punchCharacters()      ['ami', ...]
 //   companionModels()      ['haruhi', ...]
@@ -163,7 +164,9 @@ function openPanel(ctx) {
   };
   const sbMode = select([['on', 'On'], ['quiet', 'No sound'], ['off', 'Off']], ctx.snowballMode());
   sbMode.addEventListener('change', () => ctx.setSnowballMode(sbMode.value));
+  const sbFight = el('span', { class: 'dmp-hint' });
   section('snowball', 'Snowballs',
+    row(label('Fight'), btn('Start', '/snowball on'), btn('End', '/snowball off', 'dmp-off'), sbFight),
     row(sbTarget, sbList, sbCount, go('Throw', () => sbCmd(sbTarget.value))),
     row(el('label', { class: 'dmp-check' }, sbQuiet, 'No sound'), go('Everyone', () => sbCmd('everyone'), 'dmp-hot')),
     row(label('At me'), sbMode, el('span', { class: 'dmp-hint' }, 'only on this screen')),
@@ -349,6 +352,9 @@ function openPanel(ctx) {
   });
 
   const describe = () => {
+    if (ctx.snowballFights) {
+      sbFight.textContent = ctx.snowballFights() ? 'on: anyone can throw' : 'off: only mods can throw';
+    }
     const st = ctx.stormState();
     if (!st || !st.active) {
       stormStatus.textContent = st ? 'Stopping (melting)' : 'Not running';
