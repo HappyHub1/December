@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Storm Test</title>
+  <link rel="stylesheet" href="../december.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js" integrity="sha512-v2CJ7UaYy4JwqLDIrZUI/4hqeoQieOmAZNXBeQyjo21dadnwR+8ZaIJVT8EE2iyI61OV8e6M8PP2/4hpQINQ/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <style>
+    /* A rough copy of the channel layout, using CyTube's element ids so the
+       storm finds the same surfaces it will in production. */
+    html, body {
+      margin: 0;
+      background: #1c1e22 radial-gradient(circle at 30% 20%, #2b3350, #14161b 70%) fixed;
+      color: #c8c8c8;
+      font: 14px/1.45 "Helvetica Neue", Arial, sans-serif;
+    }
+    nav.navbar {
+      height: 52px;
+      background: #272b30;
+      border-bottom: 1px solid #101214;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 24px;
+      color: #8aa;
+    }
+    nav.navbar b { color: #9ab; font-size: 20px; font-weight: 400; }
+    #wrap { padding: 12px 8px; }
+    #motdwrap {
+      height: 230px;
+      margin-bottom: 20px;
+      border: 1px solid #101214;
+      border-radius: 4px;
+      background: rgba(39, 43, 48, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+    #motdwrap h3 { margin: 0 0 8px; font-weight: 400; }
+    #motdwrap h1 { margin: 0; font-weight: 400; letter-spacing: 2px; }
+    #mainrow { display: flex; gap: 4px; align-items: flex-start; }
+    #chatwrap {
+      width: 42%;
+      min-width: 360px;
+      border: 1px solid #101214;
+      background: rgba(39, 43, 48, 0.95);
+    }
+    #chatheader { padding: 6px 8px; border-bottom: 1px solid #101214; }
+    #chatbody { display: flex; height: 380px; }
+    #userlist { width: 120px; overflow: auto; border-right: 1px solid #101214; padding: 4px 0; }
+    .userlist_item { padding: 1px 6px; }
+    .userlist_owner { color: #e8b04a; font-weight: bold; }
+    #messagebuffer { flex: 1; overflow-y: auto; padding: 4px 6px; }
+    #messagebuffer > div { padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.03); word-wrap: break-word; }
+    #messagebuffer .timestamp { color: #777; margin-right: 4px; }
+    #messagebuffer strong { color: #9cf; }
+    #chatline {
+      display: block;
+      width: calc(100% - 16px);
+      margin: 6px 8px 8px;
+      padding: 6px 8px;
+      background: #1c1e22;
+      border: 1px solid #101214;
+      color: #ddd;
+      box-sizing: border-box;
+    }
+    #videowrap { flex: 1; border: 1px solid #101214; background: rgba(39, 43, 48, 0.95); }
+    #videowrap-header { padding: 6px 8px; border-bottom: 1px solid #101214; }
+    #ytapiplayer {
+      margin: 6px;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(120deg, #3b1d4a, #1a3a5c, #4a2f1d, #1d4a3a);
+      background-size: 400% 400%;
+      animation: fakevideo 14s ease infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255,255,255,0.35);
+      font-size: 28px;
+    }
+    @keyframes fakevideo { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+    #panel {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      width: 340px;
+      z-index: 2000000;
+      background: rgba(10, 12, 16, 0.88);
+      border: 1px solid #333;
+      border-radius: 6px;
+      padding: 10px;
+      font: 12px/1.4 ui-monospace, Menlo, monospace;
+      color: #cde;
+    }
+    #panel input[type=text] { width: 100%; box-sizing: border-box; padding: 5px; background: #111; color: #eee; border: 1px solid #444; }
+    #panel button { margin: 4px 4px 0 0; padding: 4px 7px; background: #263241; color: #dde; border: 1px solid #3b4b5e; border-radius: 3px; cursor: pointer; font: inherit; }
+    #panel button:hover { background: #33465c; }
+    #panel .row { margin-top: 6px; }
+    #panel select { background: #111; color: #eee; border: 1px solid #444; font: inherit; }
+    #stats { margin-top: 8px; white-space: pre; color: #9fc; }
+  </style>
+</head>
+<body>
+  <nav class="navbar"><b>25 Days of Snow</b><span>Account</span><span>Options</span><span>Channel Settings</span><span>Layout</span></nav>
+  <div id="wrap">
+    <div id="motdwrap">
+      <h3>Time until Stream</h3>
+      <h1>00 : 36 : 43</h1>
+    </div>
+    <div id="mainrow">
+      <div id="chatwrap">
+        <div id="chatheader">12 autists</div>
+        <div id="chatbody">
+          <div id="userlist"></div>
+          <div id="messagebuffer"></div>
+        </div>
+        <input id="chatline" type="text" placeholder="chat (Enter sends as the selected user)">
+      </div>
+      <div id="videowrap">
+        <div id="videowrap-header">Toradora! Episode 19</div>
+        <div id="ytapiplayer">video</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Elements december.js pokes at on load -->
+  <div style="display:none"><div id="mediarefresh"></div><div id="currenttitle"></div></div>
+
+  <div id="panel">
+    <div>send as
+      <select id="sender">
+        <option value="naruze">naruze (mod)</option>
+        <option value="haly">haly (viewer)</option>
+      </select>
+      you are <b>naruze</b>
+    </div>
+    <div class="row"><input id="cmd" type="text" value="/storm 4" placeholder="/storm 10 gusty left"></div>
+    <div class="row">
+      <button data-cmd="/storm">/storm</button>
+      <button data-cmd="/storm 2">2</button>
+      <button data-cmd="/storm 6">6</button>
+      <button data-cmd="/storm 10">10</button>
+      <button data-cmd="/storm 15">15</button>
+      <button data-cmd="/storm off">off</button>
+    </div>
+    <div class="row">
+      <button data-cmd="/storm gusty left">gusty left</button>
+      <button data-cmd="/storm strong right">strong right</button>
+      <button data-cmd="/storm calm">calm</button>
+      <button data-cmd="/storm pile off">pile off</button>
+      <button data-cmd="/storm pile on">pile on</button>
+    </div>
+    <div class="row">
+      <button data-cmd="/snowball @naruze" data-as="haly">snowball me</button>
+      <button data-cmd="/snowball @naruze 30" data-as="haly">x30</button>
+      <button data-cmd="/snow medium">old /snow</button>
+      <button data-cmd="/snow off">/snow off</button>
+      <button data-cmd="/effects_stop">effects_stop</button>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="autochat" checked> auto chat</label>
+      <button id="burst">chat burst</button>
+    </div>
+    <div id="stats"></div>
+  </div>
+
+  <script>
+    // ?dpr=1 caps the storm's pixel density (handy in slow/software GL)
+    // ?manual=1 stops the frame loop so tests can call engine.frame() by hand
+    const test_params = new URLSearchParams(location.search);
+    window.StormOptions = {
+      maxDpr: Number(test_params.get('dpr')) || undefined,
+      manual: test_params.get('manual') === '1',
+    };
+
+    // Collect load errors so they're easy to find
+    window.__errors = [];
+    window.addEventListener('error', (e) => window.__errors.push(`${e.message} @${e.filename}:${e.lineno}`));
+
+    // Globals december.js expects from CyTube
+    const socket = { on() {}, emit() {} };
+    function getOrDefault(k, d) { return d === undefined ? '' : d; }
+    const CHANNEL = { name: 'test' };
+    const USEROPTS = {};
+    function compactLayout() {}
+    function handleWindowResize() {}
+    function scrollChat() {}
+    function setOpt() {}
+    function loadMediaPlayer() {}
+    function handleMediaUpdate() {}
+    function addChatMessage() {}
+    function chatOnly() {}
+    function hasPermission() { return true; }
+    function scrollQueue() {}
+    const Callbacks = {};
+    const CLIENT = { name: 'naruze', rank: 2 };
+    const CHATSOUND = true;
+    const PLAYER = { mediaLength: 0 };
+  </script>
+  <script src="../december.js"></script>
+  <script>
+    const users = ['naruze', 'haly', 'Ami', 'taiga', 'minori', 'ryuuji', 'kitamura', 'inko', 'yasuko', 'sumire', 'koigakubo', 'haruta'];
+    const ul = document.getElementById('userlist');
+    for (const u of users) {
+      const d = document.createElement('div');
+      d.className = 'userlist_item';
+      d.innerHTML = `<span></span><span class="${u === 'naruze' ? 'userlist_owner' : ''}">${u}</span>`;
+      ul.appendChild(d);
+    }
+
+    const buf = document.getElementById('messagebuffer');
+    const lines = [
+      'its snowing!!', 'ami best girl', 'KINO', 'my fans are spinning', 'wtf is happening to the chat',
+      'look at the snow on the messages lmao', 'F', 'this episode hurts', 'gpu at 90c', 'pog',
+      'why is there snow on my username', 'taiga is going to kill him', 'she deserved better tbh',
+      'my laptop just took off', 'is anyone else at 4 fps', 'more snow', '/me throws a snowball',
+    ];
+    function stamp() {
+      const d = new Date();
+      return `[${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}]`;
+    }
+    function addLine(user, text) {
+      const div = document.createElement('div');
+      div.className = 'chat-msg-' + user;
+      div.innerHTML = `<span class="timestamp">${stamp()}</span><strong class="username">${user}:</strong> <span></span>`;
+      div.lastElementChild.textContent = text;
+      buf.appendChild(div);
+      while (buf.children.length > 100) buf.firstElementChild.remove();
+      buf.scrollTop = buf.scrollHeight;
+    }
+    function send(user, msg) {
+      addLine(user, msg);
+      CustomTextTriggers.handleChatMessage({ username: user, msg, meta: {}, time: Date.now() });
+    }
+    for (let i = 0; i < 18; i++) addLine(users[1 + (i % (users.length - 1))], lines[i % lines.length]);
+
+    let auto = true;
+    document.getElementById('autochat').onchange = (e) => { auto = e.target.checked; };
+    (function chatter() {
+      if (auto) {
+        addLine(users[1 + Math.floor(Math.random() * (users.length - 1))], lines[Math.floor(Math.random() * lines.length)]);
+      }
+      setTimeout(chatter, 1500 + Math.random() * 3500);
+    })();
+    document.getElementById('burst').onclick = () => {
+      for (let i = 0; i < 8; i++) setTimeout(() => addLine(users[1 + (i % 11)], lines[(i * 7) % lines.length]), i * 120);
+    };
+
+    const cmd = document.getElementById('cmd');
+    const sender = document.getElementById('sender');
+    cmd.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(sender.value, cmd.value); });
+    document.getElementById('chatline').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.value) { send(sender.value, e.target.value); e.target.value = ''; }
+    });
+    for (const b of document.querySelectorAll('#panel button[data-cmd]')) {
+      b.onclick = () => send(b.dataset.as || 'naruze', b.dataset.cmd);
+    }
+
+    const statsEl = document.getElementById('stats');
+    setInterval(() => {
+      const e = StormEngineLoader.peek();
+      statsEl.textContent = e
+        ? Object.entries(e.stats()).map(([k, v]) => `${k.padEnd(15)}${v}`).join('\n')
+        : 'storm engine not running';
+    }, 250);
+
+    // Console helpers. With ?manual=1, stormTest.step(n) advances n frames
+    // at 30fps; stormTest.piles() lists the snow depth on each surface.
+    window.stormTest = {
+      step(n = 30, fps = 30, budgetMs = 9000) {
+        const e = StormEngineLoader.peek();
+        if (!e) return 'storm not running';
+        const gl = e.gl;
+        const px = new Uint8Array(4);
+        const t0 = performance.now();
+        let ts = e.lastNow || 1;
+        let i = 0;
+        for (; i < n && performance.now() - t0 < budgetMs; i++) {
+          ts += 1 / fps;
+          e.frame(ts);
+          // Wait for the GPU now and then so work can't pile up
+          if (i % 10 === 9) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        }
+        return { frames: i, msPerFrame: +((performance.now() - t0) / Math.max(i, 1)).toFixed(1), t: +e.time.toFixed(1) };
+      },
+      piles() {
+        const e = StormEngineLoader.peek();
+        if (!e) return [];
+        const gl = e.gl;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, e.atlas.read.fbo);
+        const W = e.atlas.w;
+        const H = e.atlas.h;
+        const px = new Float32Array(W * H * 4);
+        gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, px);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        const out = [];
+        for (const rec of e.surfaces.rows.values()) {
+          const n = Math.max(2, Math.min(W, Math.ceil(rec.w / 2)));
+          let max = 0;
+          let sum = 0;
+          for (let x = 0; x < n; x++) {
+            const v = px[(rec.row * W + x) * 4];
+            max = Math.max(max, v);
+            sum += v;
+          }
+          const name = typeof rec.key === 'string' ? rec.key : rec.key.id || rec.key.className;
+          out.push({ name, top: Math.round(rec.top), maxH: rec.maxH, max: +max.toFixed(2), avg: +(sum / n).toFixed(2) });
+        }
+        return out;
+      },
+    };
+
+    // ?cmd=/storm%208 runs a command on load
+    const auto_cmd = new URLSearchParams(location.search).get('cmd');
+    if (auto_cmd) setTimeout(() => send('naruze', auto_cmd), 300);
+  </script>
+</body>
+</html>

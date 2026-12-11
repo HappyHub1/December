@@ -2821,7 +2821,8 @@ function formatChatMessage(data, last) {
 
   if (
     CLIENT.rank > 2 &&
-    (data.msg.indexOf('/snow') === 0 ||
+    // `/snow` but not `/snowball`, which anyone may use
+    (/^\/snow(?![a-z_])/.test(data.msg) ||
       data.msg.indexOf('/padoru') === 0 ||
       data.msg.indexOf('/erabe') === 0 ||
       data.msg.indexOf('/effect') === 0 ||
@@ -5172,6 +5173,175 @@ SnowEffect.fragment_shader_src = `
 SnowEffect.TRIANGLES_PER_PX_WIDTH = 10 / 10;
 
 /**
+ * Shared loader for the GPU storm engine in storm/ (used by /storm and
+ * /snowball). The engine shuts itself down once nothing is happening.
+ */
+class StormEngineLoader {
+  static get() {
+    const self = StormEngineLoader;
+    if (self.engine && !self.engine.disposed) {
+      return Promise.resolve(self.engine);
+    }
+    if (!self.loading) {
+      self.loading = import(self.MODULE_URL)
+        .then((mod) => {
+          const engine = mod.createStormEngine();
+          engine.onDispose = (e) => {
+            if (self.engine === e) self.engine = null;
+          };
+          self.engine = engine;
+          return engine;
+        })
+        .catch((err) => {
+          console.error('[storm] failed to start', err);
+          return null;
+        })
+        .finally(() => {
+          self.loading = null;
+        });
+    }
+    return self.loading;
+  }
+
+  static peek() {
+    const engine = StormEngineLoader.engine;
+    return engine && !engine.disposed ? engine : null;
+  }
+}
+StormEngineLoader.MODULE_URL = `${SCRIPT_FOLDER_URL}/storm/engine.js`;
+StormEngineLoader.engine = null;
+StormEngineLoader.loading = null;
+
+/**
+ * Usage: /storm [words...]  Each word changes one thing, the rest stay as is.
+ *   /storm             start (intensity 4)
+ *   /storm 10          intensity; 1-5 normal, 10 melts GPUs, goes up to 30
+ *   /storm gusty left  wind: left | right | calm, gusty | steady,
+ *                      light | windy | strong
+ *   /storm pile off    snow stops landing on things (piles crumble)
+ * Turn off: /storm off (piles melt away)
+ */
+class StormEffect {
+  static init() {
+    StormEffect.state = { user_enabled: true };
+  }
+
+  // Commands apply in the order they arrive: straight away once the engine
+  // is running, otherwise queued behind the module load.
+  static handleCommand(message_parts = [], other_args = {}) {
+    const is_off = message_parts[0] === 'off';
+    const engine = StormEngineLoader.peek();
+    if (engine) {
+      if (is_off || StormEffect.state.user_enabled) {
+        engine.command(message_parts);
+      }
+      return;
+    }
+    if (is_off) {
+      // Nothing running; if it's still loading, turn it off once it's up
+      if (StormEngineLoader.loading) {
+        StormEngineLoader.loading.then((e) => e && e.command(message_parts));
+      }
+      return;
+    }
+    if (!StormEffect.state.user_enabled) {
+      return;
+    }
+    StormEngineLoader.get().then((e) => {
+      if (e && StormEffect.state.user_enabled) {
+        e.command(message_parts);
+      }
+    });
+  }
+
+  static stop() {
+    const engine = StormEngineLoader.peek();
+    if (engine) engine.dispose();
+  }
+
+  static enable() {
+    StormEffect.state.user_enabled = true;
+  }
+
+  static disable() {
+    StormEffect.state.user_enabled = false;
+    StormEffect.stop();
+  }
+}
+StormEffect.command = '/storm';
+
+/**
+ * Usage (anyone): /snowball @user [count = 8]
+ * Only the person named gets pelted; everyone else just sees the message.
+ */
+class SnowballEffect {
+  static init() {
+    SnowballEffect.state = {
+      user_enabled: true,
+      last_throw_by: new Map(),
+    };
+  }
+
+  static handleCommand(message_parts = [], other_args = {}) {
+    const state = SnowballEffect.state;
+    if (!state.user_enabled) {
+      return;
+    }
+    const target = (message_parts[0] || '').replace(/^@/, '');
+    if (!target || !CLIENT.name || target !== CLIENT.name.toLowerCase()) {
+      return;
+    }
+    // Old messages replayed when joining the channel don't count
+    if (other_args.time && Date.now() - other_args.time > SnowballEffect.MAX_AGE_MS) {
+      return;
+    }
+    // Rate limit each thrower
+    const sender = (other_args.sender || '').toLowerCase();
+    const now = Date.now();
+    const last = state.last_throw_by.get(sender) || 0;
+    if (now - last < SnowballEffect.COOLDOWN_MS) {
+      return;
+    }
+    state.last_throw_by.set(sender, now);
+
+    let count = parseInt(message_parts[1], 10);
+    if (!Number.isFinite(count) || count < 1) count = SnowballEffect.DEFAULT_COUNT;
+    count = Math.min(count, SnowballEffect.MAX_COUNT);
+
+    const engine = StormEngineLoader.peek();
+    if (engine) {
+      engine.throwSnowballs(count);
+      return;
+    }
+    StormEngineLoader.get().then((e) => {
+      if (e && state.user_enabled) {
+        e.throwSnowballs(count);
+      }
+    });
+  }
+
+  static stop() {
+    const engine = StormEngineLoader.peek();
+    if (engine) engine.clearSnowballs();
+  }
+
+  static enable() {
+    SnowballEffect.state.user_enabled = true;
+  }
+
+  static disable() {
+    SnowballEffect.state.user_enabled = false;
+    SnowballEffect.stop();
+  }
+}
+SnowballEffect.command = null;
+SnowballEffect.public_command = '/snowball';
+SnowballEffect.DEFAULT_COUNT = 8;
+SnowballEffect.MAX_COUNT = 30;
+SnowballEffect.COOLDOWN_MS = 4000;
+SnowballEffect.MAX_AGE_MS = 30000;
+
+/**
  * Usage: /banri <minutes to be on = 10> <infection rate (out of 100) = 50>
  * Turn off: /banri off
  */
@@ -5713,6 +5883,8 @@ class CustomTextTriggers {
       PresentsEffect,
       GhostBanriEffect,
       SnowEffect,
+      StormEffect,
+      SnowballEffect,
       ChristmasWonderlandEffect,
       ArcadeTheme,
       LoopyEffect,
@@ -5733,10 +5905,19 @@ class CustomTextTriggers {
     }
     CustomTextTriggers.has_init = false;
 
-    // Setup the effect lookup
+    // Setup the effect lookup. Effects with `public_command` can be used by
+    // anyone; the rest are mod-only.
     CustomTextTriggers.effect_lookup = new Map();
+    CustomTextTriggers.public_lookup = new Map();
     for (let effect_cls of CustomTextTriggers.effects) {
       effect_cls.init();
+      if (effect_cls.public_command) {
+        CustomTextTriggers.public_lookup.set(effect_cls.public_command, {
+          effect: effect_cls,
+          handle: effect_cls.handleCommand,
+        });
+        continue;
+      }
       CustomTextTriggers.effect_lookup.set(effect_cls.command, {
         effect: effect_cls,
         handle: effect_cls.handleCommand,
@@ -5820,6 +6001,25 @@ class CustomTextTriggers {
     const is_shadowed =
       msg_data.username === CLIENT.name && msg_data.meta.shadow;
     if (msg_data.username === '[server]' || is_shadowed) {
+      return;
+    }
+
+    // Commands anyone can use (e.g. /snowball). They skip the mod check and
+    // always show in chat.
+    const first_word = msg_data.msg.trim().split(/\s+/)[0].toLowerCase();
+    const public_command = CustomTextTriggers.public_lookup.get(first_word);
+    if (public_command !== undefined) {
+      const public_args = msg_data.msg
+        .trim()
+        .toLowerCase()
+        .replace(/\s\s+/gim, ' ')
+        .split(' ')
+        .slice(1);
+      public_command.handle(public_args, {
+        did_send_the_message: CLIENT.name === msg_data.username,
+        sender: msg_data.username,
+        time: msg_data.time,
+      });
       return;
     }
 

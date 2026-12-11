@@ -26,6 +26,19 @@ Enables a WebGL snow overlay on the screen.
     * `prime95`, `space_heater`, `whiteout` (Heavier snow)
     * `danger`, `bigdanger`, `canada`, `death` (Maximum particle count)
 
+#### `/storm`
+A heavier, more realistic snowstorm, separate from `/snow`. Wind pushes the snow around, gusts sweep across the screen, and snow piles up on chat messages, the userlist and the panel edges. All of it runs on the GPU, and higher intensities are meant to be heavy.
+* **Syntax:** `/storm [words...]`. Each word changes one thing and leaves the rest alone, so you can build it up: `/storm 10`, then `/storm gusty left`.
+* **Stop:** `/storm off` (the snow stops and the piles melt away)
+* **Parameters:**
+    * A number sets the intensity (default `4`). 1–5 is normal snow, 10 is a blizzard. Above 10 it adds more snow, a sharper render and a finer wind sim, up to `30`. If someone's frames get dangerously slow, their client scales the extras back by itself.
+    * `left`, `right`: wind direction.
+    * `calm`: no wind.
+    * `gusty` / `steady`: gusts on or off.
+    * `light`, `windy`, `strong`: wind strength.
+    * `pile off` / `pile on`: whether snow settles on things (turning it off makes the piles crumble).
+* Moving the mouse through the snow pushes it around and knocks piles off. New chat messages blow a gust through the chat.
+
 #### `/padoru`
 Spawns drifting "Padoru" (chibi Christmas anime) sprites across the screen.
 * **Syntax:** `/padoru [level]`
@@ -126,6 +139,14 @@ Renders a spinning SVG wheel on screen to make a random selection.
 * **Parameters:**
     * `seed`: A text seed for the random number generator (ensures deterministic spin).
     * `choices`: A comma or space-separated list of items to put on the wheel.
+
+#### `/snowball`
+**Anyone can use this one.** Pelts one person with snowballs. They splat on that person's screen and knock snow off whatever they hit. Everyone else only sees the chat message.
+* **Syntax:** `/snowball @user [count]`
+* **Parameters:**
+    * `user`: who gets hit (the `@` is optional).
+    * `count`: how many snowballs (default 8, max 30).
+* Each thrower can throw once every 4 seconds.
 
 #### `/punch`
 Spawns a clickable character image. Clicking it plays a punch sound and updates a global server-side counter.
