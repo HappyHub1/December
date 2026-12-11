@@ -4778,7 +4778,9 @@ class SnowEffect {
       // New performance optimizations
       _vertex_buffer: null,
       _instance_buffer: null,
+      _instance_dirty: false,
       _last_frame_time: 0,
+      _step_accumulator: 0,
     };
 
     SnowEffect.initSnowWasm();
@@ -4878,11 +4880,32 @@ class SnowEffect {
     const state = SnowEffect.state;
     if (!state._gl) return;
 
-    const deltaTime = (timestamp - state._last_frame_time) / 1000;
+    // Step the simulation at a fixed 60Hz no matter the display's refresh
+    // rate. The WASM side spawns flakes per update() call, so calling it once
+    // per frame gave 144Hz monitors ~2.4x the snow of 60Hz ones. The first
+    // frame has no previous timestamp; a backgrounded tab can come back with
+    // a huge gap, so cap the catch-up.
+    if (!state._last_frame_time) {
+      state._last_frame_time = timestamp;
+    }
+    state._step_accumulator += Math.min(
+      (timestamp - state._last_frame_time) / 1000,
+      SnowEffect.MAX_CATCHUP_S
+    );
     state._last_frame_time = timestamp;
 
-    state._snowflake_system_inst.update(deltaTime);
-    state._snowflake_data = state._snowflake_system_inst.get_snowflakes();
+    let stepped = false;
+    while (state._step_accumulator >= SnowEffect.STEP_S) {
+      state._snowflake_system_inst.update(SnowEffect.STEP_S);
+      state._step_accumulator -= SnowEffect.STEP_S;
+      stepped = true;
+    }
+    if (stepped) {
+      state._snowflake_data = new Float32Array(
+        state._snowflake_system_inst.get_snowflakes()
+      );
+      state._instance_dirty = true;
+    }
 
     // Clear and prepare WebGL context
     const gl = state._gl;
@@ -4907,12 +4930,12 @@ class SnowEffect {
     // Number of snowflakes is array length / 3 since each snowflake has x,y,size
     const numSnowflakes = state._snowflake_data.length / 3;
 
-    // Prepare instance data
-    const instanceData = new Float32Array(state._snowflake_data);
-
-    // Update instance buffer
+    // Only re-upload when the simulation actually stepped
     gl.bindBuffer(gl.ARRAY_BUFFER, state._instance_buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, instanceData, gl.DYNAMIC_DRAW);
+    if (state._instance_dirty) {
+      gl.bufferData(gl.ARRAY_BUFFER, state._snowflake_data, gl.DYNAMIC_DRAW);
+      state._instance_dirty = false;
+    }
 
     // Set up attributes for instanced rendering
     gl.bindBuffer(gl.ARRAY_BUFFER, state._vertex_buffer);
@@ -4939,7 +4962,20 @@ class SnowEffect {
       state.snow_level = SnowEffect.snow_levels[snow_level];
     }
 
+    // Already snowing: change the rate in place instead of restarting
     if (state.is_running) {
+      if (state._snowflake_system_inst) {
+        state._snowflake_system_inst.set_snow_level(
+          state.snow_level.min,
+          state.snow_level.max
+        );
+      }
+      return;
+    }
+
+    // The WASM module loads async at init; it can't snow before it's ready
+    if (!state._SnowSystem) {
+      console.warn('[snow] physics not loaded yet');
       return;
     }
 
@@ -4989,9 +5025,11 @@ class SnowEffect {
     state.is_running = false;
     window.removeEventListener('resize', SnowEffect._resizeHandler);
 
+    // Cancel before clearing the handle; the old order cancelled `null`, so
+    // a quick stop+start could leave two frame loops running at once.
     if (state._requested_animation_frame) {
-      state._requested_animation_frame = null;
       cancelAnimationFrame(state._requested_animation_frame);
+      state._requested_animation_frame = null;
     }
 
     state._gl = null;
@@ -5025,40 +5063,26 @@ class SnowEffect {
 
   static initAndReset() {
     const state = SnowEffect.state;
+    // Stopped before the deferred first call ran
+    if (!state.is_running || !state._gl) {
+      return;
+    }
 
     state._width = state._canvas.width = window.innerWidth;
     state._height = state._canvas.height = window.innerHeight;
     state._gl.viewport(0, 0, state._width, state._height);
     state._gl.uniform2f(state._u_resolution, state._width, state._height);
 
-    state._snowflake_system_inst.clear();
-    state._snowflake_system_inst = new state._SnowSystem(
-      window.innerWidth,
-      window.innerHeight,
-      state.snow_level.min,
-      state.snow_level.max
-    );
+    // Resizing keeps the snow that's already falling
+    state._snowflake_system_inst.set_dimensions(state._width, state._height);
 
     if (!state._requested_animation_frame) {
-      state._requested_animation_frame = requestAnimationFrame(() =>
-        SnowEffect.handleFrame()
+      state._last_frame_time = 0;
+      state._step_accumulator = 0;
+      state._requested_animation_frame = requestAnimationFrame((t) =>
+        SnowEffect.handleFrame(t)
       );
     }
-  }
-
-  static handleCommand(message_parts = [], other_args = {}) {
-    // other args is for compatability
-    if (message_parts[0] === 'off') {
-      SnowEffect.stop();
-      return;
-    }
-
-    let level = message_parts[0] || 'medium';
-    if (!SnowEffect.snow_levels[level]) {
-      level = 'medium';
-    }
-
-    SnowEffect.start(level);
   }
 
   static isSnowflakeOffscreen(snowflake) {
@@ -5075,6 +5099,8 @@ class SnowEffect {
   }
 }
 SnowEffect.command = '/snow';
+SnowEffect.STEP_S = 1 / 60;
+SnowEffect.MAX_CATCHUP_S = 0.25;
 SnowEffect.pixels_per_flake_min = 500;
 SnowEffect.pixels_per_flake_max = 5000;
 SnowEffect.max_size = 10;

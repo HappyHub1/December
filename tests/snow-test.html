@@ -54,8 +54,12 @@
     <div class="test-content">
         <h1>Snow Effect Test</h1>
         <p>Click the buttons below to toggle the effect</p>
-        <button onclick="startEffect()">Start Effect</button>
+        <button onclick="startEffect('low')">Low</button>
+        <button onclick="startEffect('medium')">Medium</button>
+        <button onclick="startEffect('blizzard')">Blizzard</button>
+        <button onclick="startEffect('death')">Death</button>
         <button onclick="stopEffect()">Stop Effect</button>
+        <p>Switching levels while it's snowing should change the rate in place.</p>
     </div>
 
     <!-- Dummy html needed -->
@@ -105,8 +109,8 @@
         });
 
         // Functions to toggle the effect
-        function startEffect(chaos = false) {
-            SnowEffect.handleCommand(['death']);
+        function startEffect(level = 'medium') {
+            SnowEffect.handleCommand([level]);
         }
 
         function stopEffect() {
