@@ -5271,10 +5271,11 @@ class StormEffect {
 StormEffect.command = '/storm';
 
 /**
- * Usage (anyone): /snowball @user [count = 8] [quiet]
+ * Usage (anyone): /snowball @user [quiet]       throws one snowball
+ * Mods:           /snowball @user [count = 8] [quiet]   up to MAX_COUNT
+ *                 /snowball @everyone [count] [quiet]
  *   Only the person named gets pelted; everyone else just sees the message.
  *   `quiet` throws them without the splat sound.
- * Mods only:      /snowball @everyone [count] [quiet]
  *
  * Each viewer can also set snowballs at themselves to on, quiet (no sound)
  * or off (the mod panel has the switch). Throws from non-mods are capped per
@@ -5329,9 +5330,13 @@ class SnowballEffect {
 
     const words = message_parts.slice(1);
     const quiet = state.mode === 'quiet' || words.includes('quiet') || words.includes('silent');
-    let count = parseInt(words.find((w) => /^\d+$/.test(w)), 10);
-    if (!Number.isFinite(count) || count < 1) count = SnowballEffect.DEFAULT_COUNT;
-    count = Math.min(count, from_mod ? SnowballEffect.MAX_COUNT : SnowballEffect.MAX_COUNT_VIEWER);
+    // Only mods can throw a barrage; everyone else throws one at a time
+    let count = 1;
+    if (from_mod) {
+      count = parseInt(words.find((w) => /^\d+$/.test(w)), 10);
+      if (!Number.isFinite(count) || count < 1) count = SnowballEffect.DEFAULT_COUNT;
+      count = Math.min(count, SnowballEffect.MAX_COUNT);
+    }
 
     // However many people are throwing, only so many snowballs from viewers
     // land on one person in a while. Mods aren't counted.
@@ -5378,9 +5383,8 @@ SnowballEffect.command = null;
 SnowballEffect.public_command = '/snowball';
 SnowballEffect.MODES = ['on', 'quiet', 'off'];
 SnowballEffect.EVERYONE = ['everyone', 'all', 'here'];
-SnowballEffect.DEFAULT_COUNT = 8;
-SnowballEffect.MAX_COUNT = 30; // per throw from a mod
-SnowballEffect.MAX_COUNT_VIEWER = 12; // per throw from anyone else
+SnowballEffect.DEFAULT_COUNT = 8; // mods, when no count is given
+SnowballEffect.MAX_COUNT = 30; // most a mod can throw at once
 SnowballEffect.COOLDOWN_MS = 4000; // per thrower
 SnowballEffect.TARGET_MAX = 30; // snowballs from viewers that can land on you...
 SnowballEffect.TARGET_WINDOW_MS = 30000; // ...in this long

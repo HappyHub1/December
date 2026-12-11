@@ -145,11 +145,13 @@ Renders a spinning SVG wheel on screen to make a random selection.
 
 #### `/snowball`
 **Anyone can use this one.** Pelts one person with snowballs. They splat on that person's screen and knock snow off whatever they hit. Everyone else only sees the chat message.
-* **Syntax:** `/snowball @user [count] [quiet]`
-* **Mods only:** `/snowball @everyone [count] [quiet]` pelts everyone in the channel.
+* **Syntax:** `/snowball @user [quiet]` throws one snowball.
+* **Mods only:**
+    * `/snowball @user [count] [quiet]` throws a barrage (default 8, max 30).
+    * `/snowball @everyone [count] [quiet]` pelts everyone in the channel.
 * **Parameters:**
     * `user`: who gets hit (the `@` is optional).
-    * `count`: how many snowballs (default 8; max 12 from viewers, 30 from mods).
+    * `count`: how many snowballs (mods only; viewers always throw one).
     * `quiet`: no splat sound.
 * **Limits:** each thrower can throw once every 4 seconds. However many people are throwing, at most 30 snowballs from viewers land on one person per 30 seconds. Mods' throws don't count toward either limit.
 * Each viewer can set snowballs aimed at them to on, no sound, or off. The setting is in the mod panel and only affects their own screen.
