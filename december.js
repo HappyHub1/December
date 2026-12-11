@@ -6225,9 +6225,11 @@ const modpanelbtn = $(
     ModPanel.toggle(this);
   });
 // The userlist fills in after load and ranks can change, so keep checking
-setInterval(function () {
+function updateModPanelButton() {
   modpanelbtn.toggle(CustomTextTriggers.isMod(CLIENT.name));
-}, 2000);
+}
+updateModPanelButton();
+setInterval(updateModPanelButton, 2000);
 
 /**
  * Usage: /arcade_theme

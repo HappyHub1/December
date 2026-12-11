@@ -55,10 +55,13 @@ function save(patch) {
 }
 
 let onClose = null;
+let onResize = null;
 
 function closePanel() {
   if (timer) clearInterval(timer);
   timer = null;
+  if (onResize) window.removeEventListener('resize', onResize);
+  onResize = null;
   if (root) root.remove();
   root = null;
   if (onClose) onClose();
@@ -296,7 +299,19 @@ function openPanel(ctx) {
     root.style.maxHeight = Math.max(160, window.innerHeight - y - 10) + 'px';
     return [x, y];
   };
-  place(saved.x ?? window.innerWidth - root.offsetWidth - 16, saved.y ?? 70);
+  // Default: top right. A panel on the right half stays the same distance
+  // from the right edge when the window changes size.
+  let fromRight = saved.right ?? 16;
+  let anchorRight = saved.x === undefined || saved.right !== undefined;
+  const reflow = () => {
+    const x = anchorRight ? window.innerWidth - root.offsetWidth - fromRight : root.offsetLeft;
+    place(x, root.offsetTop);
+  };
+  root.style.top = (saved.y ?? 70) + 'px';
+  root.style.left = (saved.x ?? 0) + 'px';
+  reflow();
+  onResize = reflow;
+  window.addEventListener('resize', onResize);
   head.addEventListener('pointerdown', (e) => {
     if (e.target.closest('button')) return;
     e.preventDefault();
@@ -306,7 +321,12 @@ function openPanel(ctx) {
     const up = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
-      save({ x: root.offsetLeft, y: root.offsetTop });
+      const right = window.innerWidth - root.offsetLeft - root.offsetWidth;
+      anchorRight = root.offsetLeft + root.offsetWidth / 2 > window.innerWidth / 2;
+      fromRight = right;
+      save(anchorRight
+        ? { x: undefined, right, y: root.offsetTop }
+        : { x: root.offsetLeft, right: undefined, y: root.offsetTop });
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);

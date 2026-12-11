@@ -48,8 +48,11 @@
       background: rgba(39, 43, 48, 0.95);
     }
     #chatheader { padding: 6px 8px; border-bottom: 1px solid #101214; }
-    #chatbody { display: flex; height: 380px; }
-    #userlist { width: 120px; overflow: auto; border-right: 1px solid #101214; padding: 4px 0; }
+    /* december.js's fitChat() sets the buffer and userlist heights on resize,
+       so the box around them has to grow with them */
+    #chatbody { display: flex; align-items: flex-start; }
+    #userlist { width: 120px; height: 380px; overflow: auto; border-right: 1px solid #101214; padding: 4px 0; box-sizing: border-box; }
+    #messagebuffer { height: 380px; box-sizing: border-box; }
     .userlist_item { padding: 1px 6px; }
     .userlist_owner { color: #e8b04a; font-weight: bold; }
     #messagebuffer { flex: 1; overflow-y: auto; padding: 4px 6px; }
@@ -87,6 +90,9 @@
       right: 12px;
       bottom: 12px;
       width: 340px;
+      max-height: calc(100vh - 24px);
+      overflow: auto;
+      box-sizing: border-box;
       z-index: 2000000;
       background: rgba(10, 12, 16, 0.88);
       border: 1px solid #333;
@@ -101,6 +107,9 @@
     #panel .row { margin-top: 6px; }
     #panel select { background: #111; color: #eee; border: 1px solid #444; font: inherit; }
     #stats { margin-top: 8px; white-space: pre; color: #9fc; }
+    #panel-toggle { float: right; }
+    #panel.min > :not(#panel-head) { display: none; }
+    #panel.min { width: auto; }
   </style>
 </head>
 <body>
@@ -130,6 +139,7 @@
   <div style="display:none"><div id="mediarefresh"></div><div id="currenttitle"></div></div>
 
   <div id="panel">
+    <div id="panel-head"><b>Test controls</b> <button id="panel-toggle">hide</button></div>
     <div>send as
       <select id="sender">
         <option value="naruze">naruze (mod)</option>
@@ -263,6 +273,17 @@
     });
     for (const b of document.querySelectorAll('#panel button[data-cmd]')) {
       b.onclick = () => send(b.dataset.as || 'naruze', b.dataset.cmd);
+    }
+
+    const testPanel = document.getElementById('panel');
+    document.getElementById('panel-toggle').onclick = (e) => {
+      testPanel.classList.toggle('min');
+      e.target.textContent = testPanel.classList.contains('min') ? 'show' : 'hide';
+    };
+
+    // Open the mod panel straight away (add ?panel=0 to skip)
+    if (test_params.get('panel') !== '0') {
+      ModPanel.toggle(document.getElementById('modpanelbtn'));
     }
 
     const statsEl = document.getElementById('stats');
