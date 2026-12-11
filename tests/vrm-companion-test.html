@@ -57,14 +57,15 @@
 
   <div class="panel">
     <div>
+      <select id="who"><option value="">Everyone</option></select>
       <button id="spawn">Spawn</button>
-      <button id="dance" disabled>Dance</button>
-      <button id="stopDance" disabled>Stop dance</button>
-      <button id="wave" disabled>Wave</button>
-      <button id="remove" disabled>Remove</button>
+      <button id="dance">Dance</button>
+      <button id="stopDance">Stop</button>
+      <button id="wave">Wave</button>
+      <button id="remove">Remove</button>
     </div>
     <div id="actions"></div>
-    <label>Size <input type="range" id="size" min="140" max="420" value="240"> <span id="sizeVal"></span>px</label>
+    <label>Size <input type="range" id="size" min="60" max="190" value="100"> <span id="sizeVal"></span>%</label>
     <div id="status">Not loaded</div>
     <div class="hint">
       Drag her around and throw her. Click = wave, double-click = dance,
@@ -80,80 +81,107 @@
         <div>someone: hi</div>
         <div>someone else: you can still click/select stuff under her empty space</div>
       </div>
-      <input id="chatline" placeholder="type /companion, /companion <action>, /companion off">
+      <input id="chatline" placeholder="/companion [haruhi|taiga] [action|off]">
     </div>
   </div>
 
   <script type="module">
     import { createCompanion, VrmCompanion } from '../vrm-dance/dist/vrm-companion.js';
 
+    // Same models as CompanionEffect.MODELS in december.js.
+    const MODELS = {
+      haruhi: { url: '../Media/dance/model-lite.vrm', heightPx: 220 },
+      taiga: { url: '../Media/dance/taiga-lite.vrm', heightPx: 195 },
+    };
+    const DEFAULT_MODEL = 'haruhi';
+
     const $ = (id) => document.getElementById(id);
     const status = (m) => { $('status').textContent = m; };
-    let companion = null;
-    let loading = null;
+    const companions = new Map(); // model -> companion
+    const loading = new Map();    // model -> promise
+    window.companions = companions;
 
-    // One button per chat action, same as `/companion <action>`.
+    for (const name of Object.keys(MODELS)) {
+      $('who').append(new Option(name, name));
+    }
+    // "Everyone" = every companion that's out, or the default one if none are.
+    const targets = () => {
+      if ($('who').value) return [$('who').value];
+      const out = [...companions.keys(), ...loading.keys()];
+      return out.length ? out : [DEFAULT_MODEL];
+    };
+
+    // One button per chat action, same as `/companion [model] <action>`.
     for (const name of VrmCompanion.ACTIONS) {
       const b = document.createElement('button');
       b.textContent = name;
       b.className = 'act';
-      b.disabled = true;
-      b.onclick = () => companion?.act(name);
+      b.onclick = () => targets().forEach((m) => summon(m, name));
       $('actions').appendChild(b);
     }
-    const setButtons = (on) => {
-      ['dance', 'stopDance', 'wave', 'remove'].forEach((id) => { $(id).disabled = !on; });
-      document.querySelectorAll('button.act').forEach((b) => { b.disabled = !on; });
-    };
 
     $('size').oninput = () => { $('sizeVal').textContent = $('size').value; };
     $('size').oninput();
 
-    async function spawn() {
-      if (companion) { companion.start(); return; }
-      if (loading) return loading;
-      loading = createCompanion({
-        vrmUrl: '../Media/dance/model-lite.vrm',
+    function spawn(name) {
+      if (companions.has(name)) return Promise.resolve(companions.get(name));
+      if (loading.has(name)) return loading.get(name);
+      const p = createCompanion({
+        vrmUrl: MODELS[name].url,
         vmdUrl: '../Media/dance/motion.vmd',
-        heightPx: +$('size').value,
-        onStatus: status,
+        heightPx: Math.round(MODELS[name].heightPx * $('size').value / 100),
+        onStatus: (m) => status(`${name}: ${m}`),
       }).then((c) => {
-        companion = c;
-        window.companion = c;
-        setButtons(true);
-        status('Running');
-      }).catch((e) => { console.error(e); status('Error: ' + e.message); })
-        .finally(() => { loading = null; });
-      return loading;
+        companions.set(name, c);
+        status(`Running: ${[...companions.keys()].join(', ')}`);
+        return c;
+      }).catch((e) => { console.error(e); status(`${name}: error: ${e.message}`); return null; })
+        .finally(() => { loading.delete(name); });
+      loading.set(name, p);
+      return p;
     }
-    function remove() {
-      companion?.dispose();
-      companion = null;
-      window.companion = null;
-      setButtons(false);
-      status('Removed');
+    async function summon(name, action) {
+      const here = companions.has(name);
+      const c = await spawn(name);
+      if (!c) return;
+      if (!action) { if (here) c.start(); return; }
+      if (!c.act(action)) status(`Unknown action "${action}"`);
+    }
+    function remove(name) {
+      for (const m of name ? [name] : [...companions.keys()]) {
+        companions.get(m)?.dispose();
+        companions.delete(m);
+      }
+      status(companions.size ? `Running: ${[...companions.keys()].join(', ')}` : 'Removed');
     }
 
-    $('spawn').onclick = spawn;
-    $('dance').onclick = () => companion?.dance();
-    $('stopDance').onclick = () => companion?.stopDance();
-    $('wave').onclick = () => companion?.wave();
-    $('remove').onclick = remove;
-    $('size').onchange = () => { if (companion) { remove(); spawn(); } };
+    $('spawn').onclick = () => targets().forEach((m) => summon(m));
+    $('dance').onclick = () => targets().forEach((m) => summon(m, 'dance'));
+    $('stopDance').onclick = () => targets().forEach((m) => summon(m, 'stop'));
+    $('wave').onclick = () => targets().forEach((m) => summon(m, 'wave'));
+    $('remove').onclick = () => remove($('who').value || undefined);
+    $('size').onchange = () => {
+      const out = [...companions.keys()];
+      remove();
+      out.forEach((m) => summon(m));
+    };
 
-    $('chatline').addEventListener('keydown', async (e) => {
+    $('chatline').addEventListener('keydown', (e) => {
       if (e.key !== 'Enter') return;
       const parts = e.target.value.trim().toLowerCase().split(/\s+/);
       e.target.value = '';
       if (parts[0] !== '/companion') return;
-      // Same rules as CompanionEffect in december.js.
+      // Same rules as CompanionEffect.handleCommand in december.js.
+      if (Object.hasOwn(MODELS, parts[1])) {
+        if (parts[2] === 'off') return remove(parts[1]);
+        return summon(parts[1], parts[2]);
+      }
       if (parts[1] === 'off') return remove();
-      if (!parts[1]) return spawn();
-      if (!companion) await spawn();
-      if (companion && !companion.act(parts[1])) status(`Unknown action "${parts[1]}"`);
+      const out = [...companions.keys(), ...loading.keys()];
+      (out.length ? out : [DEFAULT_MODEL]).forEach((m) => summon(m, parts[1]));
     });
 
-    spawn();
+    summon(DEFAULT_MODEL);
   </script>
 </body>
 </html>

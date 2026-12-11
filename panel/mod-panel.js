@@ -10,6 +10,7 @@
 //   snowballMode()         'on' | 'quiet' | 'off' for this viewer
 //   setSnowballMode(mode)
 //   punchCharacters()      ['ami', ...]
+//   companionModels()      ['haruhi', ...]
 //   onClose()              the panel closed itself
 // }
 
@@ -201,9 +202,16 @@ function openPanel(ctx) {
   );
 
   // ---------------- Companion
+  // Pick a model to spawn or remove her, or to send actions to just her.
+  // "Everyone" sends actions to all companions that are out.
+  const models = ctx.companionModels ? ctx.companionModels() : [];
+  const who = select([['', 'Everyone'], ...models], '');
+  const toWho = (rest) => ['/companion', who.value, rest].filter(Boolean).join(' ');
+  const whoBtn = (text, rest, cls = '') =>
+    el('button', { class: 'dmp-b ' + cls, on: { click: () => send(toWho(rest)) } }, text);
   section('companion', 'Companion',
-    row(btn('Spawn', '/companion'), off('/companion off')),
-    row(...COMPANION.map((a) => btn(a, '/companion ' + a))),
+    row(label('Who'), who, whoBtn('Spawn', ''), whoBtn('Off', 'off', 'dmp-off')),
+    row(...COMPANION.map((a) => whoBtn(a, a))),
   );
 
   // ---------------- Interactive
