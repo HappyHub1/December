@@ -65,15 +65,16 @@ Ground actions wait until she has landed. Unknown actions are ignored, with a co
   - Rub her head: happy face.
 - **Click-through:** the canvas only takes mouse events when the cursor is over one of her pixels. It does this by reading back the alpha under the cursor after each frame, so the rest of the page stays clickable.
 - **Platforms:** she stands on the top edges of these elements, plus the bottom of the window:
-  - `#videowrap`, `#chatwrap`, `#userlist`, `#playlistrow .well` and `#pollwrap .well`
+  - `#videowrap`, `#chatwrap`, `#chatline` (the chat input bar), `#userlist`, `#playlistrow .well` and `#pollwrap .well`
   - anything with a `data-companion-platform` attribute
 
   She rescans them once a second, so layout changes and scrolling are picked up.
 - **Staying out of the way:**
-  - She never lands, walks or stands in front of the video player or the chat input (`opts.keepClear`). Platforms are split around them.
+  - She never lands, walks or stands in front of the video player or the chat input (`opts.keepClear`). Platforms are split around them. Standing or sitting on top of the chat input is fine.
   - When she drops in, she aims above a spot where she'll be fully visible. Her own jumps only target spots like that.
   - Most viewers scroll down past the MOTD to the video, which cuts her off if she's on a box near the top. If she stays mostly off screen, or ends up in front of the video, for over a second, she moves. She walks to a clear part of her box, jumps to a fully visible one, or hops down, dropping through the box she was on.
-  - Scrolled to the video at 1280×800, she usually ends up on the bottom edge of the window, or on a box under the chat, beside the video rather than over it.
+  - If she's on the bottom of the window and there's nowhere better to go, she stays where she is and looks again 8 seconds later. Before, she'd hop in place every second or so.
+  - Scrolled down so the video and chat fill the window, the tops of those boxes are off screen and the bottom of the window is all video and chat input. She ends up on top of the chat input bar.
 
 ## Files
 
