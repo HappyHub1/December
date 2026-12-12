@@ -6051,10 +6051,6 @@ class CustomTextTriggers {
       XpMode,
       CompanionEffect,
     ];
-    if (CustomTextTriggers.has_init) {
-      return;
-    }
-    CustomTextTriggers.has_init = false;
 
     // Setup the effect lookup. Effects with `public_command` can be used by
     // anyone; the rest are mod-only.
