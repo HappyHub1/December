@@ -1,5 +1,12 @@
 *.swp
 .DS_Store
 
-# Full-size original of Media/dance/model-lite.vrm (19 MB); only the lite copy is used
-Media/dance/model.vrm
+# Companion binaries are distributed with the upload pack.
+/Media/dance/*.vrm
+/Media/dance/*.vmd
+/Companions/
+/Advertisements/
+
+# Ads are uploaded separately. The snow runtime lives in snow_wasm/pkg.
+/Images/Advertisements/
+/snow_wasm/target/

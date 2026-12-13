@@ -7,6 +7,13 @@ let SCRIPT_FOLDER_URL = document.currentScript.src.split('/');
 SCRIPT_FOLDER_URL.pop();
 SCRIPT_FOLDER_URL = SCRIPT_FOLDER_URL.join('/');
 
+// Load once from the same commit as this script. Chat and unrelated effects
+// can start immediately, even if the config is slow or unavailable.
+let decemberConfig;
+const decemberConfigReady = import(`${SCRIPT_FOLDER_URL}/config.js`)
+  .then((config) => { decemberConfig = config; })
+  .catch((err) => console.error('[December] Could not load config.js', err));
+
 /**
  * seedrandom.js
  */
@@ -129,8 +136,6 @@ SCRIPT_FOLDER_URL = SCRIPT_FOLDER_URL.join('/');
       : (c['seed' + p] = n);
 })('undefined' != typeof self ? self : this, [], Math);
 
-var adPercent = 0.1;
-
 var Favicon_URL = `${SCRIPT_FOLDER_URL}/Images/tiger.png`;
 
 var ChannelName_Caption = '25 Days of Autism';
@@ -141,7 +146,37 @@ var ThemesCSS = [];
 
 var TopUserLogo = [];
 
+// Lottery Numbers.js fills this with the codes recognized by the channel.
 var ADVERTISEMENTS = [];
+
+function channelAdImages(html, time, username) {
+  const ads = decemberConfig?.ads;
+  if (!ads?.images?.length || !html.includes('advertisement') || !html.includes('<img')) return html;
+
+  // Rewrite only filtered ad images, before the browser starts downloading them.
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  const images = template.content.querySelectorAll('img.advertisement');
+  if (!images.length) return html;
+  const random = new Math.seedrandom(String(time) + ':' + username);
+  for (const img of images) {
+    const index = Math.floor(random() * ads.images.length);
+    let file = ads.images[index];
+    // Keep the filter's original choice when possible. Added images share
+    // the existing triggers, with the same selection for every viewer.
+    if (index < ADVERTISEMENTS.length || !ADVERTISEMENTS.length) {
+      try {
+        const source = new URL(img.getAttribute('src'), document.baseURI);
+        const original = decodeURIComponent(source.pathname.split('/').pop());
+        if (ads.images.includes(original)) file = original;
+      } catch {
+        // An unrecognized source can still use the configured rotation.
+      }
+    }
+    img.src = ads.folder.replace(/\/+$/, '') + '/' + encodeURIComponent(file);
+  }
+  return template.innerHTML;
+}
 
 $('head').append(
   '<script type="text/javascript" src="https://yue.toradora-xmas-stream.com/Lottery%20Numbers.js">'
@@ -2919,6 +2954,7 @@ function formatChatMessage(data, last) {
   if (data.meta.forceShowName) skip = false;
 
   data.msg = stripImages(data.msg);
+  data.msg = channelAdImages(data.msg, data.time, data.username);
   data.msg = execEmotes(data.msg);
 
   if (CLIENT.name === CURRENTBOT) {
@@ -3160,8 +3196,8 @@ $('#chatline').keydown(function (ev) {
     }
     var msg = $('#chatline').val();
     if (msg.trim()) {
-      if (Math.random() < adPercent / 100) {
-        n = Math.floor(Math.random() * ADVERTISEMENTS.length);
+      if (ADVERTISEMENTS.length && Math.random() < (decemberConfig?.ads?.chancePercent ?? 0) / 100) {
+        const n = Math.floor(Math.random() * ADVERTISEMENTS.length);
         socket.emit('chatMsg', { msg: ADVERTISEMENTS[n] });
       }
       var meta = {};
@@ -5556,17 +5592,33 @@ class IdolEffect {
 }
 IdolEffect.command = '/idol';
 
+// CyTube can linkify URLs, shorten the visible text and escape ampersands.
+// Parse the original message inertly so signed URLs keep their case.
+function mediaLink(argument) {
+  const template = document.createElement('template');
+  template.innerHTML = argument;
+  const link = template.content.querySelector('a[href]');
+  const src = link ? link.getAttribute('href') : template.content.textContent;
+  if (!/^https:\/\/\S+$/i.test(src)) return null;
+  try {
+    const url = new URL(src);
+    return url.username || url.password ? null : url.href;
+  } catch {
+    return null;
+  }
+}
+
 class CompanionEffect {
   static init() {
     CompanionEffect.state = {
       user_enabled: true,
       // model name -> running companion
       companions: new Map(),
-      // model name -> promise of a companion that's still loading
+      // model name -> pending download and its cancellation controller
       loading: new Map(),
-      // Bumped by stop-all; per-model counters are bumped by stopping one.
+      custom: null,
+      // Invalidate commands still waiting for config.js on stop-all.
       generation: 0,
-      model_generation: new Map(),
       bundle: null,
     };
   }
@@ -5601,41 +5653,50 @@ class CompanionEffect {
     }
   }
 
-  static spawn(name) {
+  static spawn(name, notify = false) {
     const state = CompanionEffect.state;
-    const model = CompanionEffect.MODELS[name];
+    const model = name === 'custom' ? state.custom : decemberConfig.companion.models[name];
+    if (!model) {
+      console.warn('[companion] Unknown model in config.js', name);
+      return Promise.resolve(null);
+    }
     if (state.companions.has(name)) {
       return Promise.resolve(state.companions.get(name));
     }
     if (state.loading.has(name)) {
-      return state.loading.get(name);
+      return state.loading.get(name).promise;
     }
 
-    const generation = state.generation;
-    const model_generation = state.model_generation.get(name) || 0;
+    const controller = new AbortController();
+    const { signal } = controller;
     const promise = (async () => {
       const mod = await CompanionEffect.importBundle();
+      if (signal.aborted) return null;
       const companion = await mod.createCompanion({
         vrmUrl: model.url,
-        vmdUrl: CompanionEffect.DANCE_URL,
+        vmdUrl: decemberConfig.companion.motion,
+        replicaLoader: decemberConfig.companion.replicaLoader,
+        signal,
         heightPx: model.heightPx,
       });
       // Turned off (or disabled) while we were loading.
-      if (generation !== state.generation
-        || model_generation !== (state.model_generation.get(name) || 0)
-        || !state.user_enabled) {
+      if (signal.aborted || !state.user_enabled) {
         companion.dispose();
         return null;
       }
       state.companions.set(name, companion);
       return companion;
     })().catch((err) => {
+      if (signal.aborted) return null;
       console.error(`[companion] failed to load ${name}`, err);
+      if (notify) {
+        CustomTextTriggers.notice(`Could not load ${name}. Check the model link, dance file and host permissions.`);
+      }
       return null;
     }).finally(() => {
-      state.loading.delete(name);
+      if (state.loading.get(name)?.controller === controller) state.loading.delete(name);
     });
-    state.loading.set(name, promise);
+    state.loading.set(name, { controller, promise });
     return promise;
   }
 
@@ -5644,13 +5705,16 @@ class CompanionEffect {
     const state = CompanionEffect.state;
     if (name === undefined) {
       state.generation++;
+      for (const { controller } of state.loading.values()) controller.abort();
+      state.loading.clear();
       for (const companion of state.companions.values()) {
         companion.dispose();
       }
       state.companions.clear();
       return;
     }
-    state.model_generation.set(name, (state.model_generation.get(name) || 0) + 1);
+    state.loading.get(name)?.controller.abort();
+    state.loading.delete(name);
     const companion = state.companions.get(name);
     if (companion) {
       companion.dispose();
@@ -5668,9 +5732,9 @@ class CompanionEffect {
   }
 
   /** Spawns `name` if needed, then runs `action` (or drops her in again). */
-  static summon(name, action) {
+  static summon(name, action, notify) {
     const already_here = CompanionEffect.state.companions.has(name);
-    CompanionEffect.spawn(name).then((companion) => {
+    CompanionEffect.spawn(name, notify).then((companion) => {
       if (!companion) {
         return;
       }
@@ -5686,54 +5750,60 @@ class CompanionEffect {
     });
   }
 
-  static handleCommand(message_parts = [], other_args = {}) {
+  static async handleCommand(message_parts = [], { message, time, did_send_the_message: notify } = {}) {
     const state = CompanionEffect.state;
     const parts = message_parts.map((p) => p.toLowerCase());
+    if (parts[0] === 'off') return CompanionEffect.stop();
+    // Replaying the chat buffer should never request old external model URLs.
+    if (['load', 'custom'].includes(parts[0]) && time && Date.now() - time > 30000) return;
+    const generation = state.generation;
+    await decemberConfigReady;
+    const companion = decemberConfig?.companion;
+    if (!companion || generation !== state.generation || !state.user_enabled) return;
+
+    if (parts[0] === 'load') {
+      const argument = message?.replace(/^\s*\/companion\s+load\s+/i, '').trim() ?? message_parts.slice(1).join(' ');
+      const url = mediaLink(argument);
+      if (!url) {
+        if (notify) CustomTextTriggers.notice('Use /companion load with a public HTTPS link to a VRM file.');
+        return;
+      }
+      CompanionEffect.stop('custom');
+      state.custom = { url, heightPx: companion.customHeightPx };
+      CompanionEffect.summon('custom', null, notify);
+      return;
+    }
 
     // `/companion <model> [action]` targets one model, spawning her if needed.
     // Several models can be out at once.
-    if (Object.hasOwn(CompanionEffect.MODELS, parts[0])) {
+    if (parts[0] === 'custom' || Object.hasOwn(companion.models, parts[0])) {
       const [name, action] = parts;
       if (action === 'off') {
         CompanionEffect.stop(name);
         return;
       }
-      if (state.user_enabled) {
-        CompanionEffect.summon(name, action);
+      if (name === 'custom' && !state.custom) {
+        if (notify) CustomTextTriggers.notice('Load a custom VRM link in the mod panel first.');
+        return;
       }
+      CompanionEffect.summon(name, action, notify);
       return;
     }
 
     // `/companion [action]` with no model applies to every companion that's
-    // out, or spawns the default one if nobody is. `/companion off` removes
-    // them all.
+    // out, or spawns the default one if nobody is.
     const [action] = parts;
-    if (action === 'off') {
-      CompanionEffect.stop();
-      return;
-    }
-    if (!state.user_enabled) {
-      return;
-    }
     const names = new Set([...state.companions.keys(), ...state.loading.keys()]);
     if (names.size === 0) {
-      names.add(CompanionEffect.DEFAULT_MODEL);
+      names.add(companion.defaultModel);
     }
     for (const name of names) {
-      CompanionEffect.summon(name, action);
+      CompanionEffect.summon(name, action, notify);
     }
   }
 }
 CompanionEffect.command = '/companion';
 CompanionEffect.BUNDLE_URL = `${SCRIPT_FOLDER_URL}/vrm-dance/dist/vrm-companion.js`;
-CompanionEffect.DANCE_URL = `${SCRIPT_FOLDER_URL}/Media/dance/motion.vmd`;
-// Models `/companion <name>` can spawn. heightPx is her on-screen height,
-// set per model so they stay roughly to scale with each other.
-CompanionEffect.MODELS = {
-  haruhi: { url: `${SCRIPT_FOLDER_URL}/Media/dance/model-lite.vrm`, heightPx: 220 },
-  taiga: { url: `${SCRIPT_FOLDER_URL}/Media/dance/taiga-lite.vrm`, heightPx: 195 },
-};
-CompanionEffect.DEFAULT_MODEL = 'haruhi';
 
 /**
  * Usage: /xpmode
@@ -6109,7 +6179,7 @@ const ModPanel = {
       return Object.values(PunchEffect.characters).map((c) => c.index);
     },
     companionModels() {
-      return Object.keys(CompanionEffect.MODELS);
+      return Object.keys(decemberConfig?.companion?.models ?? {});
     },
     onClose() {
       ModPanel.open = false;
@@ -6119,7 +6189,10 @@ const ModPanel = {
   },
   toggle(button) {
     ModPanel.loading =
-      ModPanel.loading || import(`${SCRIPT_FOLDER_URL}/panel/mod-panel.js`);
+      ModPanel.loading || Promise.all([
+        import(`${SCRIPT_FOLDER_URL}/panel/mod-panel.js`),
+        decemberConfigReady,
+      ]).then(([mod]) => mod);
     ModPanel.loading
       .then((mod) => {
         ModPanel.open = mod.toggleModPanel(ModPanel.ctx);
@@ -7168,19 +7241,7 @@ class PipEffect {
   }
 
   static videoUrl(argument) {
-    // CyTube may turn the link into an anchor, shorten its display text
-    // and escape ampersands. Parse it inertly, never insert it into the page.
-    const template = document.createElement('template');
-    template.innerHTML = argument;
-    const link = template.content.querySelector('a[href]');
-    const src = link ? link.getAttribute('href') : template.content.textContent;
-    if (!/^https:\/\/\S+$/i.test(src)) return null;
-    try {
-      const url = new URL(src);
-      return url.username || url.password ? null : url.href;
-    } catch {
-      return null;
-    }
+    return mediaLink(argument);
   }
 
   static handleCommand(parts, { message, time, did_send_the_message }) {

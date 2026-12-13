@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>December companion files</title>
+<script>
+  // This page and the requested file are on the same replica after redirect.
+  // Accept a single sibling filename only. Never fetch another URL or send cookies.
+  (async () => {
+    if (window.parent === window) return;
+    try {
+      const file = decodeURIComponent(location.hash.slice(1));
+      if (!/^[^/\\\x00-\x1f]+\.(vrm|vmd)$/i.test(file)) throw new Error('Invalid filename');
+      const response = await fetch('./' + encodeURIComponent(file), {
+        mode: 'same-origin', credentials: 'omit', redirect: 'error',
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const bytes = await response.arrayBuffer();
+      parent.postMessage({ bytes }, '*', [bytes]);
+    } catch (error) {
+      parent.postMessage({ error: error.message }, '*');
+    }
+  })();
+</script>

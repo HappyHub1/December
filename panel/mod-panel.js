@@ -203,12 +203,31 @@ function openPanel(ctx) {
   // Pick a model to spawn or remove her, or to send actions to just her.
   // "Everyone" sends actions to all companions that are out.
   const models = ctx.companionModels ? ctx.companionModels() : [];
-  const who = select('Companion', [['', 'Everyone'], ...models], '');
+  const who = select('Companion', [['', 'Everyone'], ...models, ['custom', 'Custom']], '');
+  const modelUrl = el('input', {
+    type: 'url', class: 'dmp-in', style: 'flex:1', required: true,
+    placeholder: 'https://…/model.vrm', title: 'Public HTTPS link to a VRM model',
+    autocomplete: 'off', spellcheck: false,
+  });
+  modelUrl.oninput = () => modelUrl.setCustomValidity('');
+  const loadModel = () => {
+    if (!modelUrl.reportValidity()) return;
+    const url = new URL(modelUrl.value);
+    if (url.protocol !== 'https:' || url.username || url.password) {
+      modelUrl.setCustomValidity('Use a public HTTPS model link without login details.');
+      modelUrl.reportValidity();
+      return;
+    }
+    who.value = 'custom';
+    return '/companion load ' + url.href;
+  };
   const toWho = (rest) => ['/companion', who.value, rest].filter(Boolean).join(' ');
   const whoBtn = (text, rest, cls = '') =>
     el('button', { class: 'dmp-b ' + cls, on: { click: () => send(toWho(rest)) } }, text);
   section('companion', 'Companion',
     row(label('Who'), who, whoBtn('Spawn', ''), whoBtn('Off', 'off', 'dmp-off')),
+    row(modelUrl, go('Load VRM', loadModel)),
+    row(el('span', { class: 'dmp-hint' }, 'Shares the link with the channel and replaces Custom.')),
     row(...COMPANION.map((a) => whoBtn(a, a))),
   );
 
