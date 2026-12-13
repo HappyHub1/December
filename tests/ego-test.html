@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>December · Loopy / Ego Death</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: #e4e6f3; background: #0b0f19; font: 14px/1.5 system-ui,sans-serif }
+    button, input { color: inherit; font: inherit }
+    button { cursor: pointer; background: #232938; border: 1px solid #3c465a; padding: 7px 12px; border-radius: 6px }
+    button:hover, button:focus-visible { background: #343f59 }
+    nav, header, #controls, .buttons { display:flex; align-items:center; gap: 12px }
+    nav { padding: 16px 3vw; background: #151b28; font-size: 16px; border-bottom: 1px solid #2b3345 }
+    nav b { font-size: 18px; color: #82e3e2 }
+    nav span { font-weight: 400; color: #919db4 }
+    #main { display: grid; grid-template-columns: minmax(240px, 1fr) 2fr; gap: 14px; margin: 4vh 3vw 0 }
+    section { background: #121926; border: 1px solid #313c51; border-radius: 10px; overflow: hidden; min-width: 0 }
+    header { background: #1d2636; padding: 10px 16px; font-weight: 600 }
+    header span { margin-left: auto; font-size: 12px; color: #9cadc8; font-weight: 400 }
+    #chatwrap { display: flex; flex-direction: column; min-height: 0; contain: size }
+    #messagebuffer { flex:1; min-height: 0; height: 0; overflow-y: auto; padding: 4px 0 }
+    #messagebuffer div { padding: 7px 13px; overflow-wrap: anywhere }
+    #messagebuffer div:nth-child(even) { background: #182131 }
+    #chatline { width: calc(100% - 20px); padding: 9px; margin: 10px; background: #0a101d; border: 1px solid #37425a; border-radius: 6px }
+    #videowrap video { display:block; width:100%; aspect-ratio:16/9; object-fit:cover }
+    #videowrap footer { display: flex; align-items: center; padding: 12px 16px; gap: 12px }
+    #videowrap i { flex:1; height:3px; background: linear-gradient(to right,#89ded3 38%,#343f55 38%) }
+    #playlistrow { margin: 12px 3vw 175px; padding: 0 16px 16px; background: #121926; border-radius: 10px; }
+    #playlistrow div { display:flex; gap:20px; padding:10px 0; border-bottom:1px solid #243044; color:#afb9cf }
+    #playlistrow b { color:#89ded3 }
+    #playlistrow span { margin-left:auto; font-variant-numeric:tabular-nums }
+    #controls { position:fixed; bottom: 16px; left:50%; transform:translateX(-50%); z-index:2147483630;
+      width: min(880px, 95vw); background:#141b29; border:1px solid #505d76; padding:14px 18px;
+      box-shadow:0 8px 38px #000c; border-radius:14px; flex-wrap:wrap; }
+    #controls strong { white-space:nowrap; margin-right: auto; font-size: 16px; }
+    .buttons { gap:6px; flex-wrap:wrap }
+    #controls input { flex:1; accent-color:#83e5d4; min-width: 80px }
+    #controls output { font-variant-numeric:tabular-nums; font-size:13px; color:#b8c3d9; }
+    #controls label { display:flex; align-items:center; width:100%; gap:12px }
+    #play { background:#98e6d7; color:#081a1d; border-color:transparent; font-weight:650; min-width:75px }
+    @media(max-width:800px) {
+      #main { grid-template-columns:1fr; margin-top:12px }
+      #videowrap { grid-row:1 }
+      #chatwrap { height:320px }
+      nav span { display:none }
+      #controls { padding:10px; gap:6px; bottom:6px }
+      #controls .buttons { order: 1; width: 100%; justify-content: space-between }
+      #controls label { order: 2 }
+      #controls strong { font-size:14px }
+      button { font-size:12px; padding:7px 8px }
+    }
+  </style>
+</head>
+<body>
+  <nav><b>❄ December</b> <span>/</span> <span>Channel preview</span></nav>
+  <main id="main">
+    <section id="chatwrap">
+      <header>Chat <span>Local preview</span></header>
+      <div id="messagebuffer"></div>
+      <input id="chatline" placeholder="Type a message for a ripple" aria-label="Local chat message">
+    </section>
+    <section id="videowrap">
+      <header>Now playing <span>Winter sessions</span></header>
+      <video id="ytapiplayer" autoplay playsinline muted aria-label="Animated alpine sunset"></video>
+      <footer>▶ <i></i> 06:48 / 18:00</footer>
+    </section>
+  </main>
+  <div id="playlistrow">
+    <div><b>01</b> Across the frozen lake <span>18:00</span></div>
+    <div><b>02</b> Last train to the mountain <span>24:12</span></div>
+    <div><b>03</b> The longest night <span>12:46</span></div>
+  </div>
+  <aside id="controls">
+    <strong>/loopy ego</strong>
+    <div class="buttons">
+      <button data-at="0">Start</button>
+      <button data-at="16">Breathing</button>
+      <button data-at="33">Liquid</button>
+      <button data-at="50">Peak</button>
+      <button data-at="59">Reset</button>
+    </div>
+    <button id="play">Stop</button>
+    <label><input id="seek" type="range" aria-label="Time in cycle" min="0" max="62.9" step=".1"><output></output></label>
+  </aside>
+
+  <script type="module">
+    import { startEgo } from '../loopy/ego.js';
+
+    // An animated landscape supplies real local video frames without a
+    // media server, access to the camera or any cross-origin requests.
+    const sky = document.createElement('canvas');
+    sky.width = 960;
+    sky.height = 540;
+    const ctx = sky.getContext('2d');
+    const gradient = ctx.createLinearGradient(0, 0, 0, 370);
+    ['#25175a','#874494','#ed7180','#ffb563','#fff0c0'].forEach((c, i) =>
+      gradient.addColorStop(i / 4, c));
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0,0,960,370);
+    for (let i=0; i<165; i++) {
+      ctx.fillStyle = 'rgba(255,255,255,' + Math.random() + ')';
+      ctx.fillRect(Math.random()*960, Math.random()*180, 1.7, 1.7);
+    }
+    ctx.fillStyle = '#ffe2a0';
+    ctx.beginPath(); ctx.arc(625,224,91,0,Math.PI*2); ctx.fill();
+    ['#b45478','#71396c','#41275c','#231e44','#111631'].forEach((c,i) => {
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.moveTo(0,370);
+      for (let x=0; x<=960; x++) {
+        const ridge = 1 - Math.min(1,Math.abs(x-600)/500);
+        const y = 135 + i*41 + ridge*(165-29*i) + 26*Math.sin(x*.015+i*6.81)
+          + 11*Math.sin(x*.047+i*1.3) + 3*Math.sin(x*.23+i);
+        ctx.lineTo(x,y);
+      }
+      ctx.lineTo(960,370); ctx.fill();
+    });
+    const frame = document.createElement('canvas');
+    frame.width = 960; frame.height = 540;
+    const f = frame.getContext('2d');
+    function paint() {
+      const t = performance.now()/1000;
+      f.drawImage(sky,0,0);
+      for (let y=0; y<170; y+=2) {
+        const offset = 7*Math.sin(y*.48+t) + 4*Math.sin(y*2.4-t*1.2);
+        f.drawImage(sky,0,368-y*1.8,960,2,offset-9,y+370,980,2);
+      }
+      f.fillStyle = '#13255466'; f.fillRect(0,370,960,170);
+      for (let i=0; i<130; i++) {
+        const x = ((i*379+t*8)%1000)-20 + Math.sin(t+i)*12;
+        const y = (i*331 + t*(12+i%13))%550-5;
+        f.fillStyle='#fff9'; f.beginPath(); f.arc(x,y,.8+i%4*.48,0,7); f.fill();
+      }
+    }
+    paint();
+    setInterval(paint, 50);
+    document.getElementById('ytapiplayer').srcObject = frame.captureStream(20);
+
+    const chat = document.getElementById('messagebuffer');
+    const line = document.getElementById('chatline');
+    const replies = ['is it just me or is the moon moving', 'that sky though', '❄ ❄ ❄',
+      'we made it', 'who queued this one?', 'one more episode', 'go back two seconds',
+      'the mountains are breathing', 'hello from the other side', 'did you see that?', 'wait for it…'];
+    function message(i, text) {
+      const row = document.createElement('div');
+      const name = document.createElement('b');
+      name.textContent = (text ? 'You' : ['aurora','yuzu','kumo','frost','noel'][i%5]) + ' ';
+      name.style.color = ['#8be1e6','#ffad7a','#dcaff6','#8be2ac','#ec8ca7'][i%5];
+      row.append(name, text || replies[i%replies.length]);
+      chat.append(row);
+      if (chat.children.length>38) chat.firstElementChild.remove();
+      chat.scrollTop = chat.scrollHeight;
+    }
+    let i=0;
+    while(i<18) message(i++);
+    setInterval(()=>message(i++), 3800);
+    line.onkeydown = e => {
+      if (e.key==='Enter' && line.value.trim()) {
+        message(i++, line.value.trim()); line.value='';
+      }
+    };
+
+    const play = document.getElementById('play');
+    const seek = document.getElementById('seek');
+    const out = document.querySelector('output');
+    let dispose, start;
+    const clock = () => (performance.now()-start)/1000;
+    function stop() {
+      dispose?.();
+      dispose = null;
+      play.textContent='Play';
+      out.textContent='Stopped';
+    }
+    function jump(at) {
+      start=performance.now()-1000*at;
+      if (!dispose) {
+        dispose=startEgo({onExit:stop,clock});
+        play.textContent='Stop';
+      }
+    }
+    play.onclick=()=>dispose?stop():jump(0);
+    seek.oninput=()=>jump(Number(seek.value));
+    document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>jump(Number(b.dataset.at)));
+    setInterval(()=>{
+      if (!dispose) return;
+      const t=clock()%63;
+      if (!seek.matches(':active')) seek.value=t;
+      out.textContent=t.toFixed(1)+' / 63s';
+    },100);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      out.textContent='Reduced motion enabled';
+      document.querySelectorAll('#controls button, #controls input').forEach(b=>b.disabled=true);
+      play.textContent='Off';
+    } else jump(0);
+  </script>
+</body>
+</html>

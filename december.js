@@ -6588,13 +6588,16 @@ ArcadeTheme.command = '/arcade_theme';
  * Usage: /loopy
  * Turn off: /loopy off
  * Chaos: /loopy chaos
+ * Ego Death: /loopy ego
  */
 class LoopyEffect {
   static init() {
     LoopyEffect.state = {
       is_running: false,
       user_enabled: true,
-      chaos_mode: false,
+      mode: null,
+      disposeEgo: null,
+      generation: 0,
       updateInterval: null,
       container: null,
     };
@@ -6666,12 +6669,29 @@ class LoopyEffect {
     updateValues();
   }
 
-  static start(chaos = false) {
+  static start(mode = 'normal') {
     const state = LoopyEffect.state;
-    if (state.is_running || !state.user_enabled) return;
+    if (!state.user_enabled || state.mode === mode) return;
+    LoopyEffect.stop();
+    if (mode === 'ego' && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
 
     state.is_running = true;
-    state.chaos_mode = chaos;
+    state.mode = mode;
+    if (mode === 'ego') {
+      // An off, local exit or mode change wins over an in-flight import.
+      const generation = ++state.generation;
+      import(`${SCRIPT_FOLDER_URL}/loopy/ego.js`).then(({ startEgo }) => {
+        if (generation !== state.generation) return;
+        state.disposeEgo = startEgo({ onExit: LoopyEffect.stop });
+      }).catch((error) => {
+        if (generation !== state.generation) return;
+        LoopyEffect.stop();
+        console.error('[loopy] Could not start Ego Death', error);
+      });
+      return;
+    }
 
     // Setup initial random values
     const root = document.documentElement;
@@ -6683,7 +6703,7 @@ class LoopyEffect {
 
     LoopyEffect.state.container.classList.add('c-loopy-container');
     document.documentElement.classList.add('has-loopy-effect');
-    if (chaos) {
+    if (mode === 'chaos') {
       document.documentElement.classList.add('has-loopy-effect-chaos');
     }
     LoopyEffect.updateRandomValues();
@@ -6693,14 +6713,16 @@ class LoopyEffect {
     const state = LoopyEffect.state;
     if (!state.is_running) return;
 
-    if (state.updateInterval) {
-      clearTimeout(state.updateInterval);
-    }
+    state.generation++;
+    state.disposeEgo?.();
+    state.disposeEgo = null;
+    clearTimeout(state.updateInterval);
+    state.updateInterval = null;
     document.documentElement.classList.remove('has-loopy-effect');
     document.documentElement.classList.remove('has-loopy-effect-chaos');
     LoopyEffect.state.container.classList.remove('c-loopy-container');
     state.is_running = false;
-    state.chaos_mode = false;
+    state.mode = null;
   }
 
   static enable() {
@@ -6718,8 +6740,10 @@ class LoopyEffect {
       return;
     }
 
-    const chaos = message_parts[0] === 'chaos';
-    LoopyEffect.start(chaos);
+    const mode = message_parts[0];
+    // Old chat history must not suddenly launch the intense mode on join.
+    if (mode === 'ego' && other_args.time && Date.now() - other_args.time > 30000) return;
+    LoopyEffect.start(mode === 'chaos' || mode === 'ego' ? mode : 'normal');
   }
 }
 LoopyEffect.command = '/loopy';

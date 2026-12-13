@@ -107,7 +107,7 @@
 
         // Functions to toggle the effect
         function startEffect(chaos = false) {
-            LoopyEffect.start(chaos);
+            LoopyEffect.start(chaos ? 'chaos' : 'normal');
         }
 
         function stopEffect() {

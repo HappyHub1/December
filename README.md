@@ -135,12 +135,13 @@ A "Ghost Banri" image will pop up at random intervals and random screen location
     * `infection_rate`: Probability (0-100) of the ghost appearing on a tick (Default: 50).
 
 #### `/loopy`
-Distorts the page layout using CSS variable randomization (makes elements wobble/shift).
-* **Syntax:** `/loopy [mode]`
-* **Stop:** `/loopy off`
-* **Parameters:**
-    * (empty): Standard wobbling.
-    * `chaos`: Adds an extra CSS class for more extreme distortion.
+
+Send `/loopy` for a gentle wobble, `/loopy chaos` for faster tilting and rainbow text, or **`/loopy ego`** for Ego Death. Mods can switch modes while the effect is running or choose one under **Mod panel → Overlays → Loopy**.
+
+* **Ego Death** builds over a 63-second cycle. Chat and video breathe in opposite directions, letters melt, colours separate and a kaleidoscope folds the page into a tunnel. At 60 seconds everything settles except one breathing chat message. It spreads again as the next cycle starts, with a different pattern.
+* Move your pointer to bend the page. New chat messages send ripples across it. Native video can leave trails of past frames. Embedded players still bend with the page.
+* **Exit locally** with **Esc** or **Exit Loopy**. Ego Death skips viewers with reduced motion enabled and uses simpler effects on slower devices. **`/loopy off`** stops Loopy for everyone.
+* To preview the cycle without sending commands, serve the repo over HTTP and open [the Ego Death test page](tests/ego-test.html). Use the timeline or jump to **Peak** or **Reset**.
 
 #### `/spinzaku`
 Displays a spinning image of Suzaku (Code Geass).
