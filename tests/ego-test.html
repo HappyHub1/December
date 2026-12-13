@@ -77,11 +77,10 @@
       <button data-at="0">Start</button>
       <button data-at="16">Breathing</button>
       <button data-at="33">Liquid</button>
-      <button data-at="50">Peak</button>
-      <button data-at="59">Reset</button>
+      <button data-at="52">Peak</button>
     </div>
-    <button id="play">Stop</button>
-    <label><input id="seek" type="range" aria-label="Time in cycle" min="0" max="62.9" step=".1"><output></output></label>
+    <button id="play">Settle</button>
+    <label><input id="seek" type="range" aria-label="Time into buildup" min="0" max="52" step=".1"><output></output></label>
   </aside>
 
   <script type="module">
@@ -163,29 +162,38 @@
     const play = document.getElementById('play');
     const seek = document.getElementById('seek');
     const out = document.querySelector('output');
-    let dispose, start;
+    let effect, start;
     const clock = () => (performance.now()-start)/1000;
     function stop() {
-      dispose?.();
-      dispose = null;
+      effect?.dispose();
+      effect = null;
+      play.disabled=false;
       play.textContent='Play';
+      seek.value=0;
       out.textContent='Stopped';
     }
     function jump(at) {
+      if (effect?.settling) stop();
       start=performance.now()-1000*at;
-      if (!dispose) {
-        dispose=startEgo({onExit:stop,clock});
-        play.textContent='Stop';
+      if (!effect) {
+        effect=startEgo({onExit:stop,clock});
+        if (!effect) return stop();
+        play.textContent='Settle';
       }
     }
-    play.onclick=()=>dispose?stop():jump(0);
+    play.onclick=()=>{
+      if (!effect) return jump(0);
+      effect.settle();
+      play.disabled=true;
+      out.textContent='Settling…';
+    };
     seek.oninput=()=>jump(Number(seek.value));
     document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>jump(Number(b.dataset.at)));
     setInterval(()=>{
-      if (!dispose) return;
-      const t=clock()%63;
+      if (!effect || effect.settling) return;
+      const t=clock();
       if (!seek.matches(':active')) seek.value=t;
-      out.textContent=t.toFixed(1)+' / 63s';
+      out.textContent=(t>=52 ? 'Peak · ' : '')+t.toFixed(1)+'s';
     },100);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       out.textContent='Reduced motion enabled';

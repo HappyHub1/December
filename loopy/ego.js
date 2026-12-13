@@ -87,7 +87,7 @@ function videoTrail(layer) {
 export function startEgo({ onExit, clock } = {}) {
   const start = performance.now();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  if (reduced.matches) return () => {};
+  if (reduced.matches) return null;
   const layer = document.createElement('div');
   layer.className = 'ego-layer';
   layer.setAttribute('aria-hidden', 'true');
@@ -119,40 +119,17 @@ export function startEgo({ onExit, clock } = {}) {
   const chat = document.getElementById('messagebuffer');
   const pointer = { x: 0, y: 0, weight: 0 };
   const waves = [];
-  const pulses = new Set();
+  const seed = 20 * Math.random();
   const events = new AbortController();
   const { signal } = events;
-  let w, h, request, lastDraw = 0, lastFrame = 0, quality = 1, cycle = -1;
-  let seed, reset = false, spread = false, pointerTime = -Infinity;
+  let w, h, request, lastDraw = 0, lastFrame = 0, quality = 1;
+  let buildTime = 0, settleStart = null, pointerTime = -Infinity;
   let slow = 0;
 
   function resize() {
     w = Math.max(1, innerWidth);
     h = Math.max(1, innerHeight);
     lens.resize(w, h);
-  }
-
-  // Let the colour return through a single real chat line. The other rows
-  // only catch it after the three-second lull. Never rewrite chat HTML.
-  function pulse(row, delay, count) {
-    const animation = row.animate([
-      { transform: 'none', textShadow: 'none' },
-      { transform: 'translateX(3%) scale(1.05, 1.35)', color: '#adfff0',
-        textShadow: '-4px 0 3px #04f5ff, 4px 0 3px #ee30cc' },
-      { transform: 'none', textShadow: 'none' },
-    ], { duration: 1500, delay, iterations: count, easing: 'ease-in-out' });
-    pulses.add(animation);
-    animation.onfinish = () => pulses.delete(animation);
-  }
-  function pulseChat(single) {
-    if (!chat) return;
-    const box = chat.getBoundingClientRect();
-    let n = 0;
-    for (let row = chat.lastElementChild; row && n < (single ? 1 : 10); row = row.previousElementSibling) {
-      const r = row.getBoundingClientRect();
-      if (!r.height || r.top >= box.bottom || r.bottom <= box.top) continue;
-      pulse(row, n++ * 205, 2);
-    }
   }
 
   const observer = new MutationObserver(records => {
@@ -166,8 +143,16 @@ export function startEgo({ onExit, clock } = {}) {
     waves.push({ x, y, born: performance.now() });
   });
 
+  function settle() {
+    if (settleStart !== null || signal.aborted) return;
+    settleStart = performance.now();
+    observer.disconnect();
+  }
+
   function frame(now) {
     if (signal.aborted) return;
+    const settling = settleStart === null ? 0 : (now - settleStart) / 1000;
+    if (settling >= 4) return stop();
     request = requestAnimationFrame(frame);
     // Keep the lens small and limit updates on slower clients.
     if (lastFrame && now - lastFrame > 46 && now - lastFrame < 1500) slow++;
@@ -181,33 +166,14 @@ export function startEgo({ onExit, clock } = {}) {
     if (now - lastDraw < (quality < .5 ? 48 : 30)) return;
     lastDraw = now;
     const time = clock ? clock() : Math.max(0, (now - start) / 1000);
-    const t = time % 63;
-    const round = Math.floor(time / 63);
-    if (cycle !== round) {
-      cycle = round;
-      seed = 20 * Math.random();
-      spread = false;
-    }
-    const lull = t >= 60;
-    if (lull !== reset) {
-      reset = lull;
-      if (reset) {
-        lens.clear();
-        pulseChat(true);
-        waves.length = 0;
-      }
-    }
-    if (cycle && !spread && t < 3) {
-      spread = true;
-      pulseChat(false);
-    }
-
-    // Breathing → liquid → kaleidoscope → tunnel → sudden clarity.
-    const fade = 1 - rise(59.35, 60, t);
+    // Keep moving at peak indefinitely. On /loopy off, unwind from the
+    // last rendered intensity, losing the tunnel first and breathing last.
+    if (settleStart === null) buildTime = time;
+    const t = buildTime;
+    const fade = 1 - rise(0, 4, settling);
     const flow = (.08 + .92 * rise(0, 22, t)) * fade;
-    const trip = (.19 * rise(9, 24, t) + .81 * rise(23, 47, t)) * fade;
-    const tunnel = rise(42, 52, t) * fade;
-    layer.hidden = lull;
+    const trip = (.19 * rise(9, 24, t) + .81 * rise(23, 47, t)) * (1 - rise(0, 3.3, settling));
+    const tunnel = rise(42, 52, t) * (1 - rise(0, 2.4, settling));
     const breath = Math.sin(time * 1.18 + seed);
     for (const [i, panel] of panels.entries()) {
       const bend = (i % 2 ? -1 : 1) * flow;
@@ -216,14 +182,13 @@ export function startEgo({ onExit, clock } = {}) {
       const transform = 'perspective(900px) rotateX(' + (angle * 8) +
         'deg) rotateY(' + (bend * breath * 8) + 'deg) rotate(' +
         (angle * (1.4 + 3 * trip)) + 'deg) scale(' + zoom + ')';
-      panel.style.setProperty('--ego-bend', lull ? 'none' : transform);
+      panel.style.setProperty('--ego-bend', transform);
     }
     chat?.classList.toggle('ego-melt', trip > .02);
-    if (lull) return;
     if (trip > .02 && chat) {
       const streak = trip * Math.sin(time * 1.5) * 9;
       chat.style.setProperty('--ego-trace',
-        `${streak}px 3px 2px #f847c77a, ${-streak}px -3px 2px #26ffef88`);
+        `${streak}px ${3 * trip}px 2px #f847c77a, ${-streak}px ${-3 * trip}px 2px #26ffef88`);
     }
     pointer.weight = 1 - rise(350, 2200, now - pointerTime);
     for (let i = waves.length - 1; i >= 0; i--) {
@@ -251,7 +216,6 @@ export function startEgo({ onExit, clock } = {}) {
     events.abort();
     cancelAnimationFrame(request);
     observer.disconnect();
-    for (const animation of pulses) animation.cancel();
     for (const panel of panels) {
       panel.classList.remove('ego-panel');
       panel.style.removeProperty('--ego-bend');
@@ -283,5 +247,5 @@ export function startEgo({ onExit, clock } = {}) {
   for (const panel of panels) panel.classList.add('ego-panel');
   resize();
   request = requestAnimationFrame(frame);
-  return dispose;
+  return { dispose, settle, get settling() { return settleStart !== null; } };
 }

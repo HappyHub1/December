@@ -6596,7 +6596,7 @@ class LoopyEffect {
       is_running: false,
       user_enabled: true,
       mode: null,
-      disposeEgo: null,
+      ego: null,
       generation: 0,
       updateInterval: null,
       container: null,
@@ -6671,7 +6671,7 @@ class LoopyEffect {
 
   static start(mode = 'normal') {
     const state = LoopyEffect.state;
-    if (!state.user_enabled || state.mode === mode) return;
+    if (!state.user_enabled || (state.mode === mode && !state.ego?.settling)) return;
     LoopyEffect.stop();
     if (mode === 'ego' && matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
@@ -6684,7 +6684,8 @@ class LoopyEffect {
       const generation = ++state.generation;
       import(`${SCRIPT_FOLDER_URL}/loopy/ego.js`).then(({ startEgo }) => {
         if (generation !== state.generation) return;
-        state.disposeEgo = startEgo({ onExit: LoopyEffect.stop });
+        state.ego = startEgo({ onExit: LoopyEffect.stop });
+        if (!state.ego) LoopyEffect.stop();
       }).catch((error) => {
         if (generation !== state.generation) return;
         LoopyEffect.stop();
@@ -6714,8 +6715,8 @@ class LoopyEffect {
     if (!state.is_running) return;
 
     state.generation++;
-    state.disposeEgo?.();
-    state.disposeEgo = null;
+    state.ego?.dispose();
+    state.ego = null;
     clearTimeout(state.updateInterval);
     state.updateInterval = null;
     document.documentElement.classList.remove('has-loopy-effect');
@@ -6736,7 +6737,9 @@ class LoopyEffect {
 
   static handleCommand(message_parts = [], other_args = {}) {
     if (message_parts[0] === 'off') {
-      LoopyEffect.stop();
+      const { ego } = LoopyEffect.state;
+      if (ego) ego.settle();
+      else LoopyEffect.stop();
       return;
     }
 

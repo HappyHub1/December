@@ -138,10 +138,10 @@ A "Ghost Banri" image will pop up at random intervals and random screen location
 
 Send `/loopy` for a gentle wobble, `/loopy chaos` for faster tilting and rainbow text, or **`/loopy ego`** for Ego Death. Mods can switch modes while the effect is running or choose one under **Mod panel → Overlays → Loopy**.
 
-* **Ego Death** builds over a 63-second cycle. Chat and video breathe in opposite directions, letters melt, colours separate and a kaleidoscope folds the page into a tunnel. At 60 seconds everything settles except one breathing chat message. It spreads again as the next cycle starts, with a different pattern.
+* **Ego Death** builds for 52 seconds. Chat and video breathe in opposite directions, letters melt, colours separate and a kaleidoscope folds the page into a tunnel. The tunnel keeps moving at full intensity until you send **`/loopy off`**. Send it at any point and the effect unwinds over four seconds, with the breathing fading last.
 * Move your pointer to bend the page. New chat messages send ripples across it. Native video can leave trails of past frames. Embedded players still bend with the page.
-* **Exit locally** with **Esc** or **Exit Loopy**. Ego Death skips viewers with reduced motion enabled and uses simpler effects on slower devices. **`/loopy off`** stops Loopy for everyone.
-* To preview the cycle without sending commands, serve the repo over HTTP and open [the Ego Death test page](tests/ego-test.html). Use the timeline or jump to **Peak** or **Reset**.
+* **Esc** or **Exit Loopy** ends Ego Death immediately on your screen. Ego Death skips viewers with reduced motion enabled and uses simpler effects on slower devices.
+* To preview without sending commands, serve the repo over HTTP and open [the Ego Death test page](tests/ego-test.html). Jump to **Peak** and click **Settle** to try the effect of `/loopy off`.
 
 #### `/spinzaku`
 Displays a spinning image of Suzaku (Code Geass).
