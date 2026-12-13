@@ -7329,14 +7329,11 @@ class PipEffect {
 
   static disable() {
     PipEffect.enabled = false;
-    PipEffect.stop();
+    PipEffect.current?.dispose();
   }
 
   static stop() {
-    if (PipEffect.current) {
-      PipEffect.current.dispose();
-      PipEffect.current = null;
-    }
+    PipEffect.current?.close();
   }
 
   static videoUrl(argument) {
@@ -7371,15 +7368,19 @@ class PipEffect {
       }
       return;
     }
-    PipEffect.stop();
+    // A replacement takes over immediately, even partway through shutdown.
+    PipEffect.current?.dispose();
     PipEffect.current = new PipEffect(url);
   }
 
   constructor(url) {
     const root = document.createElement('div');
     root.className = 'c-pip';
+    const screen = document.createElement('div');
+    screen.className = 'c-pip-screen';
+    root.append(screen);
     const title = 'Multistream Drifter';
-    root.innerHTML = `
+    screen.innerHTML = `
       <div class="c-pip-bar">
         <button type="button" class="c-pip-size" title="Resize (drag or use arrow keys)" aria-label="Resize ${title}">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -7432,14 +7433,15 @@ class PipEffect {
       layout();
     });
 
+    // Keep the power-on animations so closing can run them backwards, even
+    // halfway through opening. Reduced motion and missing CSS give us none.
+    const animations = root
+      .getAnimations({ subtree: true })
+      .filter((animation) => animation.animationName?.startsWith('pip-'));
     let errorTimer;
-    root.querySelector('.c-pip-close').onclick = PipEffect.stop;
-    video.onended = PipEffect.stop;
-    video.onerror = () => {
-      move.textContent = 'Video unavailable';
-      errorTimer = setTimeout(PipEffect.stop, 4000);
-    };
     this.dispose = () => {
+      if (PipEffect.current !== this) return;
+      PipEffect.current = null;
       clearTimeout(errorTimer);
       window.removeEventListener('resize', layout);
       video.onended = video.onerror = video.onloadedmetadata = null;
@@ -7447,6 +7449,34 @@ class PipEffect {
       video.removeAttribute('src');
       video.load();
       root.remove();
+    };
+    this.close = () => {
+      if (root.inert) return;
+      root.inert = true;
+      // Keep the last frame for the collapse, but cut audio and input now.
+      video.autoplay = false;
+      video.pause();
+      video.controls = false;
+      if (
+        !animations[0]?.currentTime ||
+        document.hidden ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        this.dispose();
+        return;
+      }
+      const closing = animations.map((animation) => {
+        animation.playbackRate = -1.5;
+        animation.play();
+        return animation.finished;
+      });
+      Promise.all(closing).then(this.dispose, this.dispose);
+    };
+    root.querySelector('.c-pip-close').onclick = this.close;
+    video.onended = this.close;
+    video.onerror = () => {
+      move.textContent = 'Video unavailable';
+      errorTimer = setTimeout(this.close, 4000);
     };
     video.src = url;
   }

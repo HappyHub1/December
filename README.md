@@ -40,6 +40,7 @@ Send `/pip https://example.com/Clip.mp4` with a direct HTTPS video link, or past
 
 * A small player opens in the bottom right for viewers with effects enabled. It starts with sound at 75% volume and leaves the main stream's volume alone. If your browser blocks autoplay, press **Play**. Use the controls to adjust volume, pause or seek locally.
 * Drag the title bar to move it or the upper-left arrow to resize it. You can also focus either control and use the arrow keys. **×** closes it just for you.
+* The player opens and closes like a CRT television. Sound stops immediately when you close it. The animations are skipped if you have reduced motion enabled.
 * When the video ends, the player disappears. A new `/pip <URL>` replaces it. Send `/pip close` (or `/pip off`) to close it for everyone.
 
 #### `/snow`

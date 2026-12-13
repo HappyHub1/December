@@ -8,6 +8,21 @@ async function testPip(url) {
   const video = () => document.querySelector('.c-pip video');
   const receive = (msg, username = CLIENT.name, time = Date.now()) =>
     CustomTextTriggers.handleChatMessage({ msg, username, time, meta: {} });
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  const picture = (root) =>
+    root.querySelector('.c-pip-screen').getAnimations()
+      .find((a) => a.animationName === 'pip-picture');
+  const checkClose = async (root, label) => {
+    const player = root.querySelector('video');
+    check(player.paused, label + ' pauses immediately');
+    if (motion) {
+      const exit = picture(root);
+      check(root.inert && exit?.playbackRate < 0, label + ' reverses the animation');
+      await exit.finished;
+      await new Promise(requestAnimationFrame);
+    }
+    check(!root.isConnected && !player.hasAttribute('src'), label + ' releases video');
+  };
   const waitFor = (player, event) => new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('Timed out: ' + event)), 15000);
     player.addEventListener(event, () => {
@@ -42,12 +57,28 @@ async function testPip(url) {
     receive(play);
     check(!first.isConnected && !first.hasAttribute('src'), 'release previous video');
     check(document.querySelectorAll('.c-pip').length === 1, 'single player');
-    document.querySelector('.c-pip-close').click();
-    check(!video(), 'local close');
+    const local = document.querySelector('.c-pip');
+    const opening = picture(local);
+    check(!!opening === motion, 'respect reduced motion');
+    await Promise.all([opening?.finished, waitFor(video(), 'playing')]);
+    local.querySelector('.c-pip-close').click();
+    await checkClose(local, 'local close');
+
     receive(play);
+    const remote = document.querySelector('.c-pip');
+    await picture(remote)?.finished;
     receive('/PIP CLOSE');
-    check(!video(), 'command close');
+    await checkClose(remote, 'command close');
+
+    // Interrupt the opening, then replace the video during its exit.
     receive(play);
+    const interrupted = document.querySelector('.c-pip');
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    receive('/pip off');
+    if (motion) check(picture(interrupted)?.playbackRate < 0, 'reverse midway');
+    receive(play);
+    await new Promise(requestAnimationFrame);
+    check(!interrupted.isConnected && video(), 'replace during close');
     PipEffect.disable();
     receive(play);
     check(!video(), 'disable stops and blocks playback');
@@ -56,16 +87,17 @@ async function testPip(url) {
     receive(play);
     const player = video();
     check(player?.src === link.href, 'use the anchor href');
-    await waitFor(player, 'playing');
+    const root = player.closest('.c-pip');
+    await Promise.all([picture(root)?.finished, waitFor(player, 'playing')]);
     check(!player.muted && player.volume === 0.75, 'start with sound at 75%');
     check(player.controls && player.playsInline, 'inline playback');
     const ended = waitFor(player, 'ended');
     player.currentTime = Math.max(0, player.duration - 0.5);
     await ended;
-    check(!video() && !player.hasAttribute('src'), 'release video on end');
+    await checkClose(root, 'video end');
     return 'PiP tests passed';
   } finally {
-    PipEffect.stop();
+    PipEffect.current?.dispose();
     PipEffect.enable();
   }
 }
