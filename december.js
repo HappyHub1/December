@@ -3866,81 +3866,45 @@ setTimeout(() => {
   PresentsEffect.handleCommand(['cache']);
 }, 10000);
 
-class SpinzakuEffect {
-  static command = '/spinzaku';
-
-  static init() {
-    SpinzakuEffect.state = {
-      // is_on : false,
-      is_enabled: true,
-      type: 'normal',
-    };
-    SpinzakuEffect.container = document.createElement('div');
-    // N=Normal, R=Right to left (otherwise left to right), S=slow, F=fast, V=very
-    //SpinzakuEffect.types = ['VF', 'F', 'N', 'S', 'VS', 'RVF', 'RF', 'RN', 'RS', 'RVS']
-    SpinzakuEffect.types = [
-      'vf',
-      'f',
-      'n',
-      's',
-      'vs',
-      'rvf',
-      'rf',
-      'rn',
-      'rs',
-      'rvs',
-    ];
-    SpinzakuEffect.image = `${SCRIPT_FOLDER_URL}/Images/SpinzakuSlow.webp`;
-    document.documentElement.appendChild(SpinzakuEffect.container);
+// Both overlays live in a small module so the local preview can run the same
+// effects without loading CyTube. Discard pending launches on stop/disable.
+function characterEffect(name) {
+  let enabled = true;
+  let generation = 0;
+  let effect;
+  function stop() {
+    generation++;
+    effect?.stop();
   }
-
-  static enable() {
-    SpinzakuEffect.state.is_enabled = true;
-  }
-  static disable() {
-    SpinzakuEffect.state.is_enabled = false;
-  }
-  static stop() {}
-  static addElement(element) {
-    SpinzakuEffect.container.appendChild(element);
-  }
-
-  static handleCommand(message_parts = [], other_args = {}) {
-    // if ((message_parts.length > 0) && (message_parts[0] === "cache")) {
-    //     SpinzakuEffect.cacheImg();
-    // }
-    // console.log("In spinzaku. Len:")
-    // console.log(message_parts.length)
-    if (message_parts.length == 1) {
-      // console.log('spin type:')
-      //let given_type = message_parts[0].replace('type=', '')
-      let given_type = message_parts[0];
-      // console.log(given_type)
-      if (!SpinzakuEffect.types.includes(given_type)) {
-        return;
-      } else {
-        SpinzakuEffect.state.type = given_type;
-        SpinzakuEffect._run_animation();
+  return {
+    command: '/' + name,
+    init() {},
+    enable() {
+      enabled = true;
+    },
+    disable() {
+      enabled = false;
+      stop();
+    },
+    stop,
+    async handleCommand(args = []) {
+      if (args[0] === 'off') return stop();
+      if (!enabled) return;
+      const launch = generation;
+      try {
+        const module = await import(`${SCRIPT_FOLDER_URL}/overlays/characters.js`);
+        if (launch !== generation) return;
+        effect = module[name];
+        effect.handleCommand(args);
+      } catch (err) {
+        console.error(`[${name}] failed to start`, err);
       }
-    } else if (message_parts.length == 0 && SpinzakuEffect.state.is_enabled) {
-      SpinzakuEffect.state.type = 'n';
-      SpinzakuEffect._run_animation();
-    }
-  }
-  static _run_animation() {
-    const inner = document.createElement('img');
-    inner.classList.add(`c-effect__spinzaku`);
-    inner.classList.add(`c-effect__spinzaku-${SpinzakuEffect.state.type}`);
-    inner.src = SpinzakuEffect.image;
-    SpinzakuEffect.addElement(inner);
-
-    const fn = () => {
-      inner.parentElement.removeChild(inner);
-      inner.removeEventListener('animationend', fn);
-    };
-    inner.addEventListener('animationend', fn);
-  }
+    },
+  };
 }
+
+const SpinzakuEffect = characterEffect('spinzaku');
+const GhostBanriEffect = characterEffect('banri');
 
 class GeassEffect {
   static command = '/geass';
@@ -5415,168 +5379,6 @@ SnowballEffect.COOLDOWN_MS = 4000; // per thrower
 SnowballEffect.TARGET_MAX = 30; // snowballs from viewers that can land on you...
 SnowballEffect.TARGET_WINDOW_MS = 30000; // ...in this long
 SnowballEffect.MAX_AGE_MS = 30000;
-
-/**
- * Usage: /banri <minutes to be on = 10> <infection rate (out of 100) = 50>
- * Turn off: /banri off
- */
-class GhostBanriEffect {
-  static init() {
-    GhostBanriEffect.state = {
-      // If the user has enabled the function to be run
-      user_enabled: true,
-      // If the effect is on and runnin
-      is_running: false,
-      // Length of time to keep active in minutes
-      length_minutes: GhostBanriEffect.DEFAULT_LENGTH_MIN,
-      // The target number of people to be affected by each activation
-      infection_rate: GhostBanriEffect.DEFAULT_INFECTION_RATE,
-    };
-    GhostBanriEffect.banri_timeout = null;
-    GhostBanriEffect.deactivate_timeout = null;
-  }
-
-  static start(length_minutes = 0, infection_rate = 0) {
-    const state = GhostBanriEffect.state;
-
-    if (!state.user_enabled) {
-      return;
-    }
-
-    if (length_minutes > 0) {
-      state.length_minutes = length_minutes;
-      GhostBanriEffect.resetDeactivationTimer();
-    }
-    if (infection_rate > 0 && infection_rate <= 1) {
-      state.infection_rate = infection_rate;
-    }
-
-    if (state.is_running) {
-      return;
-    }
-
-    state.is_running = true;
-    GhostBanriEffect.maybeShowBanri();
-    GhostBanriEffect.resetDeactivationTimer();
-  }
-
-  static stop() {
-    const state = GhostBanriEffect.state;
-    if (!state.is_running) {
-      return;
-    }
-
-    state.is_running = false;
-    if (GhostBanriEffect.banri_timeout) {
-      clearTimeout(GhostBanriEffect.banri_timeout);
-      GhostBanriEffect.banri_timeout = null;
-    }
-
-    state.length_minutes = GhostBanriEffect.DEFAULT_LENGTH_MIN;
-    state.infection_rate = GhostBanriEffect.DEFAULT_INFECTION_RATE;
-  }
-
-  static enable() {
-    GhostBanriEffect.state.user_enabled = true;
-  }
-
-  static disable() {
-    GhostBanriEffect.state.user_enabled = false;
-    GhostBanriEffect.stop();
-  }
-
-  static handleCommand(message_parts = [], other_args = {}) {
-    // other args is for compatability
-    if (message_parts[0] === 'off') {
-      GhostBanriEffect.stop();
-      return;
-    }
-
-    let length_minutes = parseFloat(message_parts[0] || '0');
-    if (isNaN(length_minutes) || length_minutes <= 0) {
-      length_minutes = GhostBanriEffect.DEFAULT_LENGTH_MIN;
-    }
-
-    let infection_rate = parseFloat(message_parts[1] || '0');
-    if (isNaN(infection_rate) || infection_rate <= 0 || infection_rate > 100) {
-      infection_rate = GhostBanriEffect.DEFAULT_INFECTION_RATE;
-    } else {
-      infection_rate = infection_rate / 100;
-    }
-
-    GhostBanriEffect.start(length_minutes, infection_rate);
-  }
-
-  static maybeShowBanri() {
-    const state = GhostBanriEffect.state;
-    if (GhostBanriEffect.banri_timeout) {
-      clearTimeout(GhostBanriEffect.banri_timeout);
-      GhostBanriEffect.banri_timeout = null;
-    }
-
-    if (!state.user_enabled) {
-      return;
-    }
-
-    if (Math.random() > state.infection_rate) {
-      GhostBanriEffect.banri_timeout = setTimeout(() => {
-        GhostBanriEffect.maybeShowBanri();
-      }, GhostBanriEffect.TIME_BETWEEN_ACTIVATIONS_S * 1000);
-      return;
-    }
-
-    GhostBanriEffect.showBanri().then(() => {
-      clearTimeout(GhostBanriEffect.banri_timeout);
-      GhostBanriEffect.banri_timeout = setTimeout(() => {
-        GhostBanriEffect.maybeShowBanri();
-      }, GhostBanriEffect.TIME_BETWEEN_ACTIVATIONS_S * 1000);
-    });
-  }
-
-  static showBanri() {
-    const img = document.createElement('img');
-    img.src = GhostBanriEffect.BANRI_IMG;
-    img.classList.add('c-effect__banri');
-    document.body.appendChild(img);
-
-    const window_width = window.innerWidth;
-    const window_height = window.innerHeight;
-
-    const min_left = 0;
-    const max_left = window_width - 40;
-    const min_top = 0;
-    const max_top = window_height - 40;
-
-    img.style.top = getRandomInt(min_left, max_left) + 'px';
-    img.style.left = getRandomInt(min_top, max_top) + 'px';
-    return new Promise((resolve) => {
-      img.addEventListener('animationend', () => {
-        img.parentElement.removeChild(img);
-        resolve();
-      });
-    });
-  }
-
-  static resetDeactivationTimer() {
-    const state = GhostBanriEffect.state;
-    if (GhostBanriEffect.deactivate_timeout) {
-      clearTimeout(GhostBanriEffect.deactivate_timeout);
-      GhostBanriEffect.deactivate_timeout = null;
-    }
-
-    GhostBanriEffect.deactivate_timeout = setTimeout(
-      () => {
-        GhostBanriEffect.disable();
-      },
-      state.length_minutes * 60 * 1000
-    );
-  }
-}
-GhostBanriEffect.command = '/banri';
-GhostBanriEffect.DEFAULT_LENGTH_MIN = 10 * 60;
-GhostBanriEffect.DEFAULT_INFECTION_RATE = 0.5;
-GhostBanriEffect.TIME_BETWEEN_ACTIVATIONS_S = 30;
-GhostBanriEffect.BANRI_IMG = `${SCRIPT_FOLDER_URL}/Images/ghost-banri.png`;
 
 /**
  * Usage: /idol

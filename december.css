@@ -1087,45 +1087,55 @@ span.glyphicon.glyphicon-time {
 
 /* --------------------------- Ghost banri effect --------------------------- */
 .c-effect__banri {
-  width: 280px;
-  max-width: 40%;
   position: fixed;
-  top: 0;
-  left: 0;
-
-  pointer-events: none;
   z-index: var(--z-effects);
-
-  animation: c-effect__banri__fade 10s linear forwards;
-  will-change: opacity;
+  pointer-events: none;
+  user-select: none;
+  left: var(--x);
+  top: var(--y);
+  translate: calc(-1 * var(--x)) calc(-1 * var(--y));
+  width: min(300px, 45vw, 32dvh);
+  aspect-ratio: 360 / 659;
+  filter: drop-shadow(0 0 5px #92fff7a8) drop-shadow(0 0 22px #38a9ca88);
 }
 
-@keyframes c-effect__banri__fade {
-  0% {
-    opacity: 0;
-  }
-  15% {
-    opacity: 0.2;
-  }
-  17% {
-    opacity: 0.6;
-  }
-  19% {
-    opacity: 0;
-  }
+.c-effect__banri:not(:empty) {
+  animation: banri-visit 7s ease-in-out both;
+}
 
-  55% {
-    opacity: 0.1;
-  }
-  57% {
-    opacity: 0.5;
-  }
-  59% {
-    opacity: 0;
-  }
+.c-effect__banri img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: brightness(1.75) saturate(0.72) contrast(1.12);
+  mask-image: linear-gradient(black 55%, transparent 99%);
+}
 
-  100% {
-    opacity: 0.3;
+.c-effect__banri img:first-child {
+  animation: banri-echo 7s ease-in-out both;
+}
+
+@keyframes banri-visit {
+  0%   { opacity: 0; transform: translateY(5%); }
+  18%  { opacity: .65; }
+  26%  { opacity: .36; }
+  39%  { opacity: 1; transform: translateY(0); }
+  66%  { opacity: .95; transform: translateY(-1.5%); }
+  78%  { opacity: .48; }
+  82%  { opacity: .75; }
+  100% { opacity: 0; transform: translateY(-6%); }
+}
+
+@keyframes banri-echo {
+  0%, 100% { opacity: 0; transform: translateX(var(--drift)); }
+  35%, 67% { opacity: 1; transform: translateX(0); }
+  88% { opacity: .5; transform: translateX(calc(-1 * var(--drift))); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-effect__banri:not(:empty), .c-effect__banri img:first-child {
+    transform: none !important;
   }
 }
 
@@ -1695,40 +1705,50 @@ html.has-loopy-effect-chaos div {
 /* -------------------------------------------------------------------------- */
 /*                                Spinzaku effect                             */
 /* -------------------------------------------------------------------------- */
-.c-effect__spinzaku{
+.c-spinzaku-stage {
   position: fixed;
-  height: 400px;
-  z-index:20000;
-  animation-name: effect__spinzaku-RtL;
-  animation-duration: 3s;
-  animation-timing-function: linear;
-  transform-origin: center;
-  user-select: none;
+  inset: 0;
+  overflow: hidden;
+  z-index: var(--z-effects);
   pointer-events: none;
-  opacity: 0.95;
-
-  top: 40%;
-  right: 0%;
+  user-select: none;
 }
-.c-effect__spinzaku-vf { animation-duration: 0.5s; }
-.c-effect__spinzaku-f { animation-duration: 1s; }
-.c-effect__spinzaku-n { animation-duration: 2s; }
-.c-effect__spinzaku-s { animation-duration: 4s; }
-.c-effect__spinzaku-vs { animation-duration: 8s; }
 
-.c-effect__spinzaku-rvf { animation-duration: 0.5s; animation-name: effect__spinzaku-LtR }
-.c-effect__spinzaku-rf { animation-duration: 1s;  animation-name: effect__spinzaku-LtR }
-.c-effect__spinzaku-rn { animation-duration: 2s;  animation-name: effect__spinzaku-LtR }
-.c-effect__spinzaku-rs { animation-duration: 4s;  animation-name: effect__spinzaku-LtR }
-.c-effect__spinzaku-rvs { animation-duration: 8s;  animation-name: effect__spinzaku-LtR }
-
-@keyframes effect__spinzaku-RtL {
-  0% { right: -10%;}
-  100% { right: 100%;}
+.c-effect__spinzaku, .c-spinzaku-hit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: min(400px, 46vmin);
+  aspect-ratio: 1000 / 850;
 }
-@keyframes effect__spinzaku-LtR {
-  0% { right: 100%;}
-  100% { right: -10%;}
+
+/* Three short ticks aimed in from the wall. Only the marker scales down. */
+.c-spinzaku-hit.left   { --x: 0%;   --y: 50%; --angle: 0deg; }
+.c-spinzaku-hit.right  { --x: 100%; --y: 50%; --angle: 180deg; }
+.c-spinzaku-hit.top    { --x: 50%;  --y: 0%;  --angle: 90deg; }
+.c-spinzaku-hit.bottom { --x: 50%;  --y: 100%; --angle: -90deg; }
+
+.c-spinzaku-hit::before {
+  content: '';
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: clamp(18px, 3vmin, 28px);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  rotate: var(--angle);
+  transform-origin: left center;
+  background: #ffe5a3;
+  clip-path: polygon(0 50%, 22% 33%, 53% 0, 64% 10%, 22% 33%, 0 50%,
+                     29% 50%, 100% 43%, 100% 57%, 29% 50%, 0 50%,
+                     22% 67%, 64% 90%, 53% 100%, 22% 67%);
+  animation: spinzaku-tap 150ms ease-out var(--delay) both;
+}
+
+@keyframes spinzaku-tap {
+  from { opacity: 0; transform: scale(.3); }
+  15%, 35% { opacity: 1; }
+  to { opacity: 0; transform: translateX(35%) scale(1); }
 }
 
 /* -------------------------------------------------------------------------- */

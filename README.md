@@ -133,12 +133,11 @@ Triggers a full-screen "Code Geass" eye animation sequence with a vignette and s
 * **Parameters:** None.
 
 #### `/banri`
-A "Ghost Banri" image will pop up at random intervals and random screen locations.
-* **Syntax:** `/banri [minutes] [infection_rate]`
-* **Stop:** `/banri off`
-* **Parameters:**
-    * `minutes`: How long the effect stays active (Default: 10).
-    * `infection_rate`: Probability (0-100) of the ghost appearing on a tick (Default: 50).
+
+Try **`/banri 1 100`** for a one-minute haunting. Banri appears right away, drifts upward and fades out. He returns in a different spot every 15–32 seconds.
+
+* `/banri [minutes] [infection_rate]` defaults to 10 minutes and a 50% chance per viewer on each attempt, including the first. Use `100` to guarantee each appearance or `0` to stop.
+* Send the command again to restart the timer with new settings. **`/banri off`** clears both the ghost and future visits.
 
 #### `/loopy`
 
@@ -150,12 +149,14 @@ Send `/loopy` for a gentle wobble, `/loopy chaos` for faster tilting and rainbow
 * To preview without sending commands, serve the repo over HTTP and open [the Ego Death test page](tests/ego-test.html). Jump to **Peak** and click **Settle** to try the effect of `/loopy off`.
 
 #### `/spinzaku`
-Displays a spinning image of Suzaku (Code Geass).
-* **Syntax:** `/spinzaku [type]`
-* **Stop:** Stops automatically after animation.
-* **Parameters (Type):** controls speed and direction.
-    * `n` (Normal - Default), `s` (Slow), `vs` (Very Slow), `f` (Fast), `vf` (Very Fast).
-    * Prefix any of the above with `r` to reverse direction (e.g., `rvf`, `rs`).
+
+**`/spinzaku`** launches Suzaku from a random edge. He ricochets off all four walls, picks up speed with every impact and flies out after 5–7 bounces. Up to five spins can run together.
+
+* Choose **Bounce** or **Straight** under **Mod panel → Overlays**. For the original horizontal pass, send `/spinzaku straight`.
+* Add a speed to either command. Use `vf` (very fast), `f` (fast), `n` (normal), `s` (slow) or `vs` (very slow). With a speed specified, he starts moving left. Prefix it with `r` to start moving right, as in `/spinzaku rf` or `/spinzaku straight rs`.
+* **`/spinzaku off`** clears all active spins. Spinzaku skips viewers who prefer reduced motion.
+
+[Try Ghost Banri and Spinzaku locally](tests/characters-test.html) over HTTP without sending anything to chat.
 
 ---
 

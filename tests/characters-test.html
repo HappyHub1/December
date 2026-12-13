@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>December · Ghost Banri &amp; Spinzaku</title>
+  <link rel="stylesheet" href="../december.css">
+  <style>
+    :root { color-scheme: dark; font: 15px system-ui, sans-serif; }
+    body {
+      margin: 0; min-height: 100dvh;
+      background: radial-gradient(ellipse at 68% 115%, #647498, transparent 63%),
+        linear-gradient(#060c20, #182953 64%, #5d5574);
+    }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+    main {
+      position: fixed; inset: auto 0 max(5vh, env(safe-area-inset-bottom)) 0;
+      display: grid; justify-items: center; gap: 14px; padding: 0 10px;
+      color: #eef5ff; text-shadow: 0 2px 6px #02071c;
+    }
+    h1 { font: 600 13px system-ui; letter-spacing: .15em; text-transform: uppercase; margin: 0; }
+    section {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 8px;
+      border-radius: 18px; padding: 10px; border: 1px solid #9bbae055;
+      background: #0b1326eb; box-shadow: 0 10px 40px #0004;
+    }
+    button, select {
+      font: 600 14px system-ui; border: 1px solid #354563; border-radius: 9px;
+      background: #1a2840; color: #eef5ff; padding: 10px 14px; cursor: pointer;
+    }
+    button:hover, select:hover { filter: brightness(1.15); }
+    button:active { transform: translateY(1px); }
+    #banri { background: #a3f1e2; color: #112e38; }
+    #spin { background: #ffd696; color: #3e2010; }
+    output { font: 13px ui-monospace, monospace; text-align: center; color: #cad9ef; }
+    @media(max-width: 520px) {
+      section { display: grid; grid-template-columns: 1fr 1fr; }
+      button, select { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas aria-hidden="true"></canvas>
+  <main>
+    <h1>December · Local preview</h1>
+    <section aria-label="Effect controls">
+      <button id="banri">Ghost Banri</button>
+      <button id="spin">Spinzaku</button>
+      <select aria-label="Spinzaku speed">
+        <option value="vf">Very fast</option>
+        <option value="f">Fast</option>
+        <option value="n" selected>Normal</option>
+        <option value="s">Slow</option>
+        <option value="vs">Very slow</option>
+      </select>
+      <button id="stop">Stop all</button>
+    </section>
+    <output>Choose an effect to play it here.</output>
+  </main>
+  <script type="module">
+    import { banri, spinzaku } from '../overlays/characters.js';
+    const log = document.querySelector('output');
+    document.querySelector('#banri').onclick = () => {
+      banri.handleCommand(['1', '100']);
+      log.value = '/banri 1 100';
+    };
+    document.querySelector('#spin').onclick = () => {
+      const speed = document.querySelector('select').value;
+      const args = speed === 'n' ? [] : [speed];
+      spinzaku.handleCommand(args);
+      log.value = matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'Spinzaku skips reduced motion.'
+        : ['/spinzaku', ...args].join(' ');
+    };
+    document.querySelector('#stop').onclick = () => {
+      banri.stop();
+      spinzaku.stop();
+      log.value = '/effects_stop';
+    };
+
+    // A still backdrop makes both effects easy to judge in motion.
+    const sky = document.querySelector('canvas');
+    const ctx = sky.getContext('2d');
+    function draw() {
+      const w = sky.width = innerWidth;
+      const h = sky.height = innerHeight;
+      for (let i = 0; i < w * h / 2900; i++) {
+        ctx.fillStyle = 'rgba(225,240,255,' + Math.random() + ')';
+        ctx.beginPath();
+        ctx.arc(Math.random() * w, Math.random() * h, Math.random() + .3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#fff6de';
+      ctx.shadowColor = '#ffdca4';
+      ctx.shadowBlur = 44;
+      ctx.beginPath();
+      ctx.arc(w * .73, h * .24, Math.min(w, h) * .055, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      for (const [i, color] of ['#222e50', '#141f3b', '#0a1126'].entries()) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        for (let x = 0; x <= w + 4; x += 4) {
+          const t = x / w * 8 + i * 4;
+          const y = .65 + i * .09 + .065 * Math.sin(t) + .027 * Math.cos(3 * t);
+          ctx.lineTo(x, h * y + Math.random() * 5);
+        }
+        ctx.lineTo(w, h);
+        ctx.fill();
+      }
+    }
+    draw();
+    window.addEventListener('resize', draw);
+  </script>
+</body>
+</html>

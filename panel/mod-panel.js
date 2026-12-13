@@ -167,9 +167,10 @@ function openPanel(ctx) {
   // ---------------- Overlays
   const hbSecs = num('Heartbeat duration in seconds', 10, 1, 600);
   const banriMin = num('Banri duration in minutes', 10, 1, 120);
-  const banriRate = num('Percentage of viewers affected', 50, 0, 100);
+  const banriRate = num('Chance of appearing on each visit (%)', 50, 0, 100);
   const spinType = select('Spin speed', SPINZAKU, 'n');
   const spinRev = el('input', { type: 'checkbox' });
+  const spinSpeed = () => (spinRev.checked ? 'r' : '') + spinType.value;
   const pipUrl = el('input', {
     type: 'url', class: 'dmp-in', style: 'flex:1', required: true,
     placeholder: 'HTTPS video URL', pattern: 'https://.+', title: 'Direct HTTPS video URL',
@@ -193,8 +194,9 @@ function openPanel(ctx) {
     row(label('Banri'), banriMin, el('span', { class: 'dmp-hint' }, 'min'), banriRate,
       el('span', { class: 'dmp-hint' }, '%'),
       go('Go', () => `/banri ${banriMin.value || 10} ${banriRate.value || 50}`), off('/banri off')),
-    row(label('Spinzaku'), spinType, el('label', { class: 'dmp-check' }, spinRev, 'Reverse'),
-      go('Spin', () => '/spinzaku ' + (spinRev.checked ? 'r' : '') + spinType.value)),
+    row(label('Spinzaku'), spinType, el('label', { class: 'dmp-check' }, spinRev, 'Reverse')),
+    row(label(''), go('Bounce', () => spinSpeed() === 'n' ? '/spinzaku' : '/spinzaku ' + spinSpeed()),
+      go('Straight', () => '/spinzaku straight ' + spinSpeed()), off('/spinzaku off')),
   );
 
   // ---------------- Companion
