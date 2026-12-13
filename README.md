@@ -1,7 +1,30 @@
+# December for CyTube
+
+### Install or update on your CyTube channel
+
+1. Push the commit to GitHub and copy its full commit hash with `git rev-parse HEAD`.
+2. Open your CyTube channel and go to **Channel Settings → Admin Settings**.
+3. Set **External CSS** and **External Javascript** to the URLs below. Replace `OWNER` with the GitHub account that hosts December and `COMMIT` with the same hash in both URLs. If you already have these URLs, just replace the hash after `@`.
+
+   | Field | URL |
+   | :--- | :--- |
+   | External CSS | `https://cdn.jsdelivr.net/gh/OWNER/December@COMMIT/december.css` |
+   | External Javascript | `https://cdn.jsdelivr.net/gh/OWNER/December@COMMIT/december.js` |
+
+4. Wait for the fields to save automatically, then reload the channel. To roll back, restore the previous hash in both fields and reload.
+
+### Chat commands
+
 All commands are case-insensitive regarding the command name itself (e.g., `/snow` or `/SNOW`), but parameter sensitivity varies. Commands are generally restricted to Moderators/Admins based on the logic found in `formatChatMessage`.
 
 ### Mod Panel
-Mods get a **Mod panel** button under the chat. It opens a panel with buttons for every effect below: storm level and wind, starting and ending snowball fights, snowball throws, snow levels, overlays, the companions (pick one model or everyone), the wheel, punch, TL notes, the soundboard and fake votes. Each button sends the same command you'd type in chat, so it reaches everyone the usual way. You can drag the panel by its title bar and fold away sections you don't use. It remembers where you left it.
+Open **Mod panel** under chat to send effect commands. Under **Overlays**, use **Multistream Drifter** for picture in picture or **Loopy → Ego Death** for the tunnel. **Channel effects** at the bottom lets you enable or disable effects for everyone.
+
+* Drag the title bar to move the panel. Click section headings to fold them away. The panel remembers its position and folded sections.
+* **−** minimizes the panel to its title bar, keeping **Stop all** handy. Click **□** or **Mod panel** to restore your inputs and scroll position.
+* **×** closes just the panel. Running effects continue. **Stop all** immediately stops effects for everyone.
+
+Try the [local mod panel preview](tests/mod-panel-test.html) over HTTP to see the commands without posting to chat.
 
 ### Global Controls
 These commands control the effects system globally or locally for the user.
@@ -16,6 +39,15 @@ These commands control the effects system globally or locally for the user.
 ---
 
 ### Visual & Overlay Effects
+
+#### `/pip` · Multistream Drifter (picture in picture)
+
+Send `/pip https://example.com/Clip.mp4` with a direct HTTPS video link, or paste it into **Mod panel → Overlays → Multistream Drifter** and press **Play**. Use a file the browser can play, such as an MP4. The URL goes through channel chat, so only use links you can share with viewers.
+
+* A small player opens in the bottom right for viewers with effects enabled. It starts with sound at 75% volume and leaves the main stream's volume alone. If your browser blocks autoplay, press **Play**. Use the controls to adjust volume, pause or seek locally.
+* Drag the title bar to move it or the upper-left arrow to resize it. You can also focus either control and use the arrow keys. **×** closes it just for you.
+* The player opens and closes like a CRT television. Sound stops immediately when you close it. The animations are skipped if you have reduced motion enabled.
+* When the video ends, the player disappears. A new `/pip <URL>` replaces it. Send `/pip close` (or `/pip off`) to close it for everyone.
 
 #### `/snow`
 Enables a WebGL snow overlay on the screen.
@@ -109,12 +141,13 @@ A "Ghost Banri" image will pop up at random intervals and random screen location
     * `infection_rate`: Probability (0-100) of the ghost appearing on a tick (Default: 50).
 
 #### `/loopy`
-Distorts the page layout using CSS variable randomization (makes elements wobble/shift).
-* **Syntax:** `/loopy [mode]`
-* **Stop:** `/loopy off`
-* **Parameters:**
-    * (empty): Standard wobbling.
-    * `chaos`: Adds an extra CSS class for more extreme distortion.
+
+Send `/loopy` for a gentle wobble, `/loopy chaos` for faster tilting and rainbow text, or **`/loopy ego`** for Ego Death. Mods can switch modes while the effect is running or choose one under **Mod panel → Overlays → Loopy**.
+
+* **Ego Death** builds for 52 seconds. Chat and video breathe in opposite directions, letters melt, colours separate and a kaleidoscope folds the page into a tunnel. The tunnel keeps moving at full intensity until you send **`/loopy off`**. Send it at any point and the effect unwinds over four seconds, with the breathing fading last.
+* Move your pointer to bend the page. New chat messages send ripples across it. Native video can leave trails of past frames. Embedded players still bend with the page.
+* **Esc** or **Exit Loopy** ends Ego Death immediately on your screen. Ego Death skips viewers with reduced motion enabled and uses simpler effects on slower devices.
+* To preview without sending commands, serve the repo over HTTP and open [the Ego Death test page](tests/ego-test.html). Jump to **Peak** and click **Settle** to try the effect of `/loopy off`.
 
 #### `/spinzaku`
 Displays a spinning image of Suzaku (Code Geass).

@@ -5324,7 +5324,7 @@ class SnowballEffect {
     if (!from_mod && !state.fights) {
       const fresh = !other_args.time || Date.now() - other_args.time < SnowballEffect.MAX_AGE_MS;
       if (other_args.did_send_the_message && fresh) {
-        SnowballEffect.notice("There's no snowball fight on right now. A mod has to start one first.");
+        CustomTextTriggers.notice("There's no snowball fight on right now. A mod has to start one first.");
       }
       return;
     }
@@ -5387,19 +5387,6 @@ class SnowballEffect {
         e.throwSnowballs(count, quiet);
       }
     });
-  }
-
-  /** A line in this viewer's chat only (nobody else sees it). */
-  static notice(text) {
-    const buffer = document.getElementById('messagebuffer');
-    if (!buffer) {
-      return;
-    }
-    const line = document.createElement('div');
-    line.className = 'server-msg-reconnect';
-    line.textContent = text;
-    buffer.appendChild(line);
-    buffer.scrollTop = buffer.scrollHeight;
   }
 
   static stop() {
@@ -6050,6 +6037,7 @@ class CustomTextTriggers {
       HeartbeatEffect,
       XpMode,
       CompanionEffect,
+      PipEffect,
     ];
     if (CustomTextTriggers.has_init) {
       return;
@@ -6143,6 +6131,19 @@ class CustomTextTriggers {
     return first_mod_element.textContent === CLIENT.name;
   }
 
+  /** A line in this viewer's chat only (nobody else sees it). */
+  static notice(text) {
+    const buffer = document.getElementById('messagebuffer');
+    if (!buffer) {
+      return;
+    }
+    const line = document.createElement('div');
+    line.className = 'server-msg-reconnect';
+    line.textContent = text;
+    buffer.appendChild(line);
+    buffer.scrollTop = buffer.scrollHeight;
+  }
+
   static randomElement(array) {
     return array[Math.floor(Math.random() * array.length)];
   }
@@ -6200,6 +6201,9 @@ class CustomTextTriggers {
     // of future arguements without us having to modify old effect code
     let other_args = {
       did_send_the_message: did_send_the_message,
+      // Keep the original case and link markup for signed media URLs.
+      message: msg_data.msg,
+      time: msg_data.time,
     };
 
     // Get the command and handle command if valid
@@ -6307,7 +6311,8 @@ const ModPanel = {
     },
     onClose() {
       ModPanel.open = false;
-      $('#modpanelbtn').attr('class', 'btn btn-sm btn-default');
+      $('#modpanelbtn').attr({ class: 'btn btn-sm btn-default', 'aria-expanded': 'false' });
+      document.getElementById('modpanelbtn')?.focus({ preventScroll: true });
     },
   },
   toggle(button) {
@@ -6317,6 +6322,7 @@ const ModPanel = {
       .then((mod) => {
         ModPanel.open = mod.toggleModPanel(ModPanel.ctx);
         button.className = 'btn btn-sm ' + (ModPanel.open ? 'btn-primary' : 'btn-default');
+        button.setAttribute('aria-expanded', String(ModPanel.open));
       })
       .catch((err) => {
         ModPanel.loading = null;
@@ -6326,7 +6332,7 @@ const ModPanel = {
 };
 
 const modpanelbtn = $(
-  '<button id="modpanelbtn" class="btn btn-sm btn-default" title="Effect controls" style="display:none">Mod panel</button>'
+  '<button id="modpanelbtn" class="btn btn-sm btn-default" aria-expanded="false" title="Effect controls" style="display:none">Mod panel</button>'
 )
   .appendTo('#chatwrap')
   .on('click', function () {
@@ -6584,13 +6590,16 @@ ArcadeTheme.command = '/arcade_theme';
  * Usage: /loopy
  * Turn off: /loopy off
  * Chaos: /loopy chaos
+ * Ego Death: /loopy ego
  */
 class LoopyEffect {
   static init() {
     LoopyEffect.state = {
       is_running: false,
       user_enabled: true,
-      chaos_mode: false,
+      mode: null,
+      ego: null,
+      generation: 0,
       updateInterval: null,
       container: null,
     };
@@ -6662,12 +6671,30 @@ class LoopyEffect {
     updateValues();
   }
 
-  static start(chaos = false) {
+  static start(mode = 'normal') {
     const state = LoopyEffect.state;
-    if (state.is_running || !state.user_enabled) return;
+    if (!state.user_enabled || (state.mode === mode && !state.ego?.settling)) return;
+    LoopyEffect.stop();
+    if (mode === 'ego' && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
 
     state.is_running = true;
-    state.chaos_mode = chaos;
+    state.mode = mode;
+    if (mode === 'ego') {
+      // An off, local exit or mode change wins over an in-flight import.
+      const generation = ++state.generation;
+      import(`${SCRIPT_FOLDER_URL}/loopy/ego.js`).then(({ startEgo }) => {
+        if (generation !== state.generation) return;
+        state.ego = startEgo({ onExit: LoopyEffect.stop });
+        if (!state.ego) LoopyEffect.stop();
+      }).catch((error) => {
+        if (generation !== state.generation) return;
+        LoopyEffect.stop();
+        console.error('[loopy] Could not start Ego Death', error);
+      });
+      return;
+    }
 
     // Setup initial random values
     const root = document.documentElement;
@@ -6679,7 +6706,7 @@ class LoopyEffect {
 
     LoopyEffect.state.container.classList.add('c-loopy-container');
     document.documentElement.classList.add('has-loopy-effect');
-    if (chaos) {
+    if (mode === 'chaos') {
       document.documentElement.classList.add('has-loopy-effect-chaos');
     }
     LoopyEffect.updateRandomValues();
@@ -6689,14 +6716,16 @@ class LoopyEffect {
     const state = LoopyEffect.state;
     if (!state.is_running) return;
 
-    if (state.updateInterval) {
-      clearTimeout(state.updateInterval);
-    }
+    state.generation++;
+    state.ego?.dispose();
+    state.ego = null;
+    clearTimeout(state.updateInterval);
+    state.updateInterval = null;
     document.documentElement.classList.remove('has-loopy-effect');
     document.documentElement.classList.remove('has-loopy-effect-chaos');
     LoopyEffect.state.container.classList.remove('c-loopy-container');
     state.is_running = false;
-    state.chaos_mode = false;
+    state.mode = null;
   }
 
   static enable() {
@@ -6710,12 +6739,16 @@ class LoopyEffect {
 
   static handleCommand(message_parts = [], other_args = {}) {
     if (message_parts[0] === 'off') {
-      LoopyEffect.stop();
+      const { ego } = LoopyEffect.state;
+      if (ego) ego.settle();
+      else LoopyEffect.stop();
       return;
     }
 
-    const chaos = message_parts[0] === 'chaos';
-    LoopyEffect.start(chaos);
+    const mode = message_parts[0];
+    // Old chat history must not suddenly launch the intense mode on join.
+    if (mode === 'ego' && other_args.time && Date.now() - other_args.time > 30000) return;
+    LoopyEffect.start(mode === 'chaos' || mode === 'ego' ? mode : 'normal');
   }
 }
 LoopyEffect.command = '/loopy';
@@ -7309,6 +7342,198 @@ class TlNote {
   }
 }
 TlNote.command = '/tlnote';
+
+/** /pip <direct video URL> opens one in-page player per viewer. */
+class PipEffect {
+  static command = '/pip';
+  static current = null;
+
+  static init() {
+    PipEffect.enable();
+  }
+
+  static enable() {
+    PipEffect.enabled = true;
+  }
+
+  static disable() {
+    PipEffect.enabled = false;
+    PipEffect.current?.dispose();
+  }
+
+  static stop() {
+    PipEffect.current?.close();
+  }
+
+  static videoUrl(argument) {
+    // CyTube may turn the link into an anchor, shorten its display text
+    // and escape ampersands. Parse it inertly, never insert it into the page.
+    const template = document.createElement('template');
+    template.innerHTML = argument;
+    const link = template.content.querySelector('a[href]');
+    const src = link ? link.getAttribute('href') : template.content.textContent;
+    if (!/^https:\/\/\S+$/i.test(src)) return null;
+    try {
+      const url = new URL(src);
+      return url.username || url.password ? null : url.href;
+    } catch {
+      return null;
+    }
+  }
+
+  static handleCommand(parts, { message, time, did_send_the_message }) {
+    // Don't start a download for every old link in the chat buffer on join.
+    if (time && Date.now() - time > 30000) return;
+    if (parts[0] === 'close' || parts[0] === 'off') {
+      PipEffect.stop();
+      return;
+    }
+    if (!PipEffect.enabled) return;
+    const argument = message.trim().slice(PipEffect.command.length).trim();
+    const url = PipEffect.videoUrl(argument);
+    if (!url) {
+      if (did_send_the_message) {
+        CustomTextTriggers.notice('Use /pip https://…/video.mp4 or /pip close');
+      }
+      return;
+    }
+    // A replacement takes over immediately, even partway through shutdown.
+    PipEffect.current?.dispose();
+    PipEffect.current = new PipEffect(url);
+  }
+
+  constructor(url) {
+    const root = document.createElement('div');
+    root.className = 'c-pip';
+    const screen = document.createElement('div');
+    screen.className = 'c-pip-screen';
+    root.append(screen);
+    const title = 'Multistream Drifter';
+    screen.innerHTML = `
+      <div class="c-pip-bar">
+        <button type="button" class="c-pip-size" title="Resize (drag or use arrow keys)" aria-label="Resize ${title}">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M3 8V3h5M8 13h5V8M3 3l10 10"/>
+          </svg>
+        </button>
+        <button type="button" class="c-pip-move" title="Move (drag or use arrow keys)">${title}</button>
+        <button type="button" class="c-pip-close" title="Close on this screen" aria-label="Close ${title}">×</button>
+      </div>
+      <video playsinline autoplay controls aria-label="${title}"></video>`;
+    const bar = root.querySelector('.c-pip-bar');
+    const move = root.querySelector('.c-pip-move');
+    const video = root.querySelector('video');
+    video.volume = 0.75;
+    document.body.append(root);
+
+    // Anchor the bottom right so the top-left grip can grow the player
+    // straight away. Keep the controls reachable after a viewport change.
+    let right = 16;
+    let bottom = 16;
+    let width = Math.min(440, Math.max(240, window.innerWidth * 0.3));
+    let aspect = 16 / 9;
+    const layout = () => {
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight - bar.offsetHeight;
+      width = Math.max(0, Math.min(Math.max(220, width), vw, vh * aspect));
+      right = Math.max(0, Math.min(right, vw - width));
+      bottom = Math.max(0, Math.min(bottom, vh - width / aspect));
+      root.style.right = right + 'px';
+      root.style.bottom = bottom + 'px';
+      root.style.width = width + 'px';
+      video.style.height = width / aspect + 'px';
+    };
+    layout();
+    window.addEventListener('resize', layout);
+    video.onloadedmetadata = () => {
+      if (video.videoWidth && video.videoHeight) {
+        aspect = video.videoWidth / video.videoHeight;
+        layout();
+      }
+    };
+    PipEffect.bindHandle(move, (dx, dy) => {
+      right -= dx;
+      bottom -= dy;
+      layout();
+    });
+    PipEffect.bindHandle(root.querySelector('.c-pip-size'), (dx, dy) => {
+      // Project the drag onto the video's diagonal to preserve its shape.
+      width -= (dx + dy / aspect) / (1 + 1 / aspect ** 2);
+      layout();
+    });
+
+    // Keep the power-on animations so closing can run them backwards, even
+    // halfway through opening. Reduced motion and missing CSS give us none.
+    const animations = root
+      .getAnimations({ subtree: true })
+      .filter((animation) => animation.animationName?.startsWith('pip-'));
+    let errorTimer;
+    this.dispose = () => {
+      if (PipEffect.current !== this) return;
+      PipEffect.current = null;
+      clearTimeout(errorTimer);
+      window.removeEventListener('resize', layout);
+      video.onended = video.onerror = video.onloadedmetadata = null;
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      root.remove();
+    };
+    this.close = () => {
+      if (root.inert) return;
+      root.inert = true;
+      // Keep the last frame for the collapse, but cut audio and input now.
+      video.autoplay = false;
+      video.pause();
+      video.controls = false;
+      if (
+        !animations[0]?.currentTime ||
+        document.hidden ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        this.dispose();
+        return;
+      }
+      const closing = animations.map((animation) => {
+        animation.playbackRate = -1.5;
+        animation.play();
+        return animation.finished;
+      });
+      Promise.all(closing).then(this.dispose, this.dispose);
+    };
+    root.querySelector('.c-pip-close').onclick = this.close;
+    video.onended = this.close;
+    video.onerror = () => {
+      move.textContent = 'Video unavailable';
+      errorTimer = setTimeout(this.close, 4000);
+    };
+    video.src = url;
+  }
+
+  static bindHandle(handle, adjust) {
+    handle.onpointerdown = (e) => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      handle.setPointerCapture(e.pointerId);
+      let x = e.clientX;
+      let y = e.clientY;
+      handle.onpointermove = (ev) => {
+        if (ev.pointerId !== e.pointerId) return;
+        adjust(ev.clientX - x, ev.clientY - y);
+        x = ev.clientX;
+        y = ev.clientY;
+      };
+      handle.onlostpointercapture = () => (handle.onpointermove = null);
+    };
+    handle.onkeydown = (e) => {
+      const dx = (e.key === 'ArrowRight') - (e.key === 'ArrowLeft');
+      const dy = (e.key === 'ArrowDown') - (e.key === 'ArrowUp');
+      if (!dx && !dy) return;
+      e.preventDefault();
+      e.stopPropagation();
+      adjust(dx * 12, dy * 12);
+    };
+  }
+}
 
 class HeartbeatEffect {
   static init() {

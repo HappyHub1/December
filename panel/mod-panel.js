@@ -28,16 +28,13 @@ const COMPANION = [
   'walk', 'left', 'right', 'jump', 'hop', 'yeet', 'drop',
 ];
 
-let root = null;
-let timer = null;
+let panel = null;
 
 export function toggleModPanel(ctx) {
-  if (root) {
-    closePanel();
-    return false;
-  }
-  openPanel(ctx);
-  return true;
+  if (!panel) panel = openPanel(ctx);
+  else if (panel.minimized) panel.setMinimized(false);
+  else panel.close();
+  return !!panel;
 }
 
 function load() {
@@ -54,20 +51,6 @@ function save(patch) {
   } catch (e) {
     // Private mode etc.; the panel just won't remember
   }
-}
-
-let onClose = null;
-let onResize = null;
-
-function closePanel() {
-  if (timer) clearInterval(timer);
-  timer = null;
-  if (onResize) window.removeEventListener('resize', onResize);
-  onResize = null;
-  if (root) root.remove();
-  root = null;
-  if (onClose) onClose();
-  onClose = null;
 }
 
 // ---------------------------------------------------------------------------
@@ -90,9 +73,10 @@ function el(tag, props = {}, ...kids) {
 }
 
 function openPanel(ctx) {
-  onClose = ctx.onClose;
   const saved = load();
   const collapsed = new Set(saved.collapsed || ['interactive', 'sound', 'polls']);
+  // Keep channel-wide switches tucked away, including for existing mods.
+  if (!saved.channelExpanded) collapsed.add('channel');
 
   const send = (msg) => {
     ctx.send(msg);
@@ -103,12 +87,12 @@ function openPanel(ctx) {
   const off = (cmd) => btn('Off', cmd, 'dmp-off');
   const row = (...kids) => el('div', { class: 'dmp-row' }, ...kids);
   const label = (t) => el('span', { class: 'dmp-l' }, t);
-  const num = (value, min, max, width = 46) =>
-    el('input', { type: 'number', value, min, max, class: 'dmp-in', style: `width:${width}px` });
+  const num = (title, value, min, max, width = 50) =>
+    el('input', { type: 'number', title, value, min, max, class: 'dmp-in', style: `width:${width}px` });
   const text = (placeholder, width) =>
     el('input', { type: 'text', placeholder, class: 'dmp-in', style: width ? `width:${width}px` : 'flex:1' });
-  const select = (options, value) => {
-    const s = el('select', { class: 'dmp-in' });
+  const select = (title, options, value) => {
+    const s = el('select', { title, class: 'dmp-in' });
     for (const o of options) {
       const [v, t] = Array.isArray(o) ? o : [o, o];
       s.append(el('option', { value: v }, t));
@@ -133,7 +117,7 @@ function openPanel(ctx) {
 
   // ---------------- Storm
   const stormStatus = el('div', { class: 'dmp-status' });
-  const stormLevel = el('input', { type: 'range', min: 1, max: 30, value: 4, class: 'dmp-range' });
+  const stormLevel = el('input', { type: 'range', title: 'Storm level', min: 1, max: 30, value: 4, class: 'dmp-range' });
   const stormLevelOut = el('b', { class: 'dmp-val' }, '4');
   stormLevel.addEventListener('input', () => (stormLevelOut.textContent = stormLevel.value));
   section('storm', 'Storm',
@@ -155,14 +139,14 @@ function openPanel(ctx) {
   sbTarget.addEventListener('focus', () => {
     sbList.replaceChildren(...ctx.users().map((u) => el('option', { value: u })));
   });
-  const sbCount = num(8, 1, 30);
+  const sbCount = num('Number of snowballs', 8, 1, 30);
   const sbQuiet = el('input', { type: 'checkbox' });
   const sbCmd = (who) => {
     const name = clean(who).replace(/^@/, '').split(' ')[0];
     if (!name) return null;
     return `/snowball @${name} ${sbCount.value || 8}${sbQuiet.checked ? ' quiet' : ''}`;
   };
-  const sbMode = select([['on', 'On'], ['quiet', 'No sound'], ['off', 'Off']], ctx.snowballMode());
+  const sbMode = select('Snowballs aimed at me', [['on', 'On'], ['quiet', 'No sound'], ['off', 'Off']], ctx.snowballMode());
   sbMode.addEventListener('change', () => ctx.setSnowballMode(sbMode.value));
   const sbFight = el('span', { class: 'dmp-hint' });
   section('snowball', 'Snowballs',
@@ -175,24 +159,33 @@ function openPanel(ctx) {
   // ---------------- Snow (classic)
   section('snow', 'Snow (classic)',
     row(btn('Light', '/snow low'), btn('Medium', '/snow medium'), btn('High', '/snow high'),
-      btn('Blizzard', '/snow blizzard')),
+      btn('Blizzard', '/snow blizzard'), off('/snow off')),
     row(btn('Prime95', '/snow prime95', 'dmp-hot'), btn('Whiteout', '/snow whiteout', 'dmp-hot'),
-      btn('Canada', '/snow canada', 'dmp-hot'), btn('Death', '/snow death', 'dmp-hot'), off('/snow off')),
+      btn('Canada', '/snow canada', 'dmp-hot'), btn('Death', '/snow death', 'dmp-hot')),
   );
 
   // ---------------- Overlays
-  const hbSecs = num(10, 1, 600);
-  const banriMin = num(10, 1, 120);
-  const banriRate = num(50, 0, 100);
-  const spinType = select(SPINZAKU, 'n');
+  const hbSecs = num('Heartbeat duration in seconds', 10, 1, 600);
+  const banriMin = num('Banri duration in minutes', 10, 1, 120);
+  const banriRate = num('Percentage of viewers affected', 50, 0, 100);
+  const spinType = select('Spin speed', SPINZAKU, 'n');
   const spinRev = el('input', { type: 'checkbox' });
+  const pipUrl = el('input', {
+    type: 'url', class: 'dmp-in', style: 'flex:1', required: true,
+    placeholder: 'HTTPS video URL', pattern: 'https://.+', title: 'Direct HTTPS video URL',
+  });
   section('overlays', 'Overlays',
+    row(label('Multistream Drifter')),
+    row(pipUrl,
+      go('Play', () => pipUrl.reportValidity() ? '/pip ' + pipUrl.value : null),
+      btn('Close', '/pip close', 'dmp-off')),
     row(label('Padoru'), btn('1', '/padoru 1'), btn('2', '/padoru 2'), btn('3', '/padoru 3'), off('/padoru off')),
     row(label('Orange'), ...[1, 2, 3, 4, 5].map((n) => btn(String(n), '/orange ' + n)), off('/orange off')),
     row(label('Wonderland'), btn('On', '/wonderland'), off('/wonderland off'),
       label('Idol'), btn('On', '/idol'), off('/idol off')),
-    row(label('Loopy'), btn('On', '/loopy'), btn('Chaos', '/loopy chaos'), off('/loopy off'),
-      label('XP'), btn('On', '/xpmode'), off('/xpmode off')),
+    row(label('Loopy'), btn('On', '/loopy'), btn('Chaos', '/loopy chaos'),
+      btn('Ego Death', '/loopy ego', 'dmp-hot'), off('/loopy off')),
+    row(label('XP'), btn('On', '/xpmode'), off('/xpmode off')),
     row(label('Arcade'), btn('On', '/arcade_theme'), off('/arcade_theme off'),
       label('Geass'), btn('Go', '/geass')),
     row(label('Heartbeat'), hbSecs, el('span', { class: 'dmp-hint' }, 's'),
@@ -208,7 +201,7 @@ function openPanel(ctx) {
   // Pick a model to spawn or remove her, or to send actions to just her.
   // "Everyone" sends actions to all companions that are out.
   const models = ctx.companionModels ? ctx.companionModels() : [];
-  const who = select([['', 'Everyone'], ...models], '');
+  const who = select('Companion', [['', 'Everyone'], ...models], '');
   const toWho = (rest) => ['/companion', who.value, rest].filter(Boolean).join(' ');
   const whoBtn = (text, rest, cls = '') =>
     el('button', { class: 'dmp-b ' + cls, on: { click: () => send(toWho(rest)) } }, text);
@@ -218,14 +211,14 @@ function openPanel(ctx) {
   );
 
   // ---------------- Interactive
-  const erCount = num(5, 1, 15);
-  const erSecs = num(10, 1, 20);
-  const erOpts = num(4, 0, 10);
+  const erCount = num('Erabe count', 5, 1, 15);
+  const erSecs = num('Erabe duration in seconds', 10, 1, 20);
+  const erOpts = num('Number of poll options', 4, 0, 10);
   const wheelSeed = text('seed', 70);
   const wheelChoices = text('a, b, c');
-  const punchChar = select(ctx.punchCharacters());
+  const punchChar = select('Punch character', ctx.punchCharacters());
   const punchId = text('counter id', 90);
-  const punchSecs = num(60, 1, 60);
+  const punchSecs = num('Punch duration in seconds', 60, 1, 60);
   const tl = text('TL note text');
   section('interactive', 'Interactive',
     row(label('Erabe'), erCount, erSecs, erOpts,
@@ -257,16 +250,21 @@ function openPanel(ctx) {
   );
 
   // ---------------- Polls
-  const fvOpt = num(1, 1, 20);
-  const fvAmt = num(10, -9999, 9999, 60);
+  const fvOpt = num('Poll option number', 1, 1, 20);
+  const fvAmt = num('Votes to add or subtract', 10, -9999, 9999, 72);
   section('polls', 'Fake votes',
     row(label('Option'), fvOpt, label('Votes'), fvAmt,
       go('Add', () => `/fakevote ${fvOpt.value || 1} ${fvAmt.value || 0}`)),
     row(btn('Reset', '/fakevote reset', 'dmp-off'), el('span', { class: 'dmp-hint' }, 'on the active poll')),
   );
 
+  section('channel', 'Channel effects',
+    row(btn('Enable', '/effects_enable'), btn('Disable', '/effects_disable', 'dmp-off'),
+      el('span', { class: 'dmp-hint' }, 'For everyone')),
+  );
+
   // ---------------- Build
-  const log = el('div', { class: 'dmp-log' }, 'Buttons send the command to chat.');
+  const log = el('div', { class: 'dmp-log', role: 'status' }, 'Buttons send commands to chat.');
   const flash = (msg) => {
     log.textContent = 'Sent: ' + msg;
     log.classList.remove('dmp-pop');
@@ -274,78 +272,83 @@ function openPanel(ctx) {
     log.classList.add('dmp-pop');
   };
 
+  const minimize = el('button', {
+    class: 'dmp-window dmp-min', title: 'Minimize panel', 'aria-label': 'Minimize panel',
+    'aria-expanded': 'true', 'aria-controls': 'dmp-controls',
+    on: { click: () => setMinimized(!minimized) },
+  });
   const head = el('div', { class: 'dmp-head' },
     el('span', { class: 'dmp-title' }, 'Effects'),
-    el('button', { class: 'dmp-b dmp-off', title: '/effects_stop', on: { click: () => send('/effects_stop') } }, 'Stop all'),
-    el('button', { class: 'dmp-x', title: 'Close', on: { click: closePanel } }, '×'),
+    btn('Stop all', '/effects_stop', 'dmp-off'),
+    minimize,
+    el('button', {
+      class: 'dmp-window dmp-x', title: 'Close panel', 'aria-label': 'Close panel',
+      on: { click: close },
+    }),
   );
-  const body = el('div', { class: 'dmp-body' });
+  const body = el('div', { class: 'dmp-body', id: 'dmp-controls' });
   for (const s of sections) {
-    const box = el('div', { class: 'dmp-sec' + (collapsed.has(s.id) ? ' dmp-closed' : '') });
-    const h = el('div', {
-      class: 'dmp-sh',
+    const box = el('div', { class: 'dmp-sec dmp-' + s.id });
+    const h = el('button', {
+      class: 'dmp-sh', 'aria-expanded': String(!collapsed.has(s.id)),
       on: {
         click: () => {
-          box.classList.toggle('dmp-closed');
-          if (box.classList.contains('dmp-closed')) collapsed.add(s.id);
-          else collapsed.delete(s.id);
-          save({ collapsed: [...collapsed] });
+          if (!collapsed.delete(s.id)) collapsed.add(s.id);
+          h.setAttribute('aria-expanded', String(!collapsed.has(s.id)));
+          save({ collapsed: [...collapsed], channelExpanded: !collapsed.has('channel') });
         },
       },
     }, s.title);
     box.append(h, el('div', { class: 'dmp-sb' }, ...s.rows));
     body.append(box);
   }
-  root = el('div', { class: 'dmp' }, styles(), head, body, log);
+  const root = el('aside', { class: 'dmp', 'aria-label': 'Mod panel' }, styles(), head, body, log);
   document.body.append(root);
 
-  // Position: remembered, kept on screen
+  // Keep the title bar reachable, with room for controls when restored.
+  let minimized = false;
   const place = (x, y) => {
-    const w = root.offsetWidth;
-    const hh = root.offsetHeight;
-    x = Math.max(0, Math.min(window.innerWidth - w, x));
-    y = Math.max(0, Math.min(window.innerHeight - Math.min(hh, 60), y));
+    const minHeight = minimized ? head.offsetHeight + 2 : 220;
+    x = Math.max(0, Math.min(window.innerWidth - root.offsetWidth, x));
+    y = Math.max(0, Math.min(window.innerHeight - minHeight - 8, y));
     root.style.left = x + 'px';
     root.style.top = y + 'px';
-    root.style.maxHeight = Math.max(160, window.innerHeight - y - 10) + 'px';
-    return [x, y];
+    root.style.maxHeight = (window.innerHeight - y - 8) + 'px';
   };
   // Default: top right. A panel on the right half stays the same distance
   // from the right edge when the window changes size.
-  let fromRight = saved.right ?? 16;
-  let anchorRight = saved.x === undefined || saved.right !== undefined;
+  let position = saved;
+  let top = saved.y ?? 70;
   const reflow = () => {
-    const x = anchorRight ? window.innerWidth - root.offsetWidth - fromRight : root.offsetLeft;
-    place(x, root.offsetTop);
+    const space = window.innerWidth - root.offsetWidth;
+    const right = position.right ?? Math.min(16, space / 2);
+    place(position.x ?? (space - right), top);
   };
-  root.style.top = (saved.y ?? 70) + 'px';
-  root.style.left = (saved.x ?? 0) + 'px';
   reflow();
-  onResize = reflow;
-  window.addEventListener('resize', onResize);
+  window.addEventListener('resize', reflow);
+
+  let drag;
   head.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button')) return;
+    if (e.button !== 0 || !e.isPrimary || e.target.closest('button')) return;
     e.preventDefault();
-    const ox = e.clientX - root.offsetLeft;
-    const oy = e.clientY - root.offsetTop;
-    const move = (ev) => place(ev.clientX - ox, ev.clientY - oy);
-    const up = () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      const right = window.innerWidth - root.offsetLeft - root.offsetWidth;
-      anchorRight = root.offsetLeft + root.offsetWidth / 2 > window.innerWidth / 2;
-      fromRight = right;
-      save(anchorRight
-        ? { x: undefined, right, y: root.offsetTop }
-        : { x: root.offsetLeft, right: undefined, y: root.offsetTop });
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
+    head.setPointerCapture(e.pointerId);
+    drag = { id: e.pointerId, x: e.clientX - root.offsetLeft, y: e.clientY - root.offsetTop };
+  });
+  head.addEventListener('pointermove', (e) => {
+    if (drag?.id === e.pointerId) place(e.clientX - drag.x, e.clientY - drag.y);
+  });
+  head.addEventListener('lostpointercapture', (e) => {
+    if (drag?.id !== e.pointerId) return;
+    drag = null;
+    const right = window.innerWidth - root.offsetLeft - root.offsetWidth;
+    position = right < root.offsetLeft ? { right, x: undefined } : { x: root.offsetLeft, right: undefined };
+    top = root.offsetTop;
+    save({ ...position, y: top });
   });
 
   // Enter in a text box presses that row's button
   root.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    if (e.key !== 'Enter' || e.isComposing || e.repeat || e.target.tagName !== 'INPUT' || e.target.type === 'checkbox') return;
     const b = e.target.closest('.dmp-row').querySelector('.dmp-go') ||
       e.target.closest('.dmp-row').nextElementSibling?.querySelector('.dmp-go');
     if (b) b.click();
@@ -365,50 +368,131 @@ function openPanel(ctx) {
       (st.gusty ? ' · gusty' : '') + (st.pile ? '' : ' · piles off');
   };
   describe();
-  timer = setInterval(describe, 1000);
+  let timer = setInterval(describe, 1000);
+  function setMinimized(value) {
+    minimized = value;
+    root.classList.toggle('dmp-minimized', value);
+    minimize.title = value ? 'Restore panel' : 'Minimize panel';
+    minimize.setAttribute('aria-label', minimize.title);
+    minimize.setAttribute('aria-expanded', String(!value));
+    clearInterval(timer);
+    if (!value) {
+      describe();
+      timer = setInterval(describe, 1000);
+    }
+    reflow();
+  }
+
+  function close() {
+    clearInterval(timer);
+    window.removeEventListener('resize', reflow);
+    root.remove();
+    panel = null;
+    ctx.onClose?.();
+  }
+
+  return { close, setMinimized, get minimized() { return minimized; } };
 }
 
 function styles() {
   return el('style', {}, `
-.dmp { position: fixed; z-index: 2147483000; width: 318px; max-height: calc(100vh - 20px);
-  display: flex; flex-direction: column; background: rgba(16, 20, 28, 0.97); color: #dde3ea;
-  border: 1px solid #3a4658; border-radius: 6px; box-shadow: 0 8px 30px rgba(0,0,0,.55);
-  font: 12px/1.3 system-ui, sans-serif; user-select: none; }
-.dmp * { box-sizing: border-box; }
-.dmp-head { display: flex; align-items: center; gap: 6px; padding: 6px 8px; cursor: move;
-  border-bottom: 1px solid #2b3545; background: #1b2230; border-radius: 6px 6px 0 0; }
-.dmp-title { font-weight: 600; flex: 1; letter-spacing: .3px; }
-.dmp-x { background: none; border: 0; color: #9aa7b8; font-size: 18px; line-height: 1; cursor: pointer; padding: 0 2px; }
-.dmp-x:hover { color: #fff; }
-.dmp-body { overflow-y: auto; padding: 2px 0; }
-.dmp-sec { border-bottom: 1px solid #222b38; }
-.dmp-sh { padding: 6px 10px; font-weight: 600; cursor: pointer; color: #b9c8db; }
-.dmp-sh::before { content: '▾ '; color: #6b7a8f; }
-.dmp-closed .dmp-sh::before { content: '▸ '; }
-.dmp-closed .dmp-sb { display: none; }
-.dmp-sb { padding: 0 10px 8px; }
-.dmp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
-.dmp-l { color: #8796aa; min-width: 0; margin-right: 2px; }
-.dmp-l:not(:first-child) { margin-left: 6px; }
-.dmp-b { padding: 3px 7px; background: #263241; color: #dde3ea; border: 1px solid #3b4b5e;
-  border-radius: 3px; cursor: pointer; font: inherit; }
-.dmp-b:hover { background: #33465c; }
+.dmp {
+  position: fixed; z-index: 2147483000; width: min(360px, 100vw - 12px);
+  display: flex; flex-direction: column; overflow: hidden;
+  background: #111722fa; color: #e5ebf4; border: 1px solid #41516a; border-radius: 10px;
+  box-shadow: 0 10px 36px #0007, 0 2px 6px #0004;
+  font: 13px/1.3 system-ui, sans-serif; user-select: none; color-scheme: dark;
+}
+.dmp, .dmp * { box-sizing: border-box; }
+.dmp button { cursor: pointer; font: inherit; }
+.dmp :focus-visible { outline: 2px solid #8bceff; outline-offset: 1px; }
+.dmp-head {
+  display: flex; flex: none; align-items: center; gap: 3px; padding: 7px 8px 7px 12px;
+  background: #1e293b; border-bottom: 1px solid #344156; touch-action: none; cursor: grab;
+}
+.dmp-head:active { cursor: grabbing; }
+.dmp-title { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 650; }
+.dmp-title::before {
+  content: ''; width: 10px; height: 15px;
+  background: radial-gradient(circle, #95a6be 1px, transparent 1.4px) 0 0 / 5px 5px;
+}
+.dmp-head .dmp-off { margin-right: 8px; }
+.dmp-window {
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  color: #c6d3e5; background: transparent; border: none; border-radius: 6px;
+}
+.dmp-window:hover { background: #ffffff1a; color: white; }
+.dmp-x:hover { background: #a9394c; }
+.dmp-window::before, .dmp-x::after {
+  content: ''; grid-area: 1 / 1; width: 14px; height: 2px; background: currentColor; border-radius: 1px;
+}
+.dmp-x::before { transform: rotate(45deg); width: 17px; }
+.dmp-x::after { transform: rotate(-45deg); width: 17px; }
+.dmp-minimized { width: min(254px, 100vw - 12px); }
+.dmp-minimized .dmp-min::before {
+  height: 12px; background: none; border: 2px solid currentColor; border-radius: 2px;
+}
+.dmp-minimized .dmp-body, .dmp-minimized .dmp-log { display: none; }
+.dmp-body {
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  scrollbar-color: #485b75 transparent;
+}
+.dmp-sec + .dmp-sec { border-top: 1px solid #293445; }
+.dmp .dmp-sh {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 14px;
+  border: 0; font-weight: 650; background: none; color: #d7e4f7; outline-offset: -3px;
+}
+.dmp-sh:hover { background: #ffffff09; color: white; }
+.dmp-sh::before {
+  content: ''; width: 7px; height: 7px; border: solid #8fc5fa; border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.dmp-sh[aria-expanded=false]::before { transform: rotate(-45deg); border-color: #93a6c1; }
+.dmp-sh[aria-expanded=false] + .dmp-sb { display: none; }
+.dmp-sb { display: grid; gap: 6px; padding: 2px 12px 12px; }
+.dmp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; }
+.dmp-l { color: #b0bfd3; margin-right: 2px; }
+.dmp-l:not(:first-child) { margin-left: 7px; }
+.dmp-storm .dmp-l:first-child { min-width: 54px; }
+.dmp-overlays .dmp-l:first-child { min-width: 76px; }
+.dmp-b, .dmp-in { min-height: 30px; border-radius: 5px; }
+.dmp-b {
+  padding: 4px 8px; min-width: 30px; background: #263345; color: #e5edf9; border: 1px solid #3d5068;
+  transition: background-color .12s, border-color .12s;
+}
+.dmp-b:hover { background: #354962; border-color: #6181a7; }
 .dmp-b:active { transform: translateY(1px); }
-.dmp-go { background: #1f4a6e; border-color: #2c6590; }
-.dmp-go:hover { background: #28618f; }
-.dmp-hot { border-color: #7d4a2a; color: #ffcfae; }
-.dmp-off { background: #4a2328; border-color: #6e333a; color: #ffd6d9; }
-.dmp-off:hover { background: #63303a; }
-.dmp-in { background: #0e1218; color: #e8edf2; border: 1px solid #3a4658; border-radius: 3px;
-  padding: 3px 5px; font: inherit; min-width: 0; user-select: text; }
-.dmp-range { flex: 1; min-width: 80px; }
-.dmp-val { width: 20px; text-align: right; }
-.dmp-check { display: inline-flex; align-items: center; gap: 3px; color: #b5c0cd; cursor: pointer; }
-.dmp-hint { color: #6f7d90; font-size: 11px; }
-.dmp-status { color: #9fd3ff; font-size: 11px; margin-top: 2px; }
-.dmp-log { padding: 5px 10px; border-top: 1px solid #2b3545; color: #8796aa; font-size: 11px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dmp-go { background: #1b4c74; border-color: #3073a8; color: #f1f9ff; }
+.dmp-go:hover { background: #236295; border-color: #569bd3; }
+.dmp-hot { border-color: #8a5b3c; color: #ffd0a4; background: #392c28; }
+.dmp-hot:hover { background: #563828; border-color: #bb7b49; }
+.dmp-off { background: #43252f; border-color: #81414f; color: #ffc4ce; }
+.dmp-off:hover { background: #67303f; border-color: #b45c6f; }
+.dmp-in {
+  background: #0d121b; color: #e8edf2; border: 1px solid #40506a; padding: 4px 6px;
+  font: inherit; min-width: 0; max-width: 100%; user-select: text;
+}
+.dmp-in::placeholder { color: #93a1b5; }
+.dmp-in[type=number] { padding-right: 2px; }
+.dmp input.dmp-range { width: auto; flex: 1; min-width: 80px; accent-color: #84c5ff; }
+.dmp-val { width: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+.dmp .dmp-check {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 30px; margin: 0;
+  color: #c1cde0; cursor: pointer; font-weight: normal;
+}
+.dmp-check input[type=checkbox] { margin: 0; width: 15px; height: 15px; accent-color: #84c5ff; }
+.dmp-hint, .dmp-status, .dmp-log { color: #9caec5; font-size: 12px; }
+.dmp-status { color: #a6d6ff; }
+.dmp-log {
+  flex: none; padding: 8px 12px; border-top: 1px solid #2f3d52; background: #182130;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .dmp-pop { animation: dmp-pop .6s ease-out; }
-@keyframes dmp-pop { from { color: #fff; } to { color: #8796aa; } }
+@keyframes dmp-pop { from { color: #fff; } }
+@media (max-width: 360px) {
+  .dmp-sb { padding-inline: 8px; }
+  .dmp-b { padding-inline: 6px; }
+  .dmp-row .dmp-l:first-child { min-width: 0; }
+}
 `);
 }
