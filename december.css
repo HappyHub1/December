@@ -2174,6 +2174,76 @@ body.amifacebg {
 }
 
 
+/* Picture in picture */
+.c-pip {
+  position: fixed;
+  z-index: calc(var(--z-effects) + 3);
+  overflow: hidden;
+  border-radius: 10px;
+  background: #080b10;
+  box-shadow: 0 0 0 1px #59677a, 0 12px 34px #0009;
+  transform-origin: bottom right;
+}
+.c-pip video {
+  display: block;
+  width: 100%;
+  object-fit: contain;
+}
+.c-pip-bar {
+  display: flex;
+  height: 32px;
+  background: linear-gradient(#283448, #1b2230);
+  color: #dae8ff;
+  user-select: none;
+}
+.c-pip-bar button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: 600 12px/1 system-ui, sans-serif;
+  touch-action: none;
+}
+.c-pip-bar button:focus-visible {
+  outline: 2px solid #ffae45;
+  outline-offset: -3px;
+}
+.c-pip-bar button:hover {
+  background: #ffffff12;
+  color: #fff;
+}
+.c-pip-bar .c-pip-size {
+  color: #ffbc69;
+  cursor: nwse-resize;
+}
+.c-pip-bar .c-pip-move {
+  flex: 1;
+  cursor: grab;
+}
+.c-pip-bar .c-pip-move:active {
+  cursor: grabbing;
+}
+.c-pip-bar .c-pip-close {
+  font: 22px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.c-pip-bar .c-pip-close:hover {
+  background: #b43646;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .c-pip {
+    animation: pip-open 380ms ease-out;
+  }
+  @keyframes pip-open {
+    0% { opacity: 0; transform: translateY(16px) scale(.72); }
+    65% { transform: scale(1.02); box-shadow: 0 0 0 2px #ffbc69, 0 0 28px #ffa50066; }
+    100% { transform: scale(1); }
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /*                           ALL PREVIOUS INLINE CSS                          */
 /* -------------------------------------------------------------------------- */

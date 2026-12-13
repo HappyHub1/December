@@ -1,3 +1,20 @@
+# December for CyTube
+
+### Install or update on your CyTube channel
+
+1. Push the commit to GitHub and copy its full commit hash with `git rev-parse HEAD`.
+2. Open your CyTube channel and go to **Channel Settings → Admin Settings**.
+3. Set **External CSS** and **External Javascript** to the URLs below. Replace `OWNER` with the GitHub account that hosts December and `COMMIT` with the same hash in both URLs. If you already have these URLs, just replace the hash after `@`.
+
+   | Field | URL |
+   | :--- | :--- |
+   | External CSS | `https://cdn.jsdelivr.net/gh/OWNER/December@COMMIT/december.css` |
+   | External Javascript | `https://cdn.jsdelivr.net/gh/OWNER/December@COMMIT/december.js` |
+
+4. Wait for the fields to save automatically, then reload the channel. To roll back, restore the previous hash in both fields and reload.
+
+### Chat commands
+
 All commands are case-insensitive regarding the command name itself (e.g., `/snow` or `/SNOW`), but parameter sensitivity varies. Commands are generally restricted to Moderators/Admins based on the logic found in `formatChatMessage`.
 
 ### Mod Panel
@@ -16,6 +33,14 @@ These commands control the effects system globally or locally for the user.
 ---
 
 ### Visual & Overlay Effects
+
+#### `/pip` · Picture in picture
+
+Send `/pip https://example.com/Clip.mp4` with a direct HTTPS video link, or paste it into **Mod panel → Overlays → PiP** and press **Play**. Use a file the browser can play, such as an MP4. The URL goes through channel chat, so only use links you can share with viewers.
+
+* A small player opens in the bottom right for viewers with effects enabled. It starts muted so the main stream keeps its audio. Use the video controls to unmute, pause or seek locally.
+* Drag the title bar to move it or the upper-left arrow to resize it. You can also focus either control and use the arrow keys. **×** closes it just for you.
+* When the video ends, the player disappears. A new `/pip <URL>` replaces it. Send `/pip close` (or `/pip off`) to close it for everyone.
 
 #### `/snow`
 Enables a WebGL snow overlay on the screen.

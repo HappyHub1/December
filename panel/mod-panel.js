@@ -186,7 +186,14 @@ function openPanel(ctx) {
   const banriRate = num(50, 0, 100);
   const spinType = select(SPINZAKU, 'n');
   const spinRev = el('input', { type: 'checkbox' });
+  const pipUrl = el('input', {
+    type: 'url', class: 'dmp-in', style: 'flex:1', required: true,
+    placeholder: 'HTTPS video URL', pattern: 'https://.+', title: 'Direct HTTPS video URL',
+  });
   section('overlays', 'Overlays',
+    row(label('PiP'), pipUrl,
+      go('Play', () => pipUrl.reportValidity() ? '/pip ' + pipUrl.value : null),
+      btn('Close', '/pip close', 'dmp-off')),
     row(label('Padoru'), btn('1', '/padoru 1'), btn('2', '/padoru 2'), btn('3', '/padoru 3'), off('/padoru off')),
     row(label('Orange'), ...[1, 2, 3, 4, 5].map((n) => btn(String(n), '/orange ' + n)), off('/orange off')),
     row(label('Wonderland'), btn('On', '/wonderland'), off('/wonderland off'),
