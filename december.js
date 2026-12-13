@@ -7389,10 +7389,11 @@ class PipEffect {
         <button type="button" class="c-pip-move" title="Move (drag or use arrow keys)">${title}</button>
         <button type="button" class="c-pip-close" title="Close on this screen" aria-label="Close ${title}">×</button>
       </div>
-      <video playsinline muted autoplay controls aria-label="${title}"></video>`;
+      <video playsinline autoplay controls aria-label="${title}"></video>`;
     const bar = root.querySelector('.c-pip-bar');
     const move = root.querySelector('.c-pip-move');
     const video = root.querySelector('video');
+    video.volume = 0.75;
     document.body.append(root);
 
     // Anchor the bottom right so the top-left grip can grow the player

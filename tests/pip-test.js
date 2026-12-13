@@ -1,4 +1,4 @@
-// Run in the browser console on a December channel as a mod, then call
+// Click the page to allow audio, then run in the browser console as a mod and call
 // await testPip('https://…/clip.mp4') with a seekable video. This exercises
 // incoming commands locally without posting anything to channel chat.
 async function testPip(url) {
@@ -57,7 +57,8 @@ async function testPip(url) {
     const player = video();
     check(player?.src === link.href, 'use the anchor href');
     await waitFor(player, 'playing');
-    check(player.muted && player.controls && player.playsInline, 'inline playback');
+    check(!player.muted && player.volume === 0.75, 'start with sound at 75%');
+    check(player.controls && player.playsInline, 'inline playback');
     const ended = waitFor(player, 'ended');
     player.currentTime = Math.max(0, player.duration - 0.5);
     await ended;
