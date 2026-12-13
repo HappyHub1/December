@@ -34,9 +34,9 @@ These commands control the effects system globally or locally for the user.
 
 ### Visual & Overlay Effects
 
-#### `/pip` · Picture in picture
+#### `/pip` · Multistream Drifter (picture in picture)
 
-Send `/pip https://example.com/Clip.mp4` with a direct HTTPS video link, or paste it into **Mod panel → Overlays → PiP** and press **Play**. Use a file the browser can play, such as an MP4. The URL goes through channel chat, so only use links you can share with viewers.
+Send `/pip https://example.com/Clip.mp4` with a direct HTTPS video link, or paste it into **Mod panel → Overlays → Multistream Drifter** and press **Play**. Use a file the browser can play, such as an MP4. The URL goes through channel chat, so only use links you can share with viewers.
 
 * A small player opens in the bottom right for viewers with effects enabled. It starts muted so the main stream keeps its audio. Use the video controls to unmute, pause or seek locally.
 * Drag the title bar to move it or the upper-left arrow to resize it. You can also focus either control and use the arrow keys. **×** closes it just for you.

@@ -38,6 +38,7 @@ async function testPip(url) {
     receive('/pip ' + link.href);
     const first = video();
     check(first?.src === link.href, 'plain URL');
+    check(document.querySelector('.c-pip-move').textContent === 'Multistream Drifter', 'panel title');
     receive(play);
     check(!first.isConnected && !first.hasAttribute('src'), 'release previous video');
     check(document.querySelectorAll('.c-pip').length === 1, 'single player');

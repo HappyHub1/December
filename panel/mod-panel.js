@@ -191,7 +191,8 @@ function openPanel(ctx) {
     placeholder: 'HTTPS video URL', pattern: 'https://.+', title: 'Direct HTTPS video URL',
   });
   section('overlays', 'Overlays',
-    row(label('PiP'), pipUrl,
+    row(label('Multistream Drifter')),
+    row(pipUrl,
       go('Play', () => pipUrl.reportValidity() ? '/pip ' + pipUrl.value : null),
       btn('Close', '/pip close', 'dmp-off')),
     row(label('Padoru'), btn('1', '/padoru 1'), btn('2', '/padoru 2'), btn('3', '/padoru 3'), off('/padoru off')),

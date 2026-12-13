@@ -7378,17 +7378,18 @@ class PipEffect {
   constructor(url) {
     const root = document.createElement('div');
     root.className = 'c-pip';
+    const title = 'Multistream Drifter';
     root.innerHTML = `
       <div class="c-pip-bar">
-        <button type="button" class="c-pip-size" title="Resize (drag or use arrow keys)" aria-label="Resize picture in picture">
+        <button type="button" class="c-pip-size" title="Resize (drag or use arrow keys)" aria-label="Resize ${title}">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
             <path d="M3 8V3h5M8 13h5V8M3 3l10 10"/>
           </svg>
         </button>
-        <button type="button" class="c-pip-move" title="Move (drag or use arrow keys)">Picture in picture</button>
-        <button type="button" class="c-pip-close" title="Close on this screen" aria-label="Close picture in picture">×</button>
+        <button type="button" class="c-pip-move" title="Move (drag or use arrow keys)">${title}</button>
+        <button type="button" class="c-pip-close" title="Close on this screen" aria-label="Close ${title}">×</button>
       </div>
-      <video playsinline muted autoplay controls aria-label="Picture in picture"></video>`;
+      <video playsinline muted autoplay controls aria-label="${title}"></video>`;
     const bar = root.querySelector('.c-pip-bar');
     const move = root.querySelector('.c-pip-move');
     const video = root.querySelector('video');
