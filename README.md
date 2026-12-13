@@ -18,7 +18,13 @@
 All commands are case-insensitive regarding the command name itself (e.g., `/snow` or `/SNOW`), but parameter sensitivity varies. Commands are generally restricted to Moderators/Admins based on the logic found in `formatChatMessage`.
 
 ### Mod Panel
-Mods get a **Mod panel** button under the chat. It opens a panel with buttons for every effect below: storm level and wind, starting and ending snowball fights, snowball throws, snow levels, overlays, the companions (pick one model or everyone), the wheel, punch, TL notes, the soundboard and fake votes. Each button sends the same command you'd type in chat, so it reaches everyone the usual way. You can drag the panel by its title bar and fold away sections you don't use. It remembers where you left it.
+Open **Mod panel** under chat to send effect commands. Under **Overlays**, use **Multistream Drifter** for picture in picture or **Loopy → Ego Death** for the tunnel. **Channel effects** at the bottom lets you enable or disable effects for everyone.
+
+* Drag the title bar to move the panel. Click section headings to fold them away. The panel remembers its position and folded sections.
+* **−** minimizes the panel to its title bar, keeping **Stop all** handy. Click **□** or **Mod panel** to restore your inputs and scroll position.
+* **×** closes just the panel. Running effects continue. **Stop all** immediately stops effects for everyone.
+
+Try the [local mod panel preview](tests/mod-panel-test.html) over HTTP to see the commands without posting to chat.
 
 ### Global Controls
 These commands control the effects system globally or locally for the user.

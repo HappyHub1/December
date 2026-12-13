@@ -6311,7 +6311,8 @@ const ModPanel = {
     },
     onClose() {
       ModPanel.open = false;
-      $('#modpanelbtn').attr('class', 'btn btn-sm btn-default');
+      $('#modpanelbtn').attr({ class: 'btn btn-sm btn-default', 'aria-expanded': 'false' });
+      document.getElementById('modpanelbtn')?.focus({ preventScroll: true });
     },
   },
   toggle(button) {
@@ -6321,6 +6322,7 @@ const ModPanel = {
       .then((mod) => {
         ModPanel.open = mod.toggleModPanel(ModPanel.ctx);
         button.className = 'btn btn-sm ' + (ModPanel.open ? 'btn-primary' : 'btn-default');
+        button.setAttribute('aria-expanded', String(ModPanel.open));
       })
       .catch((err) => {
         ModPanel.loading = null;
@@ -6330,7 +6332,7 @@ const ModPanel = {
 };
 
 const modpanelbtn = $(
-  '<button id="modpanelbtn" class="btn btn-sm btn-default" title="Effect controls" style="display:none">Mod panel</button>'
+  '<button id="modpanelbtn" class="btn btn-sm btn-default" aria-expanded="false" title="Effect controls" style="display:none">Mod panel</button>'
 )
   .appendTo('#chatwrap')
   .on('click', function () {
