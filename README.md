@@ -2,7 +2,7 @@
 
 ### Install or update on your CyTube channel
 
-Before switching to this release, upload the `Advertisements/` and `Companions/` folders from the upload pack under `public_videos/`. Keep the capitalization and put `loader.html` beside the models and dance file.
+Make sure the ad images, companion models, dance file and `loader.html` are on the media server. Check that the paths and filenames in [config.js](config.js) match the server exactly, including capitalization.
 
 1. Push the commit to GitHub and copy its full commit hash with `git rev-parse HEAD`.
 2. Open your CyTube channel and go to **Channel Settings → Admin Settings**.
@@ -19,9 +19,9 @@ Before switching to this release, upload the `Advertisements/` and `Companions/`
 
 Edit [config.js](config.js) in the root of the repo. December loads it from the same commit as the channel script. Publish the new commit and update the channel URLs after a config change.
 
-* **Ads** — Upload the `Advertisements/` folder under `public_videos/` before switching releases. Check that [AMD.png](https://balancer.toradora-xmas-stream.com/public_videos/Advertisements/AMD.png) opens. Change `ads.folder` if you use a different location.
+* **Ads** — Check that `ads.folder` points to the server directory containing the files listed in `ads.images`. With the default settings, [AMD.png](https://balancer.toradora-xmas-stream.com/public_videos/Advertisements/AMD.png) should open directly.
 * **Adding ads** — Upload the image and append its exact filename to `ads.images`. Keep the original 62 names first. The existing lottery script supplies the chat codes. When a filter returns an `img.advertisement`, December keeps the matching image where possible and shares the rotation with the added files. `ads.chancePercent` controls how often December sends a code. Set it to zero to disable sending.
-* **Companions** — Each key in `companion.models` is a command name and a mod panel option. Set its URL and height in pixels. Choose the default with `companion.defaultModel` and the shared dance with `companion.motion`. `companionFolder` points at the balancer. The static [loader](Media/dance/loader.html) must be served as HTML in a frame. It reads each file from the selected replica. Run the [companion test](tests/vrm-companion-test.html) after upload to verify the server supports this. Other model hosts need to allow cross-origin reads from CyTube.
+* **Companions** — Check that `companionFolder` points to the server directory containing the models, the shared dance file and [loader.html](Media/dance/loader.html). Match the filenames in `companion.models`, `companion.motion` and `companion.replicaLoader` to those files. Each model key is a command name and a mod panel option. Set its height in pixels and choose the default with `companion.defaultModel`. Run the [companion test](tests/vrm-companion-test.html) to verify the loader works in a frame. Other model hosts need to allow cross-origin reads from CyTube.
 
 ### Chat commands
 

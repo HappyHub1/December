@@ -1,12 +1,5 @@
 *.swp
 .DS_Store
 
-# Companion binaries are distributed with the upload pack.
-/Media/dance/*.vrm
-/Media/dance/*.vmd
-/Companions/
-/Advertisements/
-
-# Ads are uploaded separately. The snow runtime lives in snow_wasm/pkg.
-/Images/Advertisements/
+# Cargo build files. The snow runtime lives in snow_wasm/pkg.
 /snow_wasm/target/

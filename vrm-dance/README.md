@@ -15,9 +15,9 @@ This folder holds a 3D avatar that lives on the CyTube page. It loads a VRM mode
    - Commands are synced, because everyone gets the same chat message. Drags and throws are local to whoever does them.
 4. `/companion off` (or the Effects off button / `/effects_stop`) disposes every companion's canvas, WebGL context and model. `/companion <model> off` disposes just that one.
 
-## Uploading companion assets
+## Checking companion assets
 
-Upload the entire `Companions/` folder under `public_videos/` before deploying the script. Keep the two VRMs, motion, credits, original motion readme and [loader.html](../Media/dance/loader.html) together. The [motion credits](../Media/dance/CREDITS.md) include the author's request to notify them on redistribution.
+Make sure the server directory specified by `companionFolder` in [config.js](../config.js) contains both VRMs, the motion file and [loader.html](../Media/dance/loader.html). Check that their filenames match the config exactly. Keep the credits and original motion readme alongside them. The [motion credits](../Media/dance/CREDITS.md) include the author's request to notify them on redistribution.
 
 The browser opens the configured loader in a hidden frame. After the balancer redirects it, the loader fetches a single sibling VRM or VMD on that replica and transfers the bytes to the parent. Replicas need to serve HTML inline, permit framing and scripts, and serve both binary extensions from that same directory. If you switch to a host with CORS, remove `replicaLoader` in [config.js](../config.js) to fetch the files directly.
 
