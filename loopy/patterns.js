@@ -78,7 +78,8 @@ export function createPatterns(canvas) {
   return {
     software,
     draw({ w, h, time, trip, tunnel, seed, waves, pointer, quality }) {
-      const scale = Math.min(1, Math.sqrt(budget * (software ? 1 : quality) / (w * h)));
+      const pixels = budget * (software ? Math.max(.65, quality) : quality);
+      const scale = Math.min(1, Math.sqrt(pixels / (w * h)));
       const width = Math.max(1, Math.round(w * scale));
       const height = Math.max(1, Math.round(h * scale));
       if (canvas.width !== width || canvas.height !== height) {

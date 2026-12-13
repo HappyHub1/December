@@ -52,7 +52,7 @@ export function createLens(root) {
 
   // Software compositing and engines without SVG backdrop filters get a
   // single displacement pass on the live panels rather than the entire tab.
-  let targets;
+  let targets, focus;
   function usePanels() {
     if (targets) return;
     targets = document.querySelectorAll('#main, #motdwrap, #playlistrow');
@@ -62,10 +62,33 @@ export function createLens(root) {
     glass.remove();
   }
   function clear() {
-    targets?.forEach(el => {
-      el.classList.remove('ego-surface');
-      el.style.removeProperty('--ego-lens');
-    });
+    if (!focus) return;
+    focus.classList.remove('ego-surface');
+    focus.style.removeProperty('--ego-lens');
+    focus = null;
+  }
+
+  // Painting several full-width SVG filters can be slow on software GPUs.
+  // Keep the distortion on the most visible section, with a small bias for
+  // the current one so breathing panels don't trade places every frame.
+  function focusPanel(viewHeight) {
+    let best = 0, next, bounds;
+    for (const el of targets) {
+      const box = el.getBoundingClientRect();
+      const visible = min(viewHeight, box.bottom) - max(0, box.top);
+      const score = box.width * visible * (el === focus ? 1.2 : 1);
+      if (score > best) {
+        next = el;
+        bounds = box;
+        best = score;
+      }
+    }
+    if (focus !== next) {
+      clear();
+      focus = next;
+      focus?.classList.add('ego-surface');
+    }
+    return bounds;
   }
 
   function resize(w, h) {
@@ -87,17 +110,12 @@ export function createLens(root) {
     const effect = 'url("#ego-glass") ' + color;
     let left = 0, top = 0;
     if (targets) {
-      const main = document.getElementById('main') || targets[0];
-      const bounds = main?.getBoundingClientRect();
-      if (bounds?.width && bounds.height) {
-        ({ left, top } = bounds);
-        w = bounds.width;
-        h = bounds.height;
-      }
-      targets.forEach(el => {
-        if (!el.classList.contains('ego-surface')) el.classList.add('ego-surface');
-        el.style.setProperty('--ego-lens', effect);
-      });
+      const bounds = focusPanel(h);
+      if (!bounds) return;
+      ({ left, top } = bounds);
+      w = bounds.width;
+      h = bounds.height;
+      focus.style.setProperty('--ego-lens', effect);
     } else {
       red.setAttribute('dx', rx);
       red.setAttribute('dy', ry);
