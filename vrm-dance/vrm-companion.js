@@ -1204,9 +1204,14 @@ export class VrmCompanion extends VrmDancer {
 /** Loads and starts a companion. Resolves once she's on screen. */
 export async function createCompanion(opts) {
   const companion = new VrmCompanion(opts);
-  await companion.load();
-  companion.start();
-  return companion;
+  try {
+    await companion.load();
+    companion.start();
+    return companion;
+  } catch (error) {
+    companion.dispose();
+    throw error;
+  }
 }
 
 export { VrmDancer };

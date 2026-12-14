@@ -23,6 +23,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+import { readAsset } from './assets.js';
 
 const VMD_FPS = 30;
 
@@ -239,6 +240,8 @@ export class VrmDancer {
    * @param {object} opts
    * @param {string} opts.vrmUrl
    * @param {string} opts.vmdUrl
+   * @param {string} [opts.replicaLoader] Static reader beside the replicated assets.
+   * @param {AbortSignal} [opts.signal]
    * @param {HTMLElement} [opts.container=document.body]
    * @param {boolean} [opts.interactive=false]  orbit controls + pointer events
    * @param {(msg:string)=>void} [opts.onStatus]
@@ -350,26 +353,35 @@ export class VrmDancer {
 
   async load() {
     if (this.loaded) return;
-    this._initRenderer();
-
     this._status('Loading motion…');
-    const vmdBuf = await (await fetch(this.opts.vmdUrl)).arrayBuffer();
+    const vmdBuf = await readAsset(this.opts.vmdUrl, this.opts);
     this.vmd = parseVMD(vmdBuf);
 
     this._status('Loading model…');
-    const loader = new GLTFLoader();
-    loader.register((parser) => new VRMLoaderPlugin(parser));
-    const gltf = await loader.loadAsync(this.opts.vrmUrl, (e) => {
-      if (e.total) this._status(`Loading model… ${Math.round((e.loaded / e.total) * 100)}%`);
+    const bytes = await readAsset(this.opts.vrmUrl, this.opts);
+    if (bytes.byteLength < 12 || new DataView(bytes).getUint32(0, true) !== 0x46546c67) {
+      throw new Error('Expected a binary VRM file');
+    }
+    // Models shared through chat must be self-contained. Do not let the model
+    // initiate additional network requests to load external textures or buffers.
+    const manager = new THREE.LoadingManager();
+    manager.setURLModifier((url) => {
+      if (/^(blob:|data:)/i.test(url)) return url;
+      throw new Error('External model resources are unsupported');
     });
+    const loader = new GLTFLoader(manager);
+    loader.register((parser) => new VRMLoaderPlugin(parser));
+    const gltf = await loader.parseAsync(bytes, '');
     const vrm = gltf.userData.vrm;
     if (!vrm) throw new Error('File did not contain a VRM');
+    this.vrm = vrm;
+    this.opts.signal?.throwIfAborted();
+    this._initRenderer();
     VRMUtils.removeUnnecessaryVertices(gltf.scene);
     if (VRMUtils.combineSkeletons) VRMUtils.combineSkeletons(gltf.scene);
     else if (VRMUtils.removeUnnecessaryJoints) VRMUtils.removeUnnecessaryJoints(gltf.scene);
     VRMUtils.rotateVRM0(vrm); // VRM0 faces -Z; make everything face +Z
     vrm.scene.traverse((o) => { o.frustumCulled = false; });
-    this.vrm = vrm;
     this.isVRM0 = vrm.meta?.metaVersion === '0';
 
     // Avatar root: what we move around the stage. Faces +Z at yaw 0.

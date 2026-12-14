@@ -2,6 +2,8 @@
 
 ### Install or update on your CyTube channel
 
+Make sure the ad images, companion models, dance file and `loader.html` are on the media server. Check that the paths and filenames in [config.js](config.js) match the server exactly, including capitalization.
+
 1. Push the commit to GitHub and copy its full commit hash with `git rev-parse HEAD`.
 2. Open your CyTube channel and go to **Channel Settings → Admin Settings**.
 3. Set **External CSS** and **External Javascript** to the URLs below. Replace `OWNER` with the GitHub account that hosts December and `COMMIT` with the same hash in both URLs. If you already have these URLs, just replace the hash after `@`.
@@ -12,6 +14,14 @@
    | External Javascript | `https://cdn.jsdelivr.net/gh/OWNER/December@COMMIT/december.js` |
 
 4. Wait for the fields to save automatically, then reload the channel. To roll back, restore the previous hash in both fields and reload.
+
+### Asset settings
+
+Edit [config.js](config.js) in the root of the repo. December loads it from the same commit as the channel script. Publish the new commit and update the channel URLs after a config change.
+
+* **Ads** — Check that `ads.folder` points to the server directory containing the files listed in `ads.images`. With the default settings, [AMD.png](https://balancer.toradora-xmas-stream.com/public_videos/Advertisements/AMD.png) should open directly.
+* **Adding ads** — Upload the image and append its exact filename to `ads.images`. Keep the original 62 names first. The existing lottery script supplies the chat codes. When a filter returns an `img.advertisement`, December keeps the matching image where possible and shares the rotation with the added files. `ads.chancePercent` controls how often December sends a code. Set it to zero to disable sending.
+* **Companions** — Check that `companionFolder` points to the server directory containing the models, the shared dance file and [loader.html](Media/dance/loader.html). Match the filenames in `companion.models`, `companion.motion` and `companion.replicaLoader` to those files. Each model key is a command name and a mod panel option. Set its height in pixels and choose the default with `companion.defaultModel`. Run the [companion test](tests/vrm-companion-test.html) to verify the loader works in a frame. Other model hosts need to allow cross-origin reads from CyTube.
 
 ### Chat commands
 
@@ -105,7 +115,12 @@ Adds a disco overlay with a disco ball, spotlights, and sparkles.
 #### `/companion`
 Spawns a 3D desktop companion (VRM avatar) that lives on the page. On her own she stands on the video and chat boxes, walks around, jumps between them, sits on edges and dozes off, stretches, looks at your cursor, and sometimes dances a few bars. Anyone can drag her to pick her up and throw her; click to wave (or wake her up), double-click to dance, rub her head for a happy face. Commands tell her to do one thing, then she goes back to doing her own thing.
 
-There are several models, and any number of them can be out at once: `haruhi` (the default) and `taiga`. The first `/companion` loads `vrm-dance/dist/vrm-companion.js` (~750 KB, three.js + three-vrm bundled) once, plus each model the first time she's summoned (`Media/dance/model-lite.vrm` ~13 MB, `Media/dance/taiga-lite.vrm` ~15 MB), then caches them for the rest of the session. Each viewer runs their own copy, so their wandering differs per viewer but commands reach everyone. See `vrm-dance/README.md` for how it works, how to rebuild and how to add a model.
+**Try another model** — In **Mod panel → Companion**, paste a public HTTPS link to a self-contained VRM file and click **Load VRM**. This sends `/companion load https://example.org/model.vrm` to the channel. Only share public links. Each viewer downloads the file, so use a trusted source. A model in the balancer's `Companions/` folder can use its regular balancer link.
+
+The panel selects **Custom** automatically. Use the action buttons or `/companion custom dance`. A new link replaces only Custom. **Off** removes it from the screen, and **Spawn** recalls it until the page reloads. The link is temporary and viewers who join later may need the mod to load it again.
+
+Haruhi and Taiga can both run alongside Custom. The first command loads the [companion bundle](vrm-dance/README.md), then downloads the shared dance and the selected model.
+
 * **Syntax:** `/companion [model] [action]`
     * With a model (`/companion taiga dance`), the command goes to that companion only, and spawns her first if she isn't out.
     * Without a model (`/companion dance`), it goes to every companion that's out. If nobody is out, it spawns `haruhi`.

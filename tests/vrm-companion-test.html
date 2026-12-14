@@ -81,19 +81,15 @@
         <div>someone: hi</div>
         <div>someone else: you can still click/select stuff under her empty space</div>
       </div>
-      <input id="chatline" placeholder="/companion [haruhi|taiga] [action|off]">
+      <input id="chatline" placeholder="/companion [model] [action|off]">
     </div>
   </div>
 
   <script type="module">
     import { createCompanion, VrmCompanion } from '../vrm-dance/dist/vrm-companion.js';
 
-    // Same models as CompanionEffect.MODELS in december.js.
-    const MODELS = {
-      haruhi: { url: '../Media/dance/model-lite.vrm', heightPx: 220 },
-      taiga: { url: '../Media/dance/taiga-lite.vrm', heightPx: 195 },
-    };
-    const DEFAULT_MODEL = 'haruhi';
+    import { companion } from '../config.js';
+    const { models: MODELS, defaultModel: DEFAULT_MODEL } = companion;
 
     const $ = (id) => document.getElementById(id);
     const status = (m) => { $('status').textContent = m; };
@@ -128,7 +124,8 @@
       if (loading.has(name)) return loading.get(name);
       const p = createCompanion({
         vrmUrl: MODELS[name].url,
-        vmdUrl: '../Media/dance/motion.vmd',
+        vmdUrl: companion.motion,
+        replicaLoader: companion.replicaLoader,
         heightPx: Math.round(MODELS[name].heightPx * $('size').value / 100),
         onStatus: (m) => status(`${name}: ${m}`),
       }).then((c) => {

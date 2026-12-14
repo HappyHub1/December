@@ -111,13 +111,14 @@
   </div>
 
   <script type="module">
+    import { companion } from '../config.js';
     import { VrmDancer } from '../vrm-dance/vrm-dance.js';
 
     const $ = (id) => document.getElementById(id);
     const status = (msg) => { $('status').textContent = msg; };
 
-    let vrmUrl = '../Media/dance/model-lite.vrm';
-    let vmdUrl = '../Media/dance/motion.vmd';
+    let vrmUrl = companion.models[companion.defaultModel].url;
+    let vmdUrl = companion.motion;
     let audio = null;
     let dancer = null;
 
@@ -143,6 +144,7 @@
       dancer = new VrmDancer({
         vrmUrl,
         vmdUrl,
+        replicaLoader: companion.replicaLoader,
         interactive,
         onStatus: status,
         onStateChange: (s) => status(`State: ${s}`),

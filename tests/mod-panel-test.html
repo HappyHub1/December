@@ -25,6 +25,7 @@
   </main>
   <script type="module">
     import { toggleModPanel } from '../panel/mod-panel.js';
+    import { companion } from '../config.js';
     const toggle = document.getElementById('toggle');
     let mode = 'on';
     const ctx = {
@@ -35,7 +36,7 @@
       setSnowballMode(value) { mode = value; },
       snowballFights: () => false,
       punchCharacters: () => ['ami', 'nina'],
-      companionModels: () => ['haruhi', 'taiga'],
+      companionModels: () => Object.keys(companion.models),
       onClose() {
         toggle.setAttribute('aria-expanded', 'false');
         toggle.focus({ preventScroll: true });
