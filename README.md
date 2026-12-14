@@ -208,8 +208,9 @@ Renders a spinning SVG wheel on screen to make a random selection.
     * `user`: who gets hit (the `@` is optional).
     * `count`: how many snowballs (mods only; viewers always throw one).
     * `quiet`: no splat sound.
-* **Limits:** each thrower can throw once every 4 seconds. However many people are throwing, at most 30 snowballs from viewers land on one person per 30 seconds. Mods' throws don't count toward either limit.
-* Each viewer can set snowballs aimed at them to on, no sound, or off. The setting is in the mod panel and only affects their own screen.
+* **Limits:** each person can throw once a second at the same target. Up to 150 viewer snowballs can land on one person in 30 seconds. Mod throws don't count toward that total.
+* **Leave the snowball fight** under chat immediately clears incoming snowballs and splats and stops the sounds. It blocks all future hits on your screen, including mod throws and `@everyone`. The channel remembers your choice in this browser. Click **Rejoin the snowball fight** during a fight to return with your previous sound setting.
+* Mods can also choose On, No sound, or Off under **Snowballs → At me** in the mod panel.
 
 #### `/punch`
 Spawns a clickable character image. Clicking it plays a punch sound and updates a global server-side counter.

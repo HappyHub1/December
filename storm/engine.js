@@ -295,7 +295,13 @@ class StormEngine {
   }
 
   clearSnowballs() {
-    this.snowballs.clear();
+    // Remove the canvas and impact debris too, unless a storm is using it.
+    if (!this.storm.active && !this.I && !this.surfaces.rows.size) {
+      this.dispose();
+      return;
+    }
+    this.blasts.length = 0;
+    this.snowballs.dispose();
   }
 
   gustAt(x, y, fx, fy, r = 120) {

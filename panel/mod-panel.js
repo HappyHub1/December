@@ -376,6 +376,7 @@ function openPanel(ctx) {
   });
 
   const describe = () => {
+    if (sbMode.value !== ctx.snowballMode()) sbMode.value = ctx.snowballMode();
     if (ctx.snowballFights) {
       sbFight.textContent = ctx.snowballFights() ? 'on: anyone can throw' : 'off: only mods can throw';
     }

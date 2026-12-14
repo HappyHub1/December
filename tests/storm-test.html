@@ -69,6 +69,16 @@
       color: #ddd;
       box-sizing: border-box;
     }
+    #chatwrap > button {
+      margin: 0 0 6px 4px;
+      padding: 5px 9px;
+      color: #eee;
+      background: #39414a;
+      border: 1px solid #596572;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    #chatwrap > button:hover { background: #495765; }
     #videowrap { flex: 1; border: 1px solid #101214; background: rgba(39, 43, 48, 0.95); }
     #videowrap-header { padding: 6px 8px; border-bottom: 1px solid #101214; }
     #ytapiplayer {
@@ -110,15 +120,21 @@
     #panel-toggle { float: right; }
     #panel.min > :not(#panel-head) { display: none; }
     #panel.min { width: auto; }
+    @media (max-height: 900px) {
+      #motdwrap { height: clamp(90px, 100vh - 690px, 230px); }
+    }
+    @media (max-width: 760px) {
+      nav.navbar, #motdwrap, #videowrap { display: none; }
+      #chatwrap { width: 100%; min-width: 0; }
+      #messagebuffer, #userlist { height: 32vh; }
+      #panel { position: static; margin: 0 8px; width: auto; }
+    }
   </style>
 </head>
 <body>
   <nav class="navbar"><b>25 Days of Snow</b><span>Account</span><span>Options</span><span>Channel Settings</span><span>Layout</span></nav>
   <div id="wrap">
-    <div id="motdwrap">
-      <h3>Time until Stream</h3>
-      <h1>00 : 36 : 43</h1>
-    </div>
+    <div id="motdwrap"><div id="motd"></div></div>
     <div id="mainrow">
       <div id="chatwrap">
         <div id="chatheader">12 autists</div>
@@ -136,7 +152,7 @@
   </div>
 
   <!-- Elements december.js pokes at on load -->
-  <div style="display:none"><div id="mediarefresh"></div><div id="currenttitle"></div></div>
+  <div style="display:none"><div id="mediarefresh"></div><div id="currenttitle">Nothing Playing</div></div>
 
   <div id="panel">
     <div id="panel-head"><b>Test controls</b> <button id="panel-toggle">hide</button></div>
@@ -165,8 +181,11 @@
       <button data-cmd="/storm pile on">pile on</button>
     </div>
     <div class="row">
+      <button data-cmd="/snowball on">Start fight</button>
+      <button data-cmd="/snowball off">End fight</button>
+      <button id="volley">Viewer volley</button>
       <button data-cmd="/snowball @naruze" data-as="haly">snowball me</button>
-      <button data-cmd="/snowball @naruze 30" data-as="haly">x30</button>
+      <button data-cmd="/snowball @naruze 30">x30 (mod)</button>
       <button data-cmd="/snowball @naruze 6 quiet" data-as="haly">quiet</button>
       <button data-cmd="/snowball @everyone 10">@everyone (mod)</button>
       <button data-cmd="/snowball @everyone 10" data-as="haly">@everyone (viewer)</button>
@@ -198,13 +217,17 @@
     // Chat sent from this page (e.g. the mod panel) comes straight back as
     // naruze's message
     const socket = { on() {}, emit(ev, p) { if (ev === 'chatMsg') setTimeout(() => send(CLIENT.name, p.msg)); return socket; } };
-    function getOrDefault(k, d) { return d === undefined ? '' : d; }
+    function getOrDefault(k, d = '') {
+      return k.startsWith('test_SNOWBALLS') ? localStorage.getItem(k) ?? d : d;
+    }
     const CHANNEL = { name: 'test' };
     const USEROPTS = {};
     function compactLayout() {}
     function handleWindowResize() {}
     function scrollChat() {}
-    function setOpt() {}
+    function setOpt(k, v) {
+      if (k.startsWith('test_SNOWBALLS')) localStorage.setItem(k, v);
+    }
     function loadMediaPlayer() {}
     function handleMediaUpdate() {}
     function addChatMessage() {}
@@ -274,6 +297,9 @@
     for (const b of document.querySelectorAll('#panel button[data-cmd]')) {
       b.onclick = () => send(b.dataset.as || 'naruze', b.dataset.cmd);
     }
+    document.getElementById('volley').onclick = () => {
+      for (const user of users.slice(1)) send(user, '/snowball @naruze');
+    };
 
     const testPanel = document.getElementById('panel');
     document.getElementById('panel-toggle').onclick = (e) => {

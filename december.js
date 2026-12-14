@@ -5278,20 +5278,21 @@ StormEffect.command = '/storm';
  *   `quiet` throws them without the splat sound.
  *
  * Each viewer can also set snowballs at themselves to on, quiet (no sound)
- * or off (the mod panel has the switch). Throws from non-mods are capped per
- * thrower and in total, so nobody can get buried by the whole chat at once.
+ * or off. Leaving a fight changes only this viewer's preference.
  */
 class SnowballEffect {
   static init() {
     SnowballEffect.state = {
       user_enabled: true,
       mode: getOrDefault(CHANNEL.name + '_SNOWBALLS', 'on'),
+      rejoinMode: getOrDefault(CHANNEL.name + '_SNOWBALLS_REJOIN', 'on'),
+      generation: 0,
       // Whether a mod has started a snowball fight. Until then only mods can
       // throw. Set by `/snowball on|off` from a mod, including replays of
       // those messages from the chat history when joining.
       fights: false,
       last_throw_by: new Map(),
-      received: [], // [time, count] of recent throws from non-mods
+      received: [], // timestamps of recent single throws from viewers
     };
   }
 
@@ -5299,11 +5300,23 @@ class SnowballEffect {
     if (!SnowballEffect.MODES.includes(mode)) {
       return;
     }
-    SnowballEffect.state.mode = mode;
-    setOpt(CHANNEL.name + '_SNOWBALLS', mode);
+    const state = SnowballEffect.state;
+    if (state.mode === mode) return;
     if (mode === 'off') {
+      state.rejoinMode = state.mode;
       SnowballEffect.stop();
     }
+    state.mode = mode;
+    SnowballEffect.updateButton();
+    setOpt(CHANNEL.name + '_SNOWBALLS', mode);
+    if (mode === 'off') setOpt(CHANNEL.name + '_SNOWBALLS_REJOIN', state.rejoinMode);
+  }
+
+  static updateButton() {
+    const { fights, user_enabled, mode } = SnowballEffect.state;
+    snowballbtn
+      .text(mode === 'off' ? 'Rejoin the snowball fight' : 'Leave the snowball fight')
+      .toggle(fights && user_enabled);
   }
 
   static handleCommand(message_parts = [], other_args = {}) {
@@ -5316,6 +5329,7 @@ class SnowballEffect {
     // viewer turns them back on. (Target `@on` to throw at someone named "on".)
     if (from_mod && SnowballEffect.FIGHT_WORDS.hasOwnProperty(first)) {
       state.fights = SnowballEffect.FIGHT_WORDS[first];
+      SnowballEffect.updateButton();
       return;
     }
 
@@ -5360,20 +5374,12 @@ class SnowballEffect {
       count = parseInt(words.find((w) => /^\d+$/.test(w)), 10);
       if (!Number.isFinite(count) || count < 1) count = SnowballEffect.DEFAULT_COUNT;
       count = Math.min(count, SnowballEffect.MAX_COUNT);
-    }
-
-    // However many people are throwing, only so many snowballs from viewers
-    // land on one person in a while. Mods aren't counted.
-    if (!from_mod) {
+    } else {
       state.received = state.received.filter(
-        ([t]) => now - t < SnowballEffect.TARGET_WINDOW_MS
+        (t) => now - t < SnowballEffect.TARGET_WINDOW_MS
       );
-      const taken = state.received.reduce((sum, [, n]) => sum + n, 0);
-      count = Math.min(count, SnowballEffect.TARGET_MAX - taken);
-      if (count <= 0) {
-        return;
-      }
-      state.received.push([now, count]);
+      if (state.received.length >= SnowballEffect.TARGET_MAX) return;
+      state.received.push(now);
     }
     state.last_throw_by.set(sender, now);
 
@@ -5382,25 +5388,30 @@ class SnowballEffect {
       engine.throwSnowballs(count, quiet);
       return;
     }
+    // A quick leave and rejoin must not revive throws waiting for the GPU.
+    const generation = state.generation;
     StormEngineLoader.get().then((e) => {
-      if (e && state.user_enabled && state.mode !== 'off') {
+      if (e && state.generation === generation) {
         e.throwSnowballs(count, quiet);
       }
     });
   }
 
   static stop() {
+    SnowballEffect.state.generation++;
     const engine = StormEngineLoader.peek();
     if (engine) engine.clearSnowballs();
   }
 
   static enable() {
     SnowballEffect.state.user_enabled = true;
+    SnowballEffect.updateButton();
   }
 
   static disable() {
     SnowballEffect.state.user_enabled = false;
     SnowballEffect.stop();
+    SnowballEffect.updateButton();
   }
 }
 SnowballEffect.command = null;
@@ -5411,8 +5422,8 @@ SnowballEffect.FIGHT_WORDS = { on: true, start: true, off: false, stop: false, e
 SnowballEffect.EVERYONE = ['everyone', 'all', 'here'];
 SnowballEffect.DEFAULT_COUNT = 8; // mods, when no count is given
 SnowballEffect.MAX_COUNT = 30; // most a mod can throw at once
-SnowballEffect.COOLDOWN_MS = 4000; // per thrower
-SnowballEffect.TARGET_MAX = 30; // snowballs from viewers that can land on you...
+SnowballEffect.COOLDOWN_MS = 1000; // per thrower
+SnowballEffect.TARGET_MAX = 150; // snowballs from viewers that can land on you...
 SnowballEffect.TARGET_WINDOW_MS = 30000; // ...in this long
 SnowballEffect.MAX_AGE_MS = 30000;
 
@@ -6219,6 +6230,15 @@ function updateModPanelButton() {
 }
 updateModPanelButton();
 setInterval(updateModPanelButton, 2000);
+
+const snowballbtn = $(
+  '<button type="button" id="snowballbtn" class="btn btn-sm btn-default" style="display:none"></button>'
+)
+  .appendTo('#chatwrap')
+  .on('click', function () {
+    const { mode, rejoinMode } = SnowballEffect.state;
+    SnowballEffect.setMode(mode === 'off' ? rejoinMode : 'off');
+  });
 
 /**
  * Usage: /arcade_theme

@@ -1085,6 +1085,12 @@ span.glyphicon.glyphicon-time {
 }
 
 
+/* Keep the exit visible above snowball splats. */
+#snowballbtn {
+  position: relative;
+  z-index: 1000001;
+}
+
 /* --------------------------- Ghost banri effect --------------------------- */
 .c-effect__banri {
   position: fixed;
