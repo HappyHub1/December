@@ -5878,6 +5878,95 @@ class XpMode {
   static enable() {}
   static disable() {}
 }
+
+/*
+	Yuno Chat animation
+*/
+class YunoPeek {
+  static command = '/yuno';
+
+  static init() {
+    YunoPeek.enabled = true;
+    YunoPeek.image = null;
+
+    if (document.getElementById('yuno-effect-style')) return;
+
+    const style = document.createElement('style');
+    style.id = 'yuno-effect-style';
+    style.textContent = `
+      @keyframes yunoChatPeek {
+        0% { transform: translateX(100%) rotateY(90deg); }
+        30%, 90% { transform: translateX(0) rotateY(0); }
+        100% { transform: translateX(110%) rotateY(-20deg); }
+      }
+
+      #yuno-chat-image {
+        position: absolute;
+        right: -9px;
+        bottom: 0;
+        width: min(220px, 45%);
+        max-height: 65%;
+        height: auto;
+        object-fit: contain;
+        object-position: bottom right;
+        z-index: 9999;
+        pointer-events: none;
+        transform-origin: right center;
+        animation: yunoChatPeek 8s ease-in-out forwards;
+      }
+    `;
+
+    document.head.appendChild(style);
+  }
+
+  static handleCommand(args = []) {
+    if (args[0] === 'off') {
+      YunoPeek.stop();
+      return;
+    }
+
+    if (!YunoPeek.enabled) return;
+
+    YunoPeek.stop();
+
+    const chat = document.getElementById('messagebuffer');
+    if (!chat) return;
+
+    if (getComputedStyle(chat).position === 'static') {
+      chat.style.position = 'relative';
+    }
+
+    const img = document.createElement('img');
+    img.id = 'yuno-chat-image';
+    img.src = `${SCRIPT_FOLDER_URL}/Images/yuno.png`;
+    img.alt = 'Yuno peeking into chat';
+
+    img.addEventListener('animationend', () => {
+      if (YunoPeek.image === img) YunoPeek.stop();
+    }, { once: true });
+
+    img.onerror = () => YunoPeek.stop();
+
+    YunoPeek.image = img;
+    chat.appendChild(img);
+  }
+
+  static stop() {
+    YunoPeek.image?.remove();
+    YunoPeek.image = null;
+  }
+
+  static enable() {
+    YunoPeek.enabled = true;
+  }
+
+  static disable() {
+    YunoPeek.enabled = false;
+    YunoPeek.stop();
+  }
+}
+
+
 /**
  * To add a new effect create a class like so:
 
@@ -5919,6 +6008,7 @@ class CustomTextTriggers {
       IdolEffect,
       HeartbeatEffect,
       XpMode,
+	  YunoPeek,
       CompanionEffect,
       PipEffect,
     ];
