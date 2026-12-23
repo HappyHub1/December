@@ -5882,89 +5882,116 @@ class XpMode {
 /*
 	Yuno Chat animation
 */
+
+/*
+    Yuno Chat animation
+*/
 class YunoPeek {
-  static command = '/yuno';
+    static command = '/yuno';
 
-  static init() {
-    YunoPeek.enabled = true;
-    YunoPeek.image = null;
+    static init() {
+        YunoPeek.enabled = true;
+        YunoPeek.image = null;
+        YunoPeek.container = null;
 
-    if (document.getElementById('yuno-effect-style')) return;
+        if (document.getElementById('yuno-effect-style')) return;
 
-    const style = document.createElement('style');
-    style.id = 'yuno-effect-style';
-    style.textContent = `
-      @keyframes yunoChatPeek {
-        0% { transform: translateX(100%) rotateY(90deg); }
-        30%, 90% { transform: translateX(0) rotateY(0); }
-        100% { transform: translateX(110%) rotateY(-20deg); }
-      }
+        const style = document.createElement('style');
+        style.id = 'yuno-effect-style';
+        style.textContent = `
+            @keyframes yunoChatPeek {
+                0% { transform: translateX(100%) rotateY(90deg); }
+                30%, 90% { transform: translateX(0) rotateY(0); }
+                100% { transform: translateX(110%) rotateY(-20deg); }
+            }
 
-      #yuno-chat-image {
-        position: absolute;
-        right: -9px;
-        bottom: 0;
-        width: min(220px, 45%);
-        max-height: 65%;
-        height: auto;
-        object-fit: contain;
-        object-position: bottom right;
-        z-index: 9999;
-        pointer-events: none;
-        transform-origin: right center;
-        animation: yunoChatPeek 8s ease-in-out forwards;
-      }
-    `;
+            #yuno-chat-container {
+                position: absolute;
+                overflow: hidden;
+                pointer-events: none;
+                z-index: 9999;
+            }
 
-    document.head.appendChild(style);
-  }
+            #yuno-chat-image {
+                position: absolute;
+                right: -9px;
+                bottom: 0;
+                width: min(220px, 45%);
+                max-height: 65%;
+                height: auto;
+                object-fit: contain;
+                object-position: bottom right;
+                pointer-events: none;
+                transform-origin: right center;
+                animation: yunoChatPeek 8s ease-in-out forwards;
+            }
+        `;
 
-  static handleCommand(args = []) {
-    if (args[0] === 'off') {
-      YunoPeek.stop();
-      return;
+        document.head.appendChild(style);
     }
 
-    if (!YunoPeek.enabled) return;
+    static handleCommand(args = []) {
+        if (args[0] === 'off') {
+            YunoPeek.stop();
+            return;
+        }
 
-    YunoPeek.stop();
+        if (!YunoPeek.enabled) return;
 
-    const chat = document.getElementById('messagebuffer');
-    if (!chat) return;
+        YunoPeek.stop();
 
-    if (getComputedStyle(chat).position === 'static') {
-      chat.style.position = 'relative';
+        const chat = document.getElementById('chatwrap');
+        const buffer = document.getElementById('messagebuffer');
+
+        if (!chat || !buffer) return;
+
+        const chatRect = chat.getBoundingClientRect();
+        const bufferRect = buffer.getBoundingClientRect();
+
+        const container = document.createElement('div');
+        container.id = 'yuno-chat-container';
+
+        Object.assign(container.style, {
+            left: `${bufferRect.left - chatRect.left}px`,
+            top: `${bufferRect.top - chatRect.top}px`,
+            width: `${bufferRect.width}px`,
+            height: `${bufferRect.height}px`
+        });
+
+        const img = document.createElement('img');
+        img.id = 'yuno-chat-image';
+        img.src = `${SCRIPT_FOLDER_URL}/Images/yuno.png`;
+        img.alt = 'Yuno peeking into chat';
+
+        img.addEventListener('animationend', () => {
+            if (YunoPeek.image === img) YunoPeek.stop();
+        }, { once: true });
+
+        img.onerror = () => YunoPeek.stop();
+
+        YunoPeek.image = img;
+        YunoPeek.container = container;
+
+        container.appendChild(img);
+        chat.appendChild(container);
     }
 
-    const img = document.createElement('img');
-    img.id = 'yuno-chat-image';
-    img.src = `${SCRIPT_FOLDER_URL}/Images/yuno.png`;
-    img.alt = 'Yuno peeking into chat';
+    static stop() {
+        YunoPeek.container?.remove();
+        YunoPeek.container = null;
+        YunoPeek.image = null;
+    }
 
-    img.addEventListener('animationend', () => {
-      if (YunoPeek.image === img) YunoPeek.stop();
-    }, { once: true });
+    static enable() {
+        YunoPeek.enabled = true;
+    }
 
-    img.onerror = () => YunoPeek.stop();
-
-    YunoPeek.image = img;
-    chat.appendChild(img);
-  }
-
-  static stop() {
-    YunoPeek.image?.remove();
-    YunoPeek.image = null;
-  }
-
-  static enable() {
-    YunoPeek.enabled = true;
-  }
-
-  static disable() {
-    YunoPeek.enabled = false;
-    YunoPeek.stop();
-  }
+    static disable() {
+        YunoPeek.enabled = false;
+        YunoPeek.stop();
+    }
 }
+
 
 
 /**
