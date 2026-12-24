@@ -4895,16 +4895,11 @@ class SnowEffect {
     );
     state._last_frame_time = timestamp;
 
-    let stepped = false;
-    while (state._step_accumulator >= SnowEffect.STEP_S) {
-      state._snowflake_system_inst.update(SnowEffect.STEP_S);
-      state._step_accumulator -= SnowEffect.STEP_S;
-      stepped = true;
-    }
-    if (stepped) {
-      state._snowflake_data = new Float32Array(
-        state._snowflake_system_inst.get_snowflakes()
-      );
+    if(state._step_accumulator >= SnowEffect.STEP_S) {
+      let step_count = Math.floor(state._step_accumulator / SnowEffect.STEP_S);
+      state._snowflake_system_inst.update(step_count * SnowEffect.STEP_S);
+      state._step_accumulator -= step_count * SnowEffect.STEP_S;
+      state._snowflake_data = new Float32Array(state._snowflake_system_inst.get_snowflakes());
       state._instance_dirty = true;
     }
 
