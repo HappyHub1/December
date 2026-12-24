@@ -457,6 +457,7 @@ span.glyphicon.glyphicon-time {
   top: -56px;
   left: 0;
   animation: effect__padoru-fall 12s linear forwards;
+  pointer-events: none;
   z-index: var(--z-effects);
 }
 .type2 .c-effect__padoru-shake { animation-duration: 6s; }
