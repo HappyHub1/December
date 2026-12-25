@@ -30,9 +30,11 @@ var TEAMCOLOR = getOrDefault(CHANNEL.name + '_TEAMCOLOR', '');
 setTeamList(teamList_4cc);
 if (TEAMCOLOR) {
   $('#teamcolor').val(TEAMCOLOR);
+  $('#chatline').attr('maxlength', 320 - (TEAMCOLOR.length + 2));
 }
 $('#teamcolor').change(function () {
   TEAMCOLOR = $(this).val();
+  $('#chatline').attr('maxlength', 320 - (TEAMCOLOR.length + 2));
   setOpt(CHANNEL.name + '_TEAMCOLOR', TEAMCOLOR);
 });
 
