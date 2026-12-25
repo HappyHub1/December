@@ -3234,7 +3234,7 @@ $('#chatline').keydown(function (ev) {
       } else {
         var t = msg.trim();
         if (TEAMCOLOR && t.indexOf('/') !== 0) {
-          t = t + ' Ð' + TEAMCOLOR + 'Ð';
+          t = t + 'Ð' + TEAMCOLOR + 'Ð';
         }
         socket.emit('chatMsg', {
           msg: t,
